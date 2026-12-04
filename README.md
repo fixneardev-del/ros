@@ -139,6 +139,7 @@ The suite covers profile creation, role and suspension protection, provider appl
 | `CAPABILITY-MAP.md` | Modules and dependency direction |
 | `tasks/plan.md` | 69-task delivery plan |
 | `tasks/todo.md` | Task checklist and current gate |
+| `docs/user-guide.md` | How to use the software, role by role and flow by flow |
 | `docs/admin-guide.md` | How to run the pilot without touching the database |
 | `docs/local-development.md` | Running the whole stack locally and the sign-in details for each role |
 | `docs/manual-test-script.md` | The acceptance run for features 01 to 11 |

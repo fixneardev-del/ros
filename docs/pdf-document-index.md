@@ -7,6 +7,7 @@ client. Each PDF is rendered from the matching Markdown source in `docs/`.
 
 | PDF | Source | Purpose |
 |---|---|---|
+| `user-guide.pdf` | `user-guide.md` | How to use the software, role by role and flow by flow (visitor, customer, provider, admin) |
 | `project-access-and-technical-handover.pdf` | `project-access-and-technical-handover.md` | Access, environment variables, services, database, backups, outstanding work and handover checklist |
 | `services-used.pdf` | `services-used.md` | Third-party services in use, ownership and cost status, and services not used |
 | `requirements-audit-2026-11-26.pdf` | `requirements-audit-2026-11-26.md` | Consolidated audit of landing review, one-login flow and handover status |
@@ -41,3 +42,14 @@ client. Each PDF is rendered from the matching Markdown source in `docs/`.
   --author "Oladimeji" --title "Document title" \
   docs/source.md docs/output.pdf
 ```
+
+- `user-guide.pdf` is built with `scripts/pdf-build.py` instead, because its
+  Contents page carries real page numbers:
+
+```bash
+python3 scripts/pdf-build.py docs/user-guide.md docs/user-guide.pdf
+```
+
+  The script reads the page destinations out of the previous render, rewrites
+  the `<!-- contents:start -->` block in the Markdown and re-renders until the
+  numbers stop moving. Rerun it after any edit to `docs/user-guide.md`.
