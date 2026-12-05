@@ -15,6 +15,7 @@ import { writeAudit } from "@/lib/audit";
 import { emit } from "@/lib/events";
 import { createNotifications } from "@/lib/notifications";
 import { getUserEmail } from "@/lib/auth-admin";
+import { clearAnalyticsCache } from "@/lib/analytics-server";
 
 function messageFor(error: ZodError) {
   return error.issues[0]?.message ?? "Check the form and try again.";
@@ -771,6 +772,8 @@ export async function updateSiteSetting(formData: FormData) {
   });
 
   if (error) return errorBack(path, "We couldn't save that setting. Try again.");
+
+  if (parsed.data.key === "analytics_provider") clearAnalyticsCache();
 
   await writeAudit({
     actorId: context.user.id,

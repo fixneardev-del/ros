@@ -4,7 +4,32 @@ import type { AnalyticsEvent } from "@/lib/analytics";
 
 const CACHE_TTL_MS = 60_000;
 
-let cached: { value: boolean; expiresAt: number } | null = null;
+type AnalyticsCache = {
+  cached: { value: boolean; expiresAt: number } | null;
+  version: number;
+};
+
+/**
+ * Next can load this module once for a server action and again for a route
+ * handler. A module local would then be reset in one copy only. Keeping the
+ * cache on globalThis means every copy in the process sees the same switch.
+ */
+const globalForAnalytics = globalThis as unknown as {
+  __rosAnalyticsCache?: AnalyticsCache;
+};
+const store = (globalForAnalytics.__rosAnalyticsCache ??= {
+  cached: null,
+  version: 0,
+});
+
+/**
+ * Clears the cached switch. An admin action that changes the setting calls
+ * this so the change takes effect immediately instead of after the TTL.
+ */
+export function clearAnalyticsCache() {
+  store.version += 1;
+  store.cached = null;
+}
 
 /**
  * Analytics are off until an admin switches them on in the admin area. The
@@ -13,8 +38,13 @@ let cached: { value: boolean; expiresAt: number } | null = null;
  */
 export async function isAnalyticsEnabled() {
   if (!isSupabaseConfigured()) return false;
-  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  if (store.cached && store.cached.expiresAt > Date.now()) {
+    return store.cached.value;
+  }
 
+  // A read that started before an admin changed the setting must not write
+  // its stale answer back into the cache after the reset.
+  const readVersion = store.version;
   const supabase = await createServerSupabase();
   const { data } = await supabase
     .from("site_settings")
@@ -23,7 +53,9 @@ export async function isAnalyticsEnabled() {
     .maybeSingle();
 
   const value = (data as { value: string } | null)?.value === "first-party";
-  cached = { value, expiresAt: Date.now() + CACHE_TTL_MS };
+  if (readVersion === store.version) {
+    store.cached = { value, expiresAt: Date.now() + CACHE_TTL_MS };
+  }
 
   return value;
 }

@@ -5,6 +5,7 @@ import { getSessionContext } from "@/lib/permissions";
 import { getServerEnv } from "@/lib/env";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
+import { AnalyticsPageViews } from "@/components/mend/analytics";
 import "@/app/design-system.css";
 
 const inter = Inter({
@@ -55,6 +56,10 @@ export default function LandingLayout({
 
   return (
     <div className={`landing ${inter.variable} ${serif.variable}`}>
+      <Suspense fallback={null}>
+        <AnalyticsPageViews />
+      </Suspense>
+
       {/* The skip link lives in the root layout, which wraps this one. */}
       <Suspense fallback={null}>
         <Header />
