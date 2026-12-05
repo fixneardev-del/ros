@@ -25,7 +25,7 @@ admin reviews, moderates and controls the pilot.
 |---|---|
 | 1. The five roles at a glance | 6 |
 | — How an account turns into a role | 7 |
-| — Which dashboard you are in | 38 |
+| — Which dashboard you are in | 7 |
 | — Dashboard guards | 7 |
 | 2. How the marketplace works | 8 |
 | — The full lifecycle | 8 |
@@ -74,7 +74,7 @@ admin reviews, moderates and controls the pilot.
 | — 7.11 CSV exports | 37 |
 | — 7.12 Going live — the checklist | 37 |
 | 8. The rules that apply everywhere | 38 |
-| — Which dashboard you are in | 38 |
+| — Who can open what | 38 |
 | — Contact release | 38 |
 | — Statuses are never colour-only | 39 |
 | — Notifications have two channels | 39 |
@@ -1274,7 +1274,7 @@ Before opening the pilot to the public:
 
 ## 8. The rules that apply everywhere
 
-### Which dashboard you are in
+### Who can open what
 
 | You are | Customer dashboard | Provider dashboard | Provider tools |
 |---|---|---|---|
