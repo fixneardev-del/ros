@@ -42,8 +42,53 @@ export function landingPath(input: {
   activeDashboard?: ActiveDashboard;
 }) {
   if (input.role === "admin") return "/admin";
-  if (input.isProvider && input.activeDashboard === "provider") {
+  if (input.isProvider && input.activeDashboard !== "customer") {
     return "/provide";
   }
   return "/jobs";
+}
+
+const AUTH_PATHS =
+  /^\/(?:login|register|forgot-password|reset-password|auth)(?:\/|$)/;
+
+/**
+ * Where a successful sign-in should go.
+ *
+ * The role decides the default, but a requested page is honoured when the
+ * account can actually open it. An admin always starts in the admin area. A
+ * customer who has not started a provider application stays on the customer
+ * dashboard: `/provide/apply` is the one provider path that is open to them,
+ * because opening it is how they say they want to offer services. Once an
+ * application exists, `/provide` is theirs to open even before approval.
+ */
+export function signInDestination(input: {
+  requested?: string | null;
+  role: AccountRole;
+  isProvider: boolean;
+  hasProviderApplication?: boolean;
+  activeDashboard?: ActiveDashboard;
+}) {
+  const landing = landingPath(input);
+
+  if (input.role === "admin") return landing;
+
+  const requested = safeNextPath(input.requested, "");
+  if (!requested) return landing;
+  if (AUTH_PATHS.test(requested)) return landing;
+  if (requested === "/admin" || requested.startsWith("/admin/")) {
+    return landing;
+  }
+
+  const providerRoute =
+    requested === "/provide" || requested.startsWith("/provide/");
+  if (
+    providerRoute &&
+    !requested.startsWith("/provide/apply") &&
+    !input.isProvider &&
+    !input.hasProviderApplication
+  ) {
+    return landing;
+  }
+
+  return requested;
 }

@@ -3,7 +3,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getAccountState } from "@/lib/auth-admin";
 import { isFirstTimeSignIn } from "@/lib/auth-new-user";
-import { landingPath, safeNextPath } from "@/lib/next-path";
+import { safeNextPath, signInDestination } from "@/lib/next-path";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { emit } from "@/lib/events";
 import { grantResetSession } from "@/lib/reset-session";
@@ -127,12 +127,18 @@ export async function GET(request: Request) {
             data.session?.access_token,
           );
           // A recovery link still needs its email address. Ordinary sign-ins
-          // always open the platform for the account's role, never a page
-          // supplied by the link that started the flow.
+          // open the page the account asked for when it can use it, and the
+          // role's default otherwise.
           const destination =
             next.startsWith("/reset-password") && sessionEmail
               ? `/reset-password?email=${encodeURIComponent(sessionEmail)}`
-              : landingPath(account);
+              : signInDestination({
+                  requested: requestedNext,
+                  role: account.role,
+                  isProvider: account.isProvider,
+                  hasProviderApplication: account.hasProviderApplication,
+                  activeDashboard: account.activeDashboard,
+                });
           return authRedirect(destination, url.origin);
         }
       } catch {

@@ -17,12 +17,14 @@ export async function getUserEmail(userId: string) {
 type AccountState = {
   role: AccountRole;
   isProvider: boolean;
+  hasProviderApplication: boolean;
   activeDashboard: ActiveDashboard;
 };
 
 const emptyState: AccountState = {
   role: null,
   isProvider: false,
+  hasProviderApplication: false,
   activeDashboard: "customer",
 };
 
@@ -75,6 +77,9 @@ async function readAccountState(
     // Pending applicants are not providers yet. Only an approved profile can
     // use the provider dashboard.
     isProvider: providerProfile?.status === "approved",
+    // The application is the intent signal: an applicant may open `/provide`
+    // to see and edit what they sent even before it is approved.
+    hasProviderApplication: Boolean(providerProfile),
     activeDashboard,
   };
 }

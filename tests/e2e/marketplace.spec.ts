@@ -120,6 +120,16 @@ test.describe("sign in", () => {
     await expect(page).toHaveURL(/\/jobs$/);
   });
 
+  test("a requested provider application carries a customer into onboarding", async ({
+    page,
+  }) => {
+    await signIn(page, ACCOUNTS.customer, "/provide/apply");
+    await expect(page).toHaveURL(/\/provide\/apply$/);
+    await expect(
+      page.getByRole("heading", { name: "Offer your services" }),
+    ).toBeVisible();
+  });
+
   test("a requested admin page does not override the admin home", async ({
     page,
   }) => {

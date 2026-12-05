@@ -224,7 +224,7 @@ test.describe("acceptance matrix", () => {
     await page.goto("/jobs");
 
     const nav = page.getByRole("navigation", { name: "Dashboard" });
-    const link = nav.getByRole("link", { name: "Provide services" });
+    const link = nav.getByRole("link", { name: "Offer your services" });
     await expect(link).toHaveAttribute("href", "/provide/apply");
 
     await link.click();

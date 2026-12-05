@@ -61,6 +61,7 @@ describe("getAccountState", () => {
     await expect(getAccountState(userId, "access-token")).resolves.toEqual({
       role: "user",
       isProvider: true,
+      hasProviderApplication: true,
       activeDashboard: "provider",
     });
 
@@ -83,6 +84,7 @@ describe("getAccountState", () => {
     await expect(getAccountState(userId, "access-token")).resolves.toEqual({
       role: "user",
       isProvider: false,
+      hasProviderApplication: false,
       activeDashboard: "customer",
     });
   });
@@ -98,6 +100,7 @@ describe("getAccountState", () => {
     await expect(getAccountState(userId, "access-token")).resolves.toEqual({
       role: "user",
       isProvider: false,
+      hasProviderApplication: true,
       activeDashboard: "customer",
     });
   });
@@ -116,6 +119,7 @@ describe("getAccountState", () => {
     await expect(getAccountState(userId, "access-token")).resolves.toEqual({
       role: "admin",
       isProvider: false,
+      hasProviderApplication: false,
       activeDashboard: "customer",
     });
   });
@@ -137,6 +141,7 @@ describe("getAccountState", () => {
     await expect(getAccountState(userId, "access-token")).resolves.toEqual({
       role: "user",
       isProvider: true,
+      hasProviderApplication: true,
       activeDashboard: "provider",
     });
   });

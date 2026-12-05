@@ -96,8 +96,9 @@ export function DashHeader({
             { href: "/search", label: "Find help", Icon: Search },
             // A provider who is back in the customer view already has the
             // dashboard switcher. An applicant is sent to the provider page
-            // where their application and its status are. Everyone else needs
-            // a signed-in way to start the provider application.
+            // where their application and its status are. Everyone else sees
+            // the invitation to apply; "Provide services" is reserved for the
+            // switch an approved provider already has.
             ...(canSwitch
               ? []
               : hasProviderApplication
@@ -111,7 +112,7 @@ export function DashHeader({
                 : [
                     {
                       href: "/provide/apply",
-                      label: "Provide services",
+                      label: "Offer your services",
                       Icon: Wrench,
                     },
                   ]),

@@ -409,7 +409,7 @@ The provider entry depends on where you are:
 
 | You are | The entry shows | It leads to |
 |---|---|---|
-| A customer who has never applied | **Provide services** | `/provide/apply`, the application wizard |
+| A customer who has never applied | **Offer your services** | `/provide/apply`, the application wizard |
 | An applicant (pending, rejected or suspended) | **Provider application** | `/provide`, where the application and its status are |
 | An approved provider, in the customer view | **Provide services** (a switch) | `/provide`, the provider dashboard |
 
@@ -657,7 +657,7 @@ items. Open a notification to see the job or account page it refers to."
 
 This page is in the **public site shell**, not the provider dashboard — it is
 reachable from the header ("Offer your services") and from the customer
-dashboard ("Provide services").
+dashboard ("Offer your services").
 
 You must be signed in. If you are not, you are sent to
 `/login?next=%2Fprovide%2Fapply`. If you already have a provider profile you

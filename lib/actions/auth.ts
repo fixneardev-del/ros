@@ -14,7 +14,7 @@ import {
   resetPasswordSchema,
   resetRequestSchema,
 } from "@/lib/schemas/auth";
-import { landingPath, safeNextPath } from "@/lib/next-path";
+import { safeNextPath, signInDestination } from "@/lib/next-path";
 import { getAccountState } from "@/lib/auth-admin";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { buildEmailMessages } from "@/lib/emails/templates";
@@ -189,16 +189,21 @@ export async function signIn(
     }
 
     // The landing page depends on the role, so it is resolved here rather than
-    // in the browser. An admin is sent to the admin dashboard, never to the
-    // provider dashboard, whatever page asked them to sign in.
+    // in the browser. A requested page is honoured when the account can open
+    // it: an admin is sent to the admin dashboard, and a customer who has not
+    // started a provider application stays on the customer side. This is what
+    // carries someone from "Offer your services" into the application after
+    // they register or sign in.
     const account = await getAccountState(
       data.user.id,
       data.session?.access_token,
     );
 
-    next = landingPath({
+    next = signInDestination({
+      requested: formData.get("next")?.toString(),
       role: account.role,
       isProvider: account.isProvider,
+      hasProviderApplication: account.hasProviderApplication,
       activeDashboard: account.activeDashboard,
     });
 
