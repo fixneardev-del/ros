@@ -13,6 +13,12 @@ const customerState = "tests/e2e/.auth/customer.json";
 const providerState = "tests/e2e/.auth/provider.json";
 const adminState = "tests/e2e/.auth/admin.json";
 
+/**
+ * The account id the demo data gives the applicant. It is fixed in the seed,
+ * so a test can act on a known account without looking it up first.
+ */
+const PENDING_USER_ID = "bbbbbbbb-0000-4000-8000-000000000003";
+
 const CATEGORY = {
   furniture: "Furniture repair and refurbishment",
   clothing: "Clothing alterations and repair",
@@ -266,7 +272,7 @@ test.describe("the admin dashboard", () => {
   }) => {
     // The demo data has a pending application. Reset it so the test can run
     // more than once.
-    const pendingId = "bbbbbbbb-0000-4000-8000-000000000003";
+    const pendingId = PENDING_USER_ID;
     await adminClient()
       .from("provider_profiles")
       .update({
@@ -554,28 +560,139 @@ test.describe("profiles and posting a job", () => {
     });
   });
 
-  test.describe("a provider with one dashboard", () => {
+  test.describe("an approved provider with both dashboards", () => {
     test.use({ storageState: providerState });
 
-    test("cannot open the customer dashboard", async ({ page }) => {
-      await page.goto("/jobs");
+    test("opens each dashboard with its own navigation", async ({ page }) => {
+      // Approval is what opens the provider dashboard, and the navigation on
+      // a page always belongs to the dashboard that page is part of.
+      await page.goto("/provide");
       await expect(page).toHaveURL(/\/provide$/);
       await expect(
         page.getByRole("heading", { name: "Petra Mends" }),
       ).toBeVisible();
 
-      await page.goto("/post-job");
-      await expect(page).toHaveURL(/\/provide$/);
+      const providerNav = page.getByRole("navigation", {
+        name: "Dashboard",
+        exact: true,
+      });
+      await expect(providerNav.getByRole("link", { name: "Matching jobs" })).toBeVisible();
+      await expect(providerNav.getByRole("link", { name: "My offers" })).toBeVisible();
+      await expect(providerNav.getByRole("link", { name: "My profile" })).toBeVisible();
+      await expect(
+        providerNav.getByRole("link", { name: "My jobs", exact: true }),
+      ).toHaveCount(0);
 
+      // An approved provider is a customer too, so the customer dashboard is
+      // open to them. It shows the customer navigation, not the provider one.
+      await page.goto("/jobs");
+      await expect(page).toHaveURL(/\/jobs$/);
+
+      const customerNav = page.getByRole("navigation", {
+        name: "Dashboard",
+        exact: true,
+      });
+      await expect(customerNav.getByRole("link", { name: "My jobs" })).toBeVisible();
       await expect(
-        page.getByRole("group", { name: "Switch profile" }),
+        customerNav.getByRole("link", { name: "Matching jobs" }),
+      ).toHaveCount(0);
+
+      // Posting a job is a customer action, and it is offered on the customer
+      // dashboard.
+      await expect(
+        page
+          .getByRole("banner")
+          .getByRole("link", { name: "Post a job", exact: true }),
+      ).toBeVisible();
+
+      await page.goto("/post-job");
+      await expect(page).toHaveURL(/\/post-job$/);
+    });
+
+    test("the account page links to both dashboards and neither bounces", async ({
+      page,
+    }) => {
+      await page.goto("/account");
+
+      const dashboardCard = page.locator("aside").first();
+      const customerLink = dashboardCard.getByRole("link", {
+        name: "Customer dashboard",
+      });
+      const providerLink = dashboardCard.getByRole("link", {
+        name: "Provider dashboard",
+      });
+
+      await expect(customerLink).toBeVisible();
+      await expect(providerLink).toBeVisible();
+
+      // Both links lead somewhere the account can actually open.
+      await customerLink.click();
+      await expect(page).toHaveURL(/\/jobs$/);
+
+      await page.goto("/account");
+      await dashboardCard
+        .getByRole("link", { name: "Provider dashboard" })
+        .click();
+      await expect(page).toHaveURL(/\/provide$/);
+    });
+  });
+
+  test.describe("an applicant waiting for review", () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test("sees the application, not the provider tools", async ({ page }) => {
+      // The demo application is approved by another test. Put it back to
+      // pending so this test sees a real applicant.
+      await adminClient()
+        .from("provider_profiles")
+        .update({ status: "pending", reviewed_by: null, reviewed_at: null })
+        .eq("user_id", PENDING_USER_ID);
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(ACCOUNTS.pending);
+      await page.getByLabel("Password").fill(DEMO_PASSWORD);
+      await page.getByRole("button", { name: "Log in" }).click();
+      await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+
+      // An applicant is a customer until they are approved. Their dashboard
+      // shows the customer navigation with the application, not a dead link.
+      await expect(page).toHaveURL(/\/jobs$/);
+      const customerNav = page.getByRole("navigation", {
+        name: "Dashboard",
+        exact: true,
+      });
+      await expect(
+        customerNav.getByRole("link", { name: "Provider application" }),
+      ).toBeVisible();
+      await expect(
+        customerNav.getByRole("link", { name: "Matching jobs" }),
+      ).toHaveCount(0);
+
+      // The application page opens and shows where the application stands.
+      await customerNav.getByRole("link", { name: "Provider application" }).click();
+      await expect(page).toHaveURL(/\/provide$/);
+      await expect(
+        page.getByText("Your application is with the admin."),
+      ).toBeVisible();
+
+      // The provider tools need approval, so they are not offered.
+      const providerNav = page.getByRole("navigation", {
+        name: "Dashboard",
+        exact: true,
+      });
+      await expect(
+        providerNav.getByRole("link", { name: "Matching jobs" }),
       ).toHaveCount(0);
       await expect(
-        page.getByRole("link", { name: "My jobs", exact: true }),
+        providerNav.getByRole("link", { name: "My offers" }),
       ).toHaveCount(0);
       await expect(
-        page.getByRole("link", { name: "Post a job", exact: true }),
-      ).toHaveCount(0);
+        providerNav.getByRole("link", { name: "My profile" }),
+      ).toBeVisible();
+
+      // The provider tools redirect to the application page instead of
+      // opening a page the applicant cannot use.
+      await page.goto("/provide/jobs");
+      await expect(page).toHaveURL(/\/provide/);
     });
   });
 });

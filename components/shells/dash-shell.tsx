@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import {
   canSwitchDashboard,
+  canUseProviderDashboard,
   dashboardRole,
   getSessionContext,
+  hasProviderApplication,
 } from "@/lib/permissions";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { studioSans } from "@/lib/fonts";
@@ -11,11 +13,31 @@ import { DashFooter } from "@/components/dash/dash-footer";
 import "@/app/dash.css";
 
 /**
- * The chrome follows the account's one dashboard, not the URL that happens to
- * be open. Reading the role here, inside Suspense, keeps shared pages such as
- * /account and a job detail page from showing another dashboard's navigation.
+ * Which dashboard the chrome belongs to.
+ *
+ * A page that belongs to one dashboard always shows that dashboard's
+ * navigation, so a customer page never shows provider links and a provider
+ * page never shows customer links. "shared" is for the pages both sides open
+ * (a job detail, the account page); those follow whichever dashboard the
+ * account is currently working in.
  */
-async function Header() {
+export type DashVariant = "customer" | "provider" | "admin" | "shared";
+
+function resolveVariant(
+  requested: DashVariant,
+  context: Awaited<ReturnType<typeof getSessionContext>>,
+): "customer" | "provider" | "admin" {
+  if (requested !== "shared") return requested;
+  return dashboardRole(context);
+}
+
+/**
+ * The chrome follows the dashboard of the page being viewed, not the
+ * dashboard the account last used. Reading the role here, inside Suspense,
+ * keeps shared pages such as /account from showing another dashboard's
+ * navigation.
+ */
+async function Header({ variant }: { variant: DashVariant }) {
   const context = await getSessionContext();
   const unreadCount = context.user
     ? await getUnreadNotificationCount(context.user.id)
@@ -26,15 +48,17 @@ async function Header() {
       user={context.user}
       name={context.profile?.full_name}
       unreadCount={unreadCount}
-      variant={dashboardRole(context)}
+      variant={resolveVariant(variant, context)}
       canSwitch={canSwitchDashboard(context)}
+      canUseProviderDashboard={canUseProviderDashboard(context)}
+      hasProviderApplication={hasProviderApplication(context)}
     />
   );
 }
 
-async function Footer() {
+async function Footer({ variant }: { variant: DashVariant }) {
   const context = await getSessionContext();
-  return <DashFooter variant={dashboardRole(context)} />;
+  return <DashFooter variant={resolveVariant(variant, context)} />;
 }
 
 function HeaderFallback() {
@@ -56,13 +80,19 @@ function HeaderFallback() {
  * Shell for the customer, provider and admin dashboards. It uses the Movexa
  * dashboard design system scoped under `.dash`.
  */
-export function DashShell({ children }: { children: React.ReactNode }) {
+export function DashShell({
+  children,
+  variant = "shared",
+}: {
+  children: React.ReactNode;
+  variant?: DashVariant;
+}) {
   return (
     <div className={`dash ${studioSans.variable}`}>
       <div className="dash-shell">
         <div className="dash-inner">
           <Suspense fallback={<HeaderFallback />}>
-            <Header />
+            <Header variant={variant} />
           </Suspense>
 
           <main id="main" className="dash-main">
@@ -70,7 +100,7 @@ export function DashShell({ children }: { children: React.ReactNode }) {
           </main>
 
           <Suspense fallback={null}>
-            <Footer />
+            <Footer variant={variant} />
           </Suspense>
         </div>
       </div>

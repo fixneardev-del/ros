@@ -24,76 +24,78 @@ admin reviews, moderates and controls the pilot.
 | Section | Page |
 |---|---|
 | 1. The five roles at a glance | 6 |
-| — How an account turns into a role | 6 |
+| — How an account turns into a role | 7 |
+| — Which dashboard you are in | 38 |
 | — Dashboard guards | 7 |
 | 2. How the marketplace works | 8 |
 | — The full lifecycle | 8 |
 | — The three steps the site promises | 8 |
-| — The one rule that governs everything | 8 |
+| — The one rule that governs everything | 9 |
 | 3. Accounts and signing in | 9 |
 | — Creating an account | 9 |
 | — Signing in | 9 |
 | — Where you land after signing in | 10 |
 | — Every signed-in page has | 10 |
 | — Resetting your password | 10 |
-| 4. Role 1 — Visitor: finding help | 10 |
-| — 4.1 The landing page (/) | 10 |
+| 4. Role 1 — Visitor: finding help | 11 |
+| — 4.1 The landing page (/) | 11 |
 | — 4.2 Searching (/search) | 11 |
-| — 4.3 A public provider profile (/providers/{id}) | 12 |
+| — 4.3 A public provider profile (/providers/{id}) | 13 |
 | — 4.4 Legal and contact pages | 13 |
-| 5. Role 2 — Customer: posting a job and taking it forward | 13 |
-| — 5.1 Post a job (/post-job) | 13 |
-| — 5.2 My jobs (/jobs) | 15 |
-| — 5.3 The job page (/jobs/{id}) | 15 |
-| — 5.4 Reviewing and accepting offers | 16 |
-| — 5.5 Contact release — the moment that matters | 17 |
-| — 5.6 Finishing the job | 17 |
-| — 5.7 My account (/account) | 17 |
-| — 5.8 Notifications and email settings (/account/notifications) | 18 |
-| — 5.9 The customer's notification vocabulary | 19 |
-| 6. Role 3 — Provider: applying, matching jobs and sending offers | 20 |
-| — 6.1 Applying (/provide/apply) | 20 |
-| — 6.2 The provider dashboard (/provide) | 22 |
-| — 6.3 Matching jobs (/provide/jobs) | 24 |
-| — 6.4 Making an offer (/jobs/{id}) | 24 |
-| — 6.5 My offers (/provide/offers) | 26 |
-| — 6.6 After the customer accepts | 27 |
-| — 6.7 Switching dashboards | 27 |
-| 7. Role 4 — Admin: running the pilot | 28 |
-| — 7.1 Overview (/admin) | 28 |
-| — 7.2 Providers (/admin/providers) | 29 |
-| — 7.3 Reviewing a provider (/admin/providers/{id}) | 29 |
-| — 7.4 Jobs (/admin/jobs) | 31 |
-| — 7.5 Offers (/admin/offers) | 31 |
-| — 7.6 Categories (/admin/categories) | 32 |
-| — 7.7 Pilot area (/admin/pilot-area) | 33 |
-| — 7.8 Users (/admin/users) | 34 |
-| — 7.9 Reports (/admin/reports) | 35 |
-| — 7.10 Analytics (/admin/analytics) | 35 |
-| — 7.11 CSV exports | 36 |
-| — 7.12 Going live — the checklist | 36 |
-| 8. The rules that apply everywhere | 37 |
-| — Contact release | 37 |
-| — Statuses are never colour-only | 37 |
-| — Notifications have two channels | 37 |
-| — Money | 37 |
-| — Coverage is by district, not distance | 38 |
-| — Every notification links somewhere | 38 |
-| 9. Status and badge glossary | 38 |
-| — Job status | 38 |
-| — Offer status | 38 |
-| — Provider status | 39 |
-| — Report status | 39 |
-| — Timeframes | 39 |
-| 10. Troubleshooting | 39 |
-| Appendix A — URL map | 41 |
-| — Public | 41 |
-| — Authentication | 41 |
-| — Customer | 41 |
-| — Provider | 42 |
-| — Admin | 42 |
-| — API | 42 |
-| Appendix B — Known gaps and rough edges | 43 |
+| 5. Role 2 — Customer: posting a job and taking it forward | 14 |
+| — 5.1 Post a job (/post-job) | 14 |
+| — 5.2 My jobs (/jobs) | 16 |
+| — 5.3 The job page (/jobs/{id}) | 16 |
+| — 5.4 Reviewing and accepting offers | 17 |
+| — 5.5 Contact release — the moment that matters | 18 |
+| — 5.6 Finishing the job | 18 |
+| — 5.7 My account (/account) | 18 |
+| — 5.8 Notifications and email settings (/account/notifications) | 19 |
+| — 5.9 The customer's notification vocabulary | 20 |
+| 6. Role 3 — Provider: applying, matching jobs and sending offers | 21 |
+| — 6.1 Applying (/provide/apply) | 21 |
+| — 6.2 The provider dashboard (/provide) | 23 |
+| — 6.3 Matching jobs (/provide/jobs) | 25 |
+| — 6.4 Making an offer (/jobs/{id}) | 26 |
+| — 6.5 My offers (/provide/offers) | 27 |
+| — 6.6 After the customer accepts | 28 |
+| — 6.7 Switching dashboards | 28 |
+| 7. Role 4 — Admin: running the pilot | 29 |
+| — 7.1 Overview (/admin) | 29 |
+| — 7.2 Providers (/admin/providers) | 30 |
+| — 7.3 Reviewing a provider (/admin/providers/{id}) | 31 |
+| — 7.4 Jobs (/admin/jobs) | 32 |
+| — 7.5 Offers (/admin/offers) | 33 |
+| — 7.6 Categories (/admin/categories) | 33 |
+| — 7.7 Pilot area (/admin/pilot-area) | 34 |
+| — 7.8 Users (/admin/users) | 35 |
+| — 7.9 Reports (/admin/reports) | 36 |
+| — 7.10 Analytics (/admin/analytics) | 36 |
+| — 7.11 CSV exports | 37 |
+| — 7.12 Going live — the checklist | 37 |
+| 8. The rules that apply everywhere | 38 |
+| — Which dashboard you are in | 38 |
+| — Contact release | 38 |
+| — Statuses are never colour-only | 39 |
+| — Notifications have two channels | 39 |
+| — Money | 39 |
+| — Coverage is by district, not distance | 39 |
+| — Every notification links somewhere | 39 |
+| 9. Status and badge glossary | 40 |
+| — Job status | 40 |
+| — Offer status | 40 |
+| — Provider status | 41 |
+| — Report status | 41 |
+| — Timeframes | 41 |
+| 10. Troubleshooting | 41 |
+| Appendix A — URL map | 43 |
+| — Public | 43 |
+| — Authentication | 43 |
+| — Customer | 43 |
+| — Provider | 44 |
+| — Admin | 44 |
+| — API | 44 |
+| Appendix B — Known gaps and rough edges | 45 |
 
 <!-- contents:end -->
 
@@ -114,23 +116,45 @@ account, not by the URL you type.
 
 1. Every new account starts as a **customer**. A database trigger creates the
    customer profile automatically the moment the account is made.
-2. A customer who applies at `/provide/apply` becomes a **pending provider**.
-   Their customer dashboard keeps working; the provider dashboard stays locked.
+2. A customer who applies at `/provide/apply` becomes an **applicant**. Their
+   customer dashboard keeps working, and they can open `/provide` to see where
+   the application stands and to change what they sent. The provider tools —
+   matching jobs and offers — stay locked until the admin approves them.
 3. When an admin approves the application, the account becomes an **approved
    provider**. It can now hold both roles.
-4. An approved provider can be in two dashboards at once and switch between
-   them. Use **Switch to Find help** / **Switch to Provide services** in the
-   account menu or on `/account`.
+4. An approved provider can be in either dashboard. Use **Switch to Find help**
+   / **Switch to Provide services** in the header or on `/account`. The switch
+   decides where sign-in lands and which navigation a shared page shows.
 5. One account is promoted to **admin** by the site owner. Admins have their own
    area and never see the customer/provider dashboard switcher.
+
+### Which dashboard you are in
+
+Two rules decide everything:
+
+- **What you may open is decided by your provider application, not by which
+  dashboard you last looked at.** Approval is what opens the provider
+  dashboard; an application that has not been approved does not.
+- **The navigation always belongs to the page you are on.** A customer page
+  shows customer links. A provider page shows provider links. A page both
+  sides open — a job, your account — follows whichever dashboard you are
+  currently working in.
+
+Every navigation entry leads somewhere you can actually open. There are no
+dead links: a provider who is not approved yet is never offered "Matching
+jobs" or "My offers", and an applicant is sent to their application rather
+than to a page that would bounce them.
 
 ### Dashboard guards
 
 The site redirects you rather than showing an empty page:
 
-- A signed-in **customer** who opens `/provide` is sent to `/account`.
-- An **approved provider** who opens `/jobs` or `/post-job` is sent to `/search`.
-- An **admin** who opens `/jobs`, `/post-job` or `/provide` is sent to `/admin`.
+- A **customer who has never applied** who opens `/provide` is sent to
+  `/jobs`. They have not said they want to offer services.
+- An **applicant** who opens `/provide/jobs` or `/provide/offers` is sent to
+  `/provide`, where the application and its status are.
+- An **admin** who opens `/jobs`, `/post-job` or `/provide` is sent to
+  `/admin`.
 - A **signed-in non-admin** who opens `/admin` gets a real **403** page ("This
   area is for the site owner."). The check runs in the middleware before the
   page renders, so the status code is genuinely 403.
@@ -378,9 +402,20 @@ drafts to be replaced with the approved text before public launch.
 
 Sign in first. Every customer page lives under the dashboard shell.
 
-**Dashboard navigation:** `My jobs` · `Find help` · `Provide services`
-(the last one is only shown if you are not an approved provider) ·
+**Dashboard navigation:** `My jobs` · `Find help` · one provider entry ·
 **Post a job** button · bell · avatar · sign out.
+
+The provider entry depends on where you are:
+
+| You are | The entry shows | It leads to |
+|---|---|---|
+| A customer who has never applied | **Provide services** | `/provide/apply`, the application wizard |
+| An applicant (pending, rejected or suspended) | **Provider application** | `/provide`, where the application and its status are |
+| An approved provider, in the customer view | **Provide services** (a switch) | `/provide`, the provider dashboard |
+
+The provider dashboard's own navigation — Matching jobs, My offers, My profile
+— is never shown on a customer page, and never shown to an account that has
+not been approved.
 
 ### 5.1 Post a job (`/post-job`)
 
@@ -561,9 +596,14 @@ time."
 
 **Sidebar — Your dashboard:** links to **Customer dashboard** (`/jobs`),
 **Post a job**, and **Notifications and email settings**. If you have applied
-as a provider, it also shows **Provider application: {pending / approved /
-rejected / suspended}**. If both dashboards are available you get the switch
-button.
+as a provider, the sidebar also shows **Provider dashboard** or **Provider
+application** (a link to `/provide`) and the line **Provider application:
+{pending / approved / rejected / suspended}**. If you have never applied, it
+shows **Offer your services** instead, which is the way in. If both dashboards
+are available you get the switch button.
+
+Every one of those links lands on a page you can open. Nothing here bounces
+you back to the dashboard you came from.
 
 **Privacy card** — "We show your postcode district to matching providers. Your
 full postcode, email and phone are released only after you accept an offer."
@@ -702,8 +742,14 @@ it — so you never have to hunt for the problem.
 
 ### 6.2 The provider dashboard (`/provide`)
 
-Available once you are signed in as a provider. If your application is still
-pending, `/provide` sends you to `/account`.
+Available once you have applied. If your application has not been approved yet
+you still get this page: it is where the application lives, and you can change
+what you sent while the admin reviews it.
+
+**Navigation:** `My profile` always. `Matching jobs` and `My offers` only once
+you are approved — they are never offered to an account that cannot open them.
+If you are not approved yet, `My jobs` is offered instead, because you cannot
+switch dashboards until the admin approves you.
 
 **Header:** "Provider dashboard" / your **display name** / status badge /
 your provider type. Buttons: **Find jobs** and **My offers** (only when
@@ -872,10 +918,18 @@ was not chosen"** — "The customer chose another offer for '{title}'." with a
 
 ### 6.7 Switching dashboards
 
-Once approved, your header menu and `/account` show **Switch to Find help** /
-**Switch to Provide services**. The switch is remembered. If you try to switch
-before approval you get: "That switch is not available" — "You can switch once
-your provider application is approved."
+Once approved, your header and `/account` show **Switch to Find help** /
+**Switch to Provide services**. The switch is remembered. It decides where
+sign-in lands you and which navigation the shared pages show — a job page or
+your account page. It is not a permission: approval is what opens the
+provider dashboard in the first place.
+
+If you try to switch before approval you get: "That switch is not available" —
+"You can switch once your provider application is approved."
+
+You can reach the customer side at any time once you are approved, without
+switching: **Customer dashboard** on `/account` takes you to `/jobs`, and the
+customer dashboard shows **Post a job** and **My jobs** as usual.
 
 ---
 
@@ -883,6 +937,10 @@ your provider application is approved."
 
 The admin area needs an account with the `admin` role. A signed-in non-admin
 gets a **403**; an anonymous visitor is sent to sign in.
+
+The admin has no customer or provider dashboard. Opening `/jobs`, `/post-job`
+or `/provide` sends them to `/admin`. Their own account page is still there,
+with the **Admin area** link and no customer or provider links.
 
 **Admin navigation** (a tab strip under the header, not in the main menu):
 `Overview` · `Providers` · `Jobs` · `Offers` · `Categories` · `Pilot area` ·
@@ -1216,6 +1274,25 @@ Before opening the pilot to the public:
 
 ## 8. The rules that apply everywhere
 
+### Which dashboard you are in
+
+| You are | Customer dashboard | Provider dashboard | Provider tools |
+|---|---|---|---|
+| A customer who has never applied | Yes | No | No |
+| An applicant (pending, rejected, suspended) | Yes | Yes, for their own application and status | No |
+| An approved provider | Yes | Yes | Yes |
+| An admin | No, they are sent to `/admin` | No, they are sent to `/admin` | No, they are sent to `/admin` |
+
+Three rules sit behind that table:
+
+1. **Approval decides what you may open.** An application that has not been
+   approved does not open matching jobs or offers.
+2. **The page decides the navigation.** A customer page shows customer links.
+   A provider page shows provider links. A page both sides open follows
+   whichever dashboard you are working in.
+3. **No link is ever dead.** Everything in the navigation leads somewhere you
+   can actually open.
+
 ### Contact release
 
 | Who | Full postcode | Email | Phone |
@@ -1445,3 +1522,4 @@ known quirk for a bug report.
 | 13 | A customer cannot report their own job from the job page (the report form is hidden for the owner), but can report a provider from a provider page. | By design. |
 | 14 | The provider dashboard has no numeric KPI tiles. | The only counters in the provider flow are the four offer status counts on `/provide/offers`. |
 | 15 | The offer form has no date picker or expiry — "When could you do it?" is free text, and the price is a single indicative number rather than a range. | By design for the pilot. |
+| 16 | React 19 clears a form's fields after a server action runs, whether the action succeeded or refused the input. The sign-in form is protected against this; the long forms (post a job, the provider application, the offer, the profile, the contact message) are not. | A validation error on a long form loses what was typed. `components/forms/use-preserved-form.ts` holds the fix and only needs wiring into those forms. |

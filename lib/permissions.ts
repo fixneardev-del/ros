@@ -5,12 +5,14 @@ import { readDashboardCookieForUser } from "@/lib/dashboard-cookie";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Profile, ProviderProfile } from "@/lib/types";
-import { dashboardRole } from "@/lib/dashboard-role";
 
 export {
   availableDashboards,
   canSwitchDashboard,
+  canUseCustomerDashboard,
+  canUseProviderDashboard,
   dashboardRole,
+  hasProviderApplication,
   isActiveDashboard,
   isApprovedProvider,
 } from "@/lib/dashboard-role";
@@ -102,30 +104,43 @@ export async function requireAdmin() {
   return context;
 }
 
+/**
+ * The provider dashboard.
+ *
+ * The gate is the application, not the saved dashboard preference: an
+ * account with no provider profile has never said it wants to offer services,
+ * so it belongs on the customer dashboard. An account that has applied is
+ * welcome here whatever the review outcome, because this is where it sees
+ * the status and edits the application.
+ */
 export async function requireProvider() {
   const context = await requireUser("/provide");
-  const role = dashboardRole(context);
 
-  if (role === "admin") redirect("/admin");
-  if (role === "customer") redirect("/account");
+  if (context.profile?.role === "admin") redirect("/admin");
+  if (!context.providerProfile) redirect("/jobs");
 
   return { ...context, providerProfile: context.providerProfile as ProviderProfile };
 }
 
 /**
- * Customer-only pages and actions. A provider or an admin has no customer
- * dashboard, even when the account is allowed to open a shared job detail page.
+ * Customer-only pages and actions.
+ *
+ * The gate is the account, not the saved dashboard preference. An approved
+ * provider is a customer too and may post jobs and accept offers, so nothing
+ * here blocks them. Only the admin is sent elsewhere.
  */
 export async function requireCustomer(next = "/account") {
   const context = await requireUser(next);
-  const role = dashboardRole(context);
 
-  if (role === "admin") redirect("/admin");
-  if (role === "provider") redirect("/provide");
+  if (context.profile?.role === "admin") redirect("/admin");
 
   return context;
 }
 
+/**
+ * The provider tools: matching jobs and the offers the provider sent. These
+ * only make sense once the provider is approved.
+ */
 export async function requireApprovedProvider() {
   const context = await requireProvider();
 

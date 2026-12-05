@@ -47,12 +47,16 @@ export function DashHeader({
   unreadCount = 0,
   variant = "customer",
   canSwitch = false,
+  canUseProviderDashboard = false,
+  hasProviderApplication = false,
 }: {
   user: { email?: string | null } | null;
   name?: string | null;
   unreadCount?: number;
   variant?: DashVariant;
   canSwitch?: boolean;
+  canUseProviderDashboard?: boolean;
+  hasProviderApplication?: boolean;
 }) {
   const pathname = usePathname();
   const menuRef = useRef<HTMLDetailsElement>(null);
@@ -66,29 +70,50 @@ export function DashHeader({
     }
   }, [pathname]);
 
+  // Every entry has to lead somewhere the account can actually open. The
+  // provider tools need an approved provider, so an applicant is never shown
+  // a link that would bounce them.
   const links: NavLink[] =
     variant === "provider"
       ? [
-          { href: "/provide/jobs", label: "Matching jobs", Icon: Briefcase },
-          { href: "/provide/offers", label: "My offers", Icon: MessageSquare },
+          ...(canUseProviderDashboard
+            ? [
+                { href: "/provide/jobs", label: "Matching jobs", Icon: Briefcase },
+                { href: "/provide/offers", label: "My offers", Icon: MessageSquare },
+              ]
+            : []),
           { href: "/provide", label: "My profile", Icon: Wrench },
+          // An applicant cannot switch dashboards until they are approved,
+          // so they need a way back to the customer side.
+          ...(canSwitch
+            ? []
+            : [{ href: "/jobs", label: "My jobs", Icon: Briefcase }]),
         ]
       : variant === "customer"
         ? [
             { href: "/jobs", label: "My jobs", Icon: Briefcase },
             { href: "/search", label: "Find help", Icon: Search },
             // A provider who is back in the customer view already has the
-            // dashboard switcher. Everyone else needs a signed-in way to
-            // start the provider application.
+            // dashboard switcher. An applicant is sent to the provider page
+            // where their application and its status are. Everyone else needs
+            // a signed-in way to start the provider application.
             ...(canSwitch
               ? []
-              : [
-                  {
-                    href: "/provide/apply",
-                    label: "Provide services",
-                    Icon: Wrench,
-                  },
-                ]),
+              : hasProviderApplication
+                ? [
+                    {
+                      href: "/provide",
+                      label: "Provider application",
+                      Icon: Wrench,
+                    },
+                  ]
+                : [
+                    {
+                      href: "/provide/apply",
+                      label: "Provide services",
+                      Icon: Wrench,
+                    },
+                  ]),
           ]
         : [];
 
@@ -116,12 +141,20 @@ export function DashHeader({
               {link.label}
             </Link>
           ))}
-          {variant === "customer" && canSwitch ? (
+          {canSwitch ? (
             <form action={switchDashboard}>
-              <input type="hidden" name="dashboard" value="provider" />
+              <input
+                type="hidden"
+                name="dashboard"
+                value={variant === "provider" ? "customer" : "provider"}
+              />
               <button type="submit">
-                <Wrench className="size-3.5" aria-hidden />
-                Provide services
+                {variant === "provider" ? (
+                  <Search className="size-3.5" aria-hidden />
+                ) : (
+                  <Wrench className="size-3.5" aria-hidden />
+                )}
+                {variant === "provider" ? "Find help" : "Provide services"}
               </button>
             </form>
           ) : null}
@@ -186,12 +219,6 @@ export function DashHeader({
                   ))
                 : null}
 
-              {variant === "customer" && !canSwitch ? (
-                <Link href="/provide/apply">
-                  <Wrench className="size-4" aria-hidden />
-                  Provide services
-                </Link>
-              ) : null}
               {variant === "customer" ? (
                 <Link href="/post-job">
                   <Plus className="size-4" aria-hidden />

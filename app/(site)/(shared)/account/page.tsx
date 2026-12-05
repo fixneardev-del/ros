@@ -4,7 +4,10 @@ import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import {
   canSwitchDashboard,
+  canUseCustomerDashboard,
+  canUseProviderDashboard,
   dashboardRole,
+  hasProviderApplication,
   requireUser,
 } from "@/lib/permissions";
 import { switchDashboard } from "@/lib/actions/account";
@@ -32,6 +35,10 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
   const role = dashboardRole(context);
   const canSwitch = canSwitchDashboard(context);
   const switchTarget = role === "provider" ? "customer" : "provider";
+  // What this account may open, as opposed to which dashboard it is in.
+  const canUseCustomer = canUseCustomerDashboard(context);
+  const canUseProvider = canUseProviderDashboard(context);
+  const hasApplication = hasProviderApplication(context);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -143,7 +150,7 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
                 : "Post jobs, review offers and manage your account here."}
           </p>
           <div className="mt-4 flex flex-col gap-3 text-sm">
-            {role === "customer" || canSwitch ? (
+            {canUseCustomer ? (
               <Link
                 href="/jobs"
                 className="font-bold text-primary underline underline-offset-4"
@@ -151,7 +158,7 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
                 Customer dashboard
               </Link>
             ) : null}
-            {role === "customer" ? (
+            {canUseCustomer ? (
               <Link
                 href="/post-job"
                 className="font-bold text-primary underline underline-offset-4"
@@ -165,7 +172,7 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
             >
               Notifications and email settings
             </Link>
-            {role === "provider" || canSwitch ? (
+            {canUseCustomer && canUseProvider ? (
               <Link
                 href="/provide"
                 className="font-bold text-primary underline underline-offset-4"
@@ -173,10 +180,26 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
                 Provider dashboard
               </Link>
             ) : null}
-            {context.providerProfile ? (
+            {canUseCustomer && !canUseProviderDashboard && hasApplication ? (
+              <Link
+                href="/provide"
+                className="font-bold text-primary underline underline-offset-4"
+              >
+                Provider application
+              </Link>
+            ) : null}
+            {canUseCustomer && !hasApplication ? (
+              <Link
+                href="/provide/apply"
+                className="font-bold text-primary underline underline-offset-4"
+              >
+                Offer your services
+              </Link>
+            ) : null}
+            {hasApplication ? (
               <p className="-mt-1 text-xs text-muted">
                 Provider application:{" "}
-                {context.providerProfile.status.replace("_", " ")}
+                {context.providerProfile?.status.replace("_", " ")}
               </p>
             ) : null}
             {canSwitch ? (

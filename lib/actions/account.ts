@@ -66,6 +66,10 @@ export async function changePassword(
  * Switch the dashboard an approved provider is currently viewing. The choice
  * is saved on the profile and in a cookie, so the proxy and server components
  * agree even while the hosted database lacks the new column.
+ *
+ * The switch decides where sign-in lands and which navigation a shared page
+ * shows. It is not a permission: the pages an account may open are decided
+ * by the provider application, not by this preference.
  */
 export async function switchDashboard(formData: FormData) {
   const context = await requireUser("/account");

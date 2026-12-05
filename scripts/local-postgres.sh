@@ -72,10 +72,20 @@ load() {
   "$PSQL" -h "$PGROOT" -p "$PORT" -U postgres -d postgres -c "create database ${DB};" >/dev/null
   write_stubs
   "$PSQL" -h "$PGROOT" -p "$PORT" -U postgres -d "$DB" -v ON_ERROR_STOP=1 -f "$PGROOT/stubs.sql" >/dev/null
-  "$PSQL" -h "$PGROOT" -p "$PORT" -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
-    -f "$ROOT/supabase/migrations/0001_init.sql" > "$PGROOT/migration.out" 2>&1 || {
-      echo "Migration failed:" >&2; tail -30 "$PGROOT/migration.out" >&2; exit 1;
-    }
+
+  # Every migration, in order, the way `supabase db reset` applies them. A
+  # later migration can replace a function an earlier one created, so running
+  # only the first one leaves the scratch database behind the real schema.
+  for migration in "$ROOT"/supabase/migrations/*.sql; do
+    [ -e "$migration" ] || continue
+    "$PSQL" -h "$PGROOT" -p "$PORT" -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
+      -f "$migration" > "$PGROOT/migration.out" 2>&1 || {
+        echo "Migration failed: $(basename "$migration")" >&2
+        tail -30 "$PGROOT/migration.out" >&2
+        exit 1
+      }
+  done
+
   "$PSQL" -h "$PGROOT" -p "$PORT" -U postgres -d "$DB" -v ON_ERROR_STOP=1 \
     -f "$ROOT/supabase/seed.sql" > "$PGROOT/seed.out" 2>&1 || {
       echo "Seed failed:" >&2; tail -30 "$PGROOT/seed.out" >&2; exit 1;

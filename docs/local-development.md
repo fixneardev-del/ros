@@ -100,12 +100,21 @@ admin role.
 | <http://localhost:3001/provide/offers> | Offers the provider sent |
 | <http://localhost:3001/provide/apply> | Provider application |
 
-Each signed-in account belongs to exactly one dashboard: admin, provider or
-customer. A provider or admin account is redirected away from `/jobs` and
-`/post-job`; a customer or admin account is redirected away from the `/provide`
-pages. Open `/jobs/<job-id>` is shared by a job's owner, an admin and a provider
-with a claim on it. `/provide/apply` is public onboarding in the site shell, not
-a provider dashboard page.
+What an account may open is decided by its provider application, not by which
+dashboard it last used:
+
+| Account | Customer pages | Provider pages |
+|---|---|---|
+| Customer, never applied | `/jobs`, `/post-job` | redirected to `/jobs` |
+| Applicant (pending, rejected, suspended) | `/jobs`, `/post-job` | `/provide` only; `/provide/jobs` and `/provide/offers` redirect back to `/provide` |
+| Approved provider | `/jobs`, `/post-job` | all of them |
+| Admin | redirected to `/admin` | redirected to `/admin` |
+
+The navigation always belongs to the page: a customer page shows customer
+links, a provider page shows provider links, and the shared pages
+(`/jobs/<job-id>`, `/account`) follow whichever dashboard the account is
+working in. `/provide/apply` is public onboarding in the site shell, not a
+provider dashboard page.
 
 A provider detail page looks like
 `/admin/providers/<user-id>`. The local accounts' ids are in `auth.users`.

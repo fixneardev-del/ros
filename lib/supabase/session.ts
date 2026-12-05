@@ -1,11 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
-import {
-  ACTIVE_DASHBOARD_COOKIE,
-  readActiveDashboard,
-  readDashboardCookie,
-} from "@/lib/supabase/active-dashboard";
 
 const PROTECTED_PREFIXES = [
   "/post-job",
@@ -27,10 +22,27 @@ function isAdminPath(pathname: string) {
 
 // /provide/apply is the public onboarding page reached from the site header.
 // It is not part of the provider dashboard.
-function isProviderOnlyPath(pathname: string) {
+function isProviderApplyPath(pathname: string) {
+  return pathname === "/provide/apply";
+}
+
+/**
+ * The provider dashboard root. An account that has applied may open it to see
+ * the status and edit the application.
+ */
+function isProviderDashboardPath(pathname: string) {
+  return pathname === "/provide";
+}
+
+/**
+ * The provider tools: matching jobs and the offers the provider sent. These
+ * need an approved provider.
+ */
+function isProviderToolPath(pathname: string) {
   return (
-    pathname === "/provide" ||
-    (pathname.startsWith("/provide/") && pathname !== "/provide/apply")
+    pathname.startsWith("/provide/") &&
+    !isProviderApplyPath(pathname) &&
+    !isProviderDashboardPath(pathname)
   );
 }
 
@@ -40,12 +52,15 @@ function isCustomerOnlyPath(pathname: string) {
   return pathname === "/jobs" || pathname.startsWith("/post-job");
 }
 
-type DashboardRole = "admin" | "provider" | "customer";
+// The account page is shared: every signed-in account has one, and the admin
+// reaches the administration area from it.
+function isAccountPath(pathname: string) {
+  return pathname === "/account" || pathname.startsWith("/account/");
+}
 
-function homeFor(role: DashboardRole) {
-  if (role === "admin") return "/admin";
-  if (role === "provider") return "/provide";
-  return "/jobs";
+// A job detail page is shared. The job list above is not.
+function isSharedJobPath(pathname: string) {
+  return pathname.startsWith("/jobs/");
 }
 
 /**
@@ -113,8 +128,9 @@ export async function updateSession(request: NextRequest) {
   // boundary arrives after the dashboard shell has already streamed, and is
   // why the wrong dashboard flashed into view.
   if (user && isProtected(pathname)) {
-    // Read `role` on its own so the absent `active_dashboard` column cannot
-    // turn an admin into a customer while the hosted migration is pending.
+    // The gates below are the same ones the server actions and pages use:
+    // what the account may open is decided by the provider application, not
+    // by whichever dashboard it last looked at.
     const [{ data: profile }, { data: providerProfile }] = await Promise.all([
       supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
       supabase
@@ -124,32 +140,51 @@ export async function updateSession(request: NextRequest) {
         .maybeSingle(),
     ]);
 
+    const isAdmin = profile?.role === "admin";
     const isApprovedProvider = providerProfile?.status === "approved";
-    let role: DashboardRole = profile?.role === "admin" ? "admin" : "customer";
+    const hasApplication = Boolean(providerProfile);
 
-    if (role === "customer" && isApprovedProvider) {
-      const savedFromCookie = readDashboardCookie(
-        request.cookies.get(ACTIVE_DASHBOARD_COOKIE)?.value,
-        user.id,
-      );
-      const savedDashboard = await readActiveDashboard(
-        supabase,
-        user.id,
-        savedFromCookie,
-      );
-      if (savedDashboard === "provider") role = "provider";
-    }
-
-    if (isAdminPath(pathname) && role !== "admin") {
+    if (isAdminPath(pathname) && !isAdmin) {
       const denied = NextResponse.rewrite(new URL("/admin-denied", request.url));
       return withCookies(response, denied);
     }
 
+    // The admin area is the admin's own. They have no customer or provider
+    // dashboard to be redirected to, but the account page is shared and is
+    // where they reach the admin area from.
     if (
-      (isProviderOnlyPath(pathname) && role !== "provider") ||
-      (isCustomerOnlyPath(pathname) && role !== "customer")
+      isAdmin &&
+      !isAdminPath(pathname) &&
+      !isAccountPath(pathname) &&
+      !isSharedJobPath(pathname)
     ) {
-      const home = NextResponse.redirect(new URL(homeFor(role), request.url));
+      const home = NextResponse.redirect(new URL("/admin", request.url));
+      return withCookies(response, home);
+    }
+
+    if (isProviderToolPath(pathname)) {
+      // The provider tools need an approved provider. Anyone else is sent to
+      // the provider dashboard, where the application status is, or to their
+      // own dashboard if they have never applied.
+      if (!isApprovedProvider) {
+        const home = NextResponse.redirect(
+          new URL(hasApplication ? "/provide" : "/jobs", request.url),
+        );
+        return withCookies(response, home);
+      }
+    }
+
+    if (isProviderDashboardPath(pathname) && !hasApplication) {
+      // No application means no intent to offer services. The customer
+      // dashboard is the right home.
+      const home = NextResponse.redirect(new URL("/jobs", request.url));
+      return withCookies(response, home);
+    }
+
+    // The customer dashboard is open to every signed-in account that is not
+    // the admin. An approved provider is a customer too.
+    if (isCustomerOnlyPath(pathname) && isAdmin) {
+      const home = NextResponse.redirect(new URL("/admin", request.url));
       return withCookies(response, home);
     }
   }

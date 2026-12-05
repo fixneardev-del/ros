@@ -16,6 +16,7 @@ import {
   ACCEPTED_TERMS_ID,
   GoogleAuthButton,
 } from "@/components/forms/google-auth-button";
+import { usePreservedForm } from "@/components/forms/use-preserved-form";
 
 function fieldsFrom(state: { ok: boolean; error?: { fields?: Record<string, string> } } | null) {
   return state && !state.ok ? state.error?.fields : undefined;
@@ -93,9 +94,18 @@ export function RegisterForm({ next }: { next: string }) {
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action] = useActionState(signIn, null);
+  // React 19 clears the fields after a server action runs, so a refused
+  // sign-in would wipe the email the person just typed.
+  const { formRef, onReset } = usePreservedForm(state);
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form
+      action={action}
+      className="space-y-5"
+      noValidate
+      ref={formRef}
+      onReset={onReset}
+    >
       <GoogleAuthButton next={next} />
       <AuthDivider />
       <FormMessage

@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 /**
- * The not-found page for the signed-in dashboard. It sits inside the customer
- * layout, so it uses the dashboard chrome rather than the public pages.
+ * The not-found page for the customer dashboard. The shared group has its
+ * own copy, because the job and account pages live there.
  */
 export default function CustomerNotFound() {
   return (
