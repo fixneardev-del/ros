@@ -151,11 +151,6 @@ export function DashHeader({
                   value={variant === "provider" ? "customer" : "provider"}
                 />
                 <button type="submit">
-                  {variant === "provider" ? (
-                    <Search className="size-3.5" aria-hidden />
-                  ) : (
-                    <Wrench className="size-3.5" aria-hidden />
-                  )}
                   {variant === "provider" ? "Find help" : "Provide services"}
                 </button>
               </form>
@@ -235,11 +230,9 @@ export function DashHeader({
                       value={variant === "provider" ? "customer" : "provider"}
                     />
                     <button type="submit">
-                      {variant === "provider" ? (
-                        <Search className="size-4" aria-hidden />
-                      ) : (
-                        <Wrench className="size-4" aria-hidden />
-                      )}
+                      {/* No icon for the dashboard switch, but keep the slot so
+                          its label lines up with the icon rows above. */}
+                      <span className="size-4" aria-hidden />
                       {variant === "provider"
                         ? "Switch to Find help"
                         : "Switch to Provide services"}
