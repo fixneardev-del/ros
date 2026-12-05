@@ -50,7 +50,7 @@ Tick a task only when its acceptance criteria and verification are complete.
 - [x] T14 — Result type, auth schemas and auth actions
 - [x] T15 — Design tokens, fonts and root layout
 - [x] T16 — shadcn setup and core primitives (ASK FIRST for new deps)
-> shadcn was deliberately not installed. Lightweight Tailwind primitives are hand-rolled in `components/ui/`, so no new dependency was added. The public, auth and job pages use the landing design system through a `.studio` wrapper; the customer, provider and admin dashboards use the Movexa dashboard theme through a `.dash` wrapper. Route groups own their chrome. See `DECISIONS.md`.
+> shadcn was deliberately not installed. Lightweight Tailwind primitives are hand-rolled in `components/ui/`, so no new dependency was added. The public, auth and job pages use the landing design system through a `.studio` wrapper; the customer, provider and admin dashboards use the same system through a `.dash` wrapper. Route groups own their chrome. See `DECISIONS.md`.
 - [x] T17 — Feedback and overlay primitives
 - [x] T18 — Mend base components
 - [x] T19 — Login and register pages
@@ -130,7 +130,7 @@ Tick a task only when its acceptance criteria and verification are complete.
 ### Checkpoint: Admin
 - [x] Admin can approve, reject, request info, suspend, reinstate, moderate, manage reference data and export
 - [x] Approval makes a provider public; suspension removes them
-- [x] Admin and customer dashboards use the Movexa dashboard theme, verified in a real browser at 375, 1120 and 1440 with no overlap, no console errors and WCAG AA contrast on every text and surface pair
+- [x] Admin and customer dashboards use the frontend design system, verified in a real browser at 375, 1120 and 1440 with no overlap, no console errors and WCAG AA contrast on every text and surface pair
 - [x] Signed-in admin flows run end to end against the local stack (the hosted project still needs its schema applied)
 - [ ] Human review before Phase 6
 

@@ -10,6 +10,7 @@ import { getUnreadNotificationCount } from "@/lib/notifications";
 import { studioSans } from "@/lib/fonts";
 import { DashHeader } from "@/components/dash/dash-header";
 import { DashFooter } from "@/components/dash/dash-footer";
+import { RosLogo } from "@/components/landing/ros-logo";
 import "@/app/dash.css";
 
 /**
@@ -64,21 +65,20 @@ async function Footer({ variant }: { variant: DashVariant }) {
 function HeaderFallback() {
   return (
     <header className="dash-header">
-      <span className="dash-brand">
-        Repairs{" "}
-        <span className="dash-brand-accent" aria-hidden>
-          &amp;
-        </span>{" "}
-        Other Services
-      </span>
-      <span className="dash-loading">Loading dashboard…</span>
+      <div className="dash-header-inner">
+        <span className="dash-brand">
+          <RosLogo />
+          Repairs &amp; Other Services
+        </span>
+        <span className="dash-loading">Loading dashboard…</span>
+      </div>
     </header>
   );
 }
 
 /**
- * Shell for the customer, provider and admin dashboards. It uses the Movexa
- * dashboard design system scoped under `.dash`.
+ * Shell for the customer, provider and admin dashboards. It uses the frontend
+ * design system, the same one the public and studio pages use.
  */
 export function DashShell({
   children,
@@ -90,11 +90,11 @@ export function DashShell({
   return (
     <div className={`dash ${studioSans.variable}`}>
       <div className="dash-shell">
-        <div className="dash-inner">
-          <Suspense fallback={<HeaderFallback />}>
-            <Header variant={variant} />
-          </Suspense>
+        <Suspense fallback={<HeaderFallback />}>
+          <Header variant={variant} />
+        </Suspense>
 
+        <div className="dash-inner">
           <main id="main" className="dash-main">
             {children}
           </main>

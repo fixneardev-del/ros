@@ -455,9 +455,22 @@ test.describe("search", () => {
       });
 
       await page.goto("/jobs");
-      await expect(
-        page.getByRole("link", { name: "Post a job", exact: true }),
-      ).toHaveCSS("background-color", "rgb(24, 24, 29)");
+      const postJobLink = page.getByRole("link", {
+        name: "Post a job",
+        exact: true,
+      });
+      // The header action proves the dashboard theme is applied: the green
+      // primary pill with the 2px ink outline from the frontend design system.
+      await expect(postJobLink).toHaveCSS(
+        "background-color",
+        "rgb(47, 174, 107)",
+      );
+      await expect(postJobLink).toHaveCSS("border-top-width", "2px");
+      await expect(postJobLink).toHaveCSS(
+        "border-top-color",
+        "rgb(17, 17, 17)",
+      );
+      await expect(postJobLink).toHaveCSS("border-top-left-radius", "999px");
 
       await page
         .getByLabel("Search your jobs by title, service or postcode")

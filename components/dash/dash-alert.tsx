@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 
 /**
- * The dashboard feedback panel. It follows the Movexa compact alert pattern:
- * a tinted circular icon beside a block of text.
+ * The dashboard feedback panel. It follows the landing design system's
+ * outlined alert: a tinted face with a circular icon beside a block of text.
  */
 export function DashAlert({
   tone = "info",

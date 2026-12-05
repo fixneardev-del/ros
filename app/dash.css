@@ -2,165 +2,151 @@
  * Dashboard theme.
  *
  * The customer, provider and admin dashboards render inside a `.dash` wrapper.
- * It remaps the application tokens to the Movexa dashboard design system and
- * adds the shape language: a floating warm-grey shell, translucent cards,
- * compact pills and soft semantic tints.
+ * It uses the frontend design system in `.context/frontend/landing.md` — the
+ * same system the public, auth and studio pages use through `.studio` — and
+ * remaps the application tokens to it. The shape language is the landing
+ * one: 2px ink outlines, hard offset shadows, pill controls and heavy,
+ * tightly tracked headings.
  *
  * Like `.studio`, this file is intentionally unlayered so it can override the
  * Tailwind utilities emitted from app/globals.css.
  */
 
 .dash {
-  /* Movexa tokens. */
-  --d-bg: #f1efee;
-  --d-card: #f8f7f6;
-  --d-card-translucent: rgb(248 247 246 / 0.88);
-  --d-ink: #17171b;
-  --d-muted: #686671;
-  --d-muted-soft: #6f6d78;
-  --d-line: #ffffff;
-  --d-track: #e7e6e6;
-  --d-inset: #f0eeee;
-  --d-control: #fafafa;
-  --d-dark: #18181d;
+  /* Landing design tokens, repeated here so the shared `.l-*` classes work in
+     this scope as well as on the landing page. */
+  --l-bg: #ffffff;
+  --l-ink: #111111;
+  --l-mut: #666666;
+  /* Interim ROS green. Replace this token when the client supplies the exact
+     brand colour from the official logo. */
+  --l-ros-green: #2fae6b;
+  --l-ros-green-fg: #111111;
+  --l-teal: var(--l-ros-green);
+  --l-line: #e7e7e0;
+  --l-yellow: #facc15;
+  --l-brown: #bc7f4a;
 
-  --d-orange: #ff7446;
-  /* The wordmark accent is text, so it needs 3:1 against the canvas. This is
-     the brand orange darkened just enough to clear it. */
-  --d-orange-brand: #e85d2a;
-  /* Text orange. It sits on the orange tint at 10–11px in the icon circles
-     and quiet buttons, so it needs 4.5:1 against that tint, not 3:1. */
-  --d-orange-strong: #b93b0a;
-  --d-orange-tint: #ffebe3;
-  --d-blue: #4b8ff7;
-  --d-blue-strong: #2563b8;
-  --d-blue-tint: #e3ebfb;
-  --d-green: #27ae68;
-  --d-green-strong: #177045;
-  --d-green-tint: #dfeee6;
-  --d-purple: #9969f6;
-  --d-purple-strong: #6d3fc4;
-  --d-purple-tint: #eee7fd;
-  --d-amber: #ee9b17;
-  --d-amber-strong: #8a5a0c;
-  --d-amber-tint: #f9edda;
-  --d-red: #d94a3a;
-  --d-red-strong: #9e2f22;
-  --d-red-tint: #fbe4e0;
+  --l-blue: #1e2a9c;
+  --l-orange: #e94e1b;
+  --l-green: #2fae6b;
+  --l-red: #e91e4d;
+  --l-purple: #5b21b6;
+
+  --l-radius-pill: 999px;
+  --l-radius-card: 18px;
+  --l-radius-panel: 14px;
 
   /* Application tokens used by Tailwind utilities and shared components. */
-  --color-paper: var(--d-bg);
-  --color-ink: var(--d-ink);
-  --color-surface: var(--d-card);
+  --color-paper: #ffffff;
+  --color-ink: #111111;
+  --color-surface: #ffffff;
 
-  /* `--color-line` is the divider colour. Card outlines use `--d-line`
-     directly so they stay white while dividers stay visible. */
-  --color-line: var(--d-track);
-  --color-line-strong: #dedcd9;
-  --color-muted: var(--d-muted);
+  --color-line: #e7e7e0;
+  --color-line-strong: #111111;
+  --color-muted: #666666;
 
-  /* Body links use the dark ink so the orange stays reserved for brand
-     moments and emphasis, as the design system intends. */
-  --color-primary: var(--d-dark);
-  --color-primary-hover: #2a2a31;
-  --color-primary-fg: #ffffff;
-  --color-accent: var(--d-orange);
-  --color-accent-fg: var(--d-ink);
+  --color-primary: #2fae6b;
+  --color-primary-hover: #238b52;
+  --color-primary-fg: #111111;
+  --color-accent: #facc15;
+  --color-accent-fg: #111111;
 
-  --color-success: var(--d-green);
-  --color-success-bg: var(--d-green-tint);
-  --color-success-fg: var(--d-green-strong);
-  --color-danger: var(--d-red);
-  --color-danger-bg: var(--d-red-tint);
-  --color-danger-fg: var(--d-red-strong);
-  --color-warning-bg: var(--d-amber-tint);
-  --color-warning-fg: var(--d-amber-strong);
-  --color-info-bg: var(--d-blue-tint);
-  --color-info-fg: var(--d-blue-strong);
+  --color-success: #2fae6b;
+  --color-success-bg: #eaf8f0;
+  --color-success-fg: #14643c;
+  --color-danger: #e91e4d;
+  --color-danger-bg: #fdecef;
+  --color-danger-fg: #8f0f30;
+  --color-warning-bg: #fef6d8;
+  --color-warning-fg: #7a5a00;
+  --color-info-bg: #eaf8f0;
+  --color-info-fg: #14643c;
 
-  --color-slate-100: var(--d-inset);
-  --color-slate-200: var(--d-track);
-  --color-slate-400: #a9a7ae;
-  --color-slate-500: var(--d-muted-soft);
-  --color-slate-600: #5f5d66;
+  --color-slate-100: #f2f2ec;
+  --color-slate-200: #e7e7e0;
+  --color-slate-400: #a3a39b;
+  --color-slate-500: #7a7a73;
+  --color-slate-600: #666666;
 
   /* Older aliases still referenced by a few shared components. */
-  --color-denim-700: var(--d-dark);
-  --color-denim-800: var(--d-dark);
-  --color-thread-100: var(--d-amber-tint);
-  --color-thread-400: var(--d-amber);
-  --color-thread-700: var(--d-amber-strong);
-  --color-mend-100: var(--d-green-tint);
-  --color-mend-600: var(--d-green);
-  --color-mend-800: var(--d-green-strong);
-  --color-patch-100: var(--d-red-tint);
-  --color-patch-600: var(--d-red);
-  --color-patch-800: var(--d-red-strong);
-  --color-info-100: var(--d-blue-tint);
+  --color-denim-700: #2fae6b;
+  --color-denim-800: #238b52;
+  --color-thread-100: #fef6d8;
+  --color-thread-400: #facc15;
+  --color-thread-700: #7a5a00;
+  --color-mend-100: #eaf8f0;
+  --color-mend-600: #2fae6b;
+  --color-mend-800: #14643c;
+  --color-patch-100: #fdecef;
+  --color-patch-600: #e91e4d;
+  --color-patch-800: #8f0f30;
+  --color-info-100: #eaf8f0;
 
   --font-display: var(--font-studio-sans), Inter, system-ui, sans-serif;
   --font-sans: var(--font-studio-sans), Inter, system-ui, sans-serif;
 
   --radius-control: 999px;
-  --radius-surface: 22px;
-  --radius-photo: 15px;
+  --radius-surface: 18px;
+  --radius-photo: 12px;
 
-  --shadow-overlay: 0 18px 50px rgb(23 23 27 / 0.14);
+  --shadow-overlay: 0 12px 32px rgb(17 17 17 / 0.14);
 
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--d-bg);
-  color: var(--d-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
 .dash ::selection {
-  background: var(--d-orange-tint);
-  color: var(--d-ink);
+  background: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .dash :focus-visible {
-  outline: 3px solid var(--d-blue-strong);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
-  box-shadow: none;
+  box-shadow: 0 0 0 5px var(--color-accent);
 }
 
 /* Typography ----------------------------------------------------------- */
 
 .dash h1 {
-  font-family: var(--font-sans);
-  font-size: 25px;
-  font-weight: 500;
-  letter-spacing: -0.8px;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
   text-wrap: balance;
 }
 
 .dash h2 {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 .dash h3 {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .dash h4 {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.4;
 }
 
@@ -168,42 +154,53 @@
   text-wrap: pretty;
 }
 
-/* The application body is 16px. The dashboard is deliberately compact, so the
-   shared size utilities are remapped. `:where()` keeps their specificity below
-   the heading rules above, so an `h2` with `text-xl` still renders at the
-   14px section heading size rather than the 16px utility size. */
-.dash :where(.text-sm) {
-  font-size: 12px;
+/* `text-primary` is a text role, so inside the dashboard it resolves to the
+   deep green that clears AA. `bg-primary` keeps the bright brand fill. */
+.dash :where(.text-primary) {
+  color: var(--color-success-fg);
 }
 
-.dash :where(.text-base) {
+.dash :where(.hover\:text-primary):hover,
+.dash :where(.hover\:text-primary-hover):hover {
+  color: #0f4d2e;
+}
+
+/* The application body is 16px. The dashboard runs on the landing scale, so
+   the shared size utilities are remapped onto it. `:where()` keeps their
+   specificity below the heading rules above, so an `h2` with `text-xl` still
+   renders at the heading size rather than the utility size. */
+.dash :where(.text-sm) {
   font-size: 13px;
 }
 
-.dash :where(.text-lg) {
+.dash :where(.text-base) {
   font-size: 15px;
 }
 
+.dash :where(.text-lg) {
+  font-size: 17px;
+}
+
 .dash :where(.text-xl) {
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .dash :where(.text-2xl) {
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .dash :where(.text-3xl),
 .dash :where(.text-4xl),
 .dash :where(.text-5xl) {
-  font-size: 25px;
+  font-size: 30px;
 }
 
 .dash .mt-8 {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .dash .mt-6 {
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .dash .gap-8 {
@@ -226,15 +223,16 @@
   min-height: 100dvh;
 }
 
-/* The content keeps a maximum width so it stays readable on a wide screen. */
+/* The content keeps the landing container width so the dashboard and the
+   public pages share the same measure and the same side margins. */
 .dash-inner {
   display: flex;
   flex: 1;
   flex-direction: column;
   width: 100%;
-  max-width: 1390px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 26px 41px 40px;
+  padding: 28px 24px 48px;
 }
 
 .dash-main {
@@ -260,40 +258,86 @@
 }
 
 .dash-kicker {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--d-muted);
+  /* The bright brand green is a fill colour: as 11px text on white it only
+     reaches 2.9:1. The deep green token clears AA at 7.2:1. */
+  color: var(--color-success-fg);
 }
 
 .dash-loading {
-  font-size: 11px;
-  color: var(--d-muted);
+  font-size: 13px;
+  color: var(--color-muted);
 }
 
 /* Header --------------------------------------------------------------- */
 
+/* The header is sticky and translucent, like the landing header. */
 .dash-header {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid var(--color-ink);
+}
+
+.dash-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding-bottom: 27px;
+  width: 100%;
+  max-width: 1180px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
 .dash-brand {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--d-ink);
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -1.9px;
-  line-height: 1.1;
+  gap: 8px;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* The shared logo mark is scoped to the landing page, so the dashboard
+   repeats its shape rules here. */
+.dash .l-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.dash .l-brand-mark img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.dash-brand-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+  padding: 3px 8px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: middle;
 }
 
 /* The nav sits in the normal flow and is centred by auto margins, so it
@@ -305,45 +349,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 18px;
   margin-inline: auto;
-}
-
-.dash-brand-accent {
-  color: var(--d-orange-brand);
-}
-
-.dash-brand-chip {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 7px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--d-dark);
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  vertical-align: middle;
-}
-
-.dash-header-nav a,
-.dash-header-nav button {
-  padding: 8px 13px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--d-muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
 }
 
 .dash-header-nav form {
@@ -351,14 +358,39 @@
   margin: 0;
 }
 
-.dash-header-nav a:hover,
-.dash-header-nav button:hover {
-  background: var(--d-control);
-  color: var(--d-ink);
+.dash-header-nav a,
+.dash-header-nav button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
+.dash-header-nav a:hover,
+.dash-header-nav button:hover {
+  background: var(--color-slate-100);
+  color: var(--color-success-fg);
+}
+
+/* The selected item is marked with a filled pill, so the state does not
+   rely on colour alone. */
 .dash-header-nav a[aria-current="page"] {
-  background: var(--d-dark);
+  background: var(--color-ink);
+  color: #ffffff;
+}
+
+.dash-header-nav a[aria-current="page"]:hover {
+  background: var(--color-ink);
   color: #ffffff;
 }
 
@@ -368,33 +400,33 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-left: 5px;
+  margin-left: 4px;
   padding: 3px;
-  border: 1px solid var(--d-line);
-  border-radius: 999px;
-  background: var(--d-control);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-slate-100);
 }
 
 .dash-header-nav .dash-switcher a {
   padding: 5px 11px;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .dash-header-nav .dash-switcher a[aria-current="page"] {
-  background: var(--d-dark);
+  background: var(--color-ink);
   color: #ffffff;
 }
 
 .dash-header-nav .dash-switcher a:not([aria-current="page"]):hover {
   background: #ffffff;
-  color: var(--d-ink);
+  color: var(--color-ink);
 }
 
 .dash-header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .dash-action-primary,
@@ -402,37 +434,53 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 0 13px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    transform 180ms ease,
-    background-color 180ms ease,
-    color 180ms ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .dash-action-primary {
-  background: var(--d-dark);
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  box-shadow: 0 3px 0 var(--color-ink);
 }
 
 .dash-action-primary:hover {
-  background: #2a2a31;
+  transform: translateY(-2px);
+  background: var(--color-primary-hover);
+  box-shadow: 0 5px 0 var(--color-ink);
+}
+
+.dash-action-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-ink);
 }
 
 .dash-action-light {
-  background: var(--d-control);
-  color: var(--d-ink);
-  border: 1px solid var(--d-track);
+  background: #ffffff;
+  color: var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-primary);
 }
 
 .dash-action-light:hover {
-  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--color-primary);
+}
+
+.dash-action-light:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-primary);
 }
 
 .dash-avatar {
@@ -441,68 +489,76 @@
   width: 36px;
   height: 36px;
   flex: none;
+  border: 1.5px solid var(--color-ink);
   border-radius: 50%;
-  background: var(--d-orange-tint);
-  color: var(--d-orange-strong);
-  font-size: 10px;
-  font-weight: 600;
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 0.02em;
   text-decoration: none;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .dash-avatar:hover {
-  background: var(--d-orange-strong);
+  background: var(--color-ink);
   color: #ffffff;
 }
 
 .dash-icon-button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   flex: none;
-  border: 1px solid var(--d-track);
+  border: 1.5px solid var(--color-ink);
   border-radius: 50%;
-  background: var(--d-control);
-  color: var(--d-muted);
+  background: #ffffff;
+  color: var(--color-ink);
   cursor: pointer;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .dash-icon-button:hover {
-  background: #ffffff;
-  color: var(--d-ink);
+  background: var(--color-ink);
+  color: #ffffff;
 }
 
 .dash-notification-button {
   position: relative;
 }
 
+/* The unread count is a floating badge: a yellow disc with a hard shadow. */
 .dash-notification-count {
   display: inline-grid;
   place-items: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 5px;
-  border-radius: 999px;
-  background: var(--d-orange);
-  color: #ffffff;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  color: var(--color-ink);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: 0;
 }
 
 .dash-notification-button .dash-notification-count {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: -6px;
+  right: -8px;
 }
 
 .dash-menu-panel .dash-notification-count {
   margin-left: auto;
+  box-shadow: none;
 }
 
 .dash-menu {
@@ -513,12 +569,12 @@
 .dash-menu summary {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--d-track);
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--color-ink);
   border-radius: 50%;
-  background: var(--d-control);
-  color: var(--d-ink);
+  background: #ffffff;
+  color: var(--color-ink);
   cursor: pointer;
   list-style: none;
 }
@@ -537,12 +593,12 @@
   top: calc(100% + 10px);
   right: 0;
   z-index: 60;
-  min-width: 230px;
-  padding: 8px;
-  border: 1px solid var(--d-line);
-  border-radius: 15px;
+  min-width: 240px;
+  padding: 10px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--l-radius-panel);
   background: #ffffff;
-  box-shadow: 0 18px 50px rgb(23 23 27 / 0.14);
+  box-shadow: 5px 5px 0 var(--color-ink);
 }
 
 .dash-menu-panel nav {
@@ -558,21 +614,24 @@
   align-items: center;
   gap: 8px;
   padding: 9px 10px;
+  border: 0;
   border-radius: 10px;
-  color: var(--d-ink);
-  font-size: 12px;
-  font-weight: 500;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
   text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .dash-menu-panel a:hover,
 .dash-menu-panel button:hover {
-  background: var(--d-inset);
+  background: var(--color-slate-100);
 }
 
 .dash-menu-panel .dash-menu-signout {
-  color: var(--d-muted);
+  color: var(--color-muted);
 }
 
 /* Footer --------------------------------------------------------------- */
@@ -583,39 +642,39 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 34px;
-  padding-top: 15px;
-  border-top: 1px solid var(--d-track);
-  color: var(--d-muted);
-  font-size: 10px;
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 12px;
 }
 
 .dash-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px;
 }
 
 .dash-footer a {
-  color: var(--d-muted);
+  color: var(--color-muted);
   text-decoration: none;
 }
 
 .dash-footer a:hover {
-  color: var(--d-ink);
+  color: var(--color-success-fg);
 }
 
 /* Cards ---------------------------------------------------------------- */
 
+/* Outlined surfaces: a 2px ink border, an 18px radius and a white face. */
 .dash .panel,
 .dash .s-panel,
 .dash .dash-card,
 .dash .tag,
 .dash .rounded-surface.bg-surface {
-  background: var(--d-card-translucent);
-  border: 1px solid var(--d-line);
-  border-radius: 22px;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.03);
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-surface);
 }
 
 .dash .panel,
@@ -630,38 +689,39 @@
   display: none;
 }
 
+/* A raised card carries the hard offset shadow, and lifts on hover. */
 .dash a.tag,
 .dash a.rounded-surface.bg-surface,
 .dash a.dash-card {
+  box-shadow: 5px 5px 0 var(--color-ink);
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .dash a.tag:hover,
 .dash a.rounded-surface.bg-surface:hover,
 .dash a.dash-card:hover {
-  transform: translateY(-2px);
-  border-color: #ffffff;
-  box-shadow: 0 12px 26px rgb(0 0 0 / 0.06);
+  transform: translateY(-4px);
+  box-shadow: 7px 9px 0 var(--color-ink);
 }
 
 .dash .rounded-photo,
 .dash .s-thumb {
-  border-radius: 15px;
-  border-color: var(--d-track);
+  border-radius: var(--radius-photo);
+  border-color: var(--color-line);
 }
 
 .dash .s-thumb {
   overflow: hidden;
-  background: var(--d-inset);
+  background: var(--color-slate-100);
 }
 
 .dash .divide-line > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--d-track);
+  border-color: var(--color-line);
 }
 
+/* The stitched motif belongs to the old tag set, not this design. */
 .dash .stitch-x {
   display: none;
 }
@@ -672,7 +732,7 @@
 .dash .rounded-control.bg-danger-bg,
 .dash .rounded-control.bg-warning-bg,
 .dash .rounded-control.bg-info-bg {
-  border-radius: 15px;
+  border-radius: var(--l-radius-panel);
 }
 
 .dash-alert {
@@ -680,16 +740,16 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--d-track);
-  border-radius: 15px;
-  background: var(--d-blue-tint);
-  color: var(--d-blue-strong);
-  font-size: 12px;
+  border: 2px solid currentColor;
+  border-radius: var(--l-radius-panel);
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .dash-alert strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .dash-alert-body {
@@ -703,44 +763,30 @@
   width: 30px;
   height: 30px;
   flex: none;
+  border: 1.5px solid currentColor;
   border-radius: 50%;
   background: #ffffff;
-  color: var(--d-blue-strong);
+  color: inherit;
 }
 
 .dash-alert-success {
-  border-color: var(--d-track);
-  background: var(--d-green-tint);
-  color: var(--d-green-strong);
-}
-
-.dash-alert-success .dash-alert-icon {
-  color: var(--d-green-strong);
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
 }
 
 .dash-alert-warning {
-  border-color: var(--d-track);
-  background: var(--d-amber-tint);
-  color: var(--d-amber-strong);
-}
-
-.dash-alert-warning .dash-alert-icon {
-  color: var(--d-amber-strong);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
 }
 
 .dash-alert-danger {
-  border-color: var(--d-track);
-  background: var(--d-red-tint);
-  color: var(--d-red-strong);
-}
-
-.dash-alert-danger .dash-alert-icon {
-  color: var(--d-red-strong);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
 }
 
 .dash-alert a {
   color: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -761,27 +807,29 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* The tiles follow the landing goal card: a white face, a 2px ink outline
+   and a hard offset shadow. */
 .dash-kpi {
   display: flex;
   min-width: 0;
-  min-height: 115px;
+  min-height: 118px;
   flex-direction: column;
   justify-content: space-between;
-  padding: 15px 16px;
-  border: 1px solid var(--d-line);
-  border-radius: 22px;
-  background: var(--d-card-translucent);
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.03);
-  color: var(--d-ink);
+  padding: 14px 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  color: var(--color-ink);
   text-decoration: none;
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 a.dash-kpi:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgb(0 0 0 / 0.06);
+  transform: translateY(-4px);
+  box-shadow: 6px 6px 0 var(--color-ink);
 }
 
 .dash-kpi-top {
@@ -792,9 +840,11 @@ a.dash-kpi:hover {
 }
 
 .dash-kpi-label {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--d-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 .dash-kpi-icon {
@@ -803,6 +853,7 @@ a.dash-kpi:hover {
   width: 30px;
   height: 30px;
   flex: none;
+  border: 1.5px solid var(--color-ink);
   border-radius: 50%;
 }
 
@@ -813,9 +864,9 @@ a.dash-kpi:hover {
 
 .dash-kpi-value {
   margin-top: 10px;
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.7px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
   line-height: 1;
 }
 
@@ -824,45 +875,45 @@ a.dash-kpi:hover {
   align-items: center;
   gap: 3px;
   margin-top: 7px;
-  font-size: 9px;
-  color: var(--d-muted);
+  font-size: 11px;
+  color: var(--color-muted);
 }
 
 .dash-kpi-orange .dash-kpi-icon {
-  background: var(--d-orange-tint);
-  color: var(--d-orange-strong);
+  background: #fdeae2;
+  color: #a8330a;
 }
 
 .dash-kpi-blue .dash-kpi-icon {
-  background: var(--d-blue-tint);
-  color: var(--d-blue-strong);
+  background: #e4e6f5;
+  color: #1e2a9c;
 }
 
 .dash-kpi-green .dash-kpi-icon {
-  background: var(--d-green-tint);
-  color: var(--d-green-strong);
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
 }
 
 .dash-kpi-purple .dash-kpi-icon {
-  background: var(--d-purple-tint);
-  color: var(--d-purple-strong);
+  background: #ece5f7;
+  color: #5b21b6;
 }
 
 .dash-kpi-amber .dash-kpi-icon {
-  background: var(--d-amber-tint);
-  color: var(--d-amber-strong);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
 }
 
 .dash-kpi-neutral .dash-kpi-icon {
-  background: var(--d-inset);
-  color: #5f5d66;
+  background: var(--color-slate-100);
+  color: var(--color-slate-600);
 }
 
 /* Admin tabs ----------------------------------------------------------- */
 
 .dash-tabs {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: thin;
@@ -874,16 +925,18 @@ a.dash-kpi:hover {
   min-height: 34px;
   align-items: center;
   gap: 6px;
-  padding: 0 12px;
-  border-radius: 999px;
-  color: var(--d-muted);
-  font-size: 11px;
-  font-weight: 500;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 /* Enlarge the tap target without changing the visual scale. */
@@ -894,13 +947,15 @@ a.dash-kpi:hover {
 }
 
 .dash-tabs a:hover {
-  background: var(--d-control);
-  color: var(--d-ink);
+  background: var(--color-slate-100);
+  color: var(--color-success-fg);
+  box-shadow: 0 3px 0 var(--color-primary);
 }
 
 .dash-tabs a[aria-current="page"] {
-  background: var(--d-dark);
+  background: var(--color-ink);
   color: #ffffff;
+  box-shadow: 0 3px 0 var(--color-primary);
 }
 
 .dash-tabs svg {
@@ -915,8 +970,9 @@ a.dash-kpi:hover {
   flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
-  border-radius: 999px;
-  background: var(--d-control);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-slate-100);
 }
 
 .dash-pills a {
@@ -925,16 +981,16 @@ a.dash-kpi:hover {
   min-height: 30px;
   align-items: center;
   padding: 0 12px;
-  border-radius: 999px;
-  background: #2a2a31;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 500;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 /* The pills stay visually compact, but the tap target is enlarged so they
@@ -946,15 +1002,14 @@ a.dash-kpi:hover {
 }
 
 .dash-pills a:hover {
-  background: var(--d-dark);
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--color-success-fg);
 }
 
 .dash-pills a[aria-current="page"] {
-  background: var(--d-dark);
+  background: var(--color-ink);
   box-shadow: 0 0 0 2px #ffffff;
   color: #ffffff;
-  font-weight: 600;
 }
 
 /* Search --------------------------------------------------------------- */
@@ -971,24 +1026,24 @@ a.dash-kpi:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 5px 5px 14px;
-  border: 1px solid var(--d-line);
-  border-radius: 999px;
-  background: var(--d-card);
+  padding: 4px 4px 4px 14px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .dash-search-row:focus-within {
-  border-color: var(--d-green);
-  box-shadow: 0 0 0 3px var(--d-green-tint);
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 4px var(--color-accent);
 }
 
 .dash-search-icon {
   display: inline-flex;
   flex: none;
-  color: var(--d-muted);
+  color: var(--color-muted);
 }
 
 .dash-search-icon svg {
@@ -1002,13 +1057,13 @@ a.dash-kpi:hover {
   border: 0;
   background: transparent;
   padding: 8px 0;
-  color: var(--d-ink);
-  font-size: 13px;
+  color: var(--color-ink);
+  font-size: 14px;
   outline: none;
 }
 
 .dash-search-input::placeholder {
-  color: var(--d-muted);
+  color: var(--color-muted);
 }
 
 /* The browser's own clear button is invisible against the pill. */
@@ -1021,19 +1076,19 @@ a.dash-kpi:hover {
   min-height: 34px;
   padding: 0 16px;
   border: 0;
-  border-radius: 999px;
-  background: var(--d-dark);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
   color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   transition:
-    background-color 180ms ease,
-    transform 180ms ease;
+    background-color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .dash-search-submit:hover {
-  background: #2a2a31;
+  background: #2a2a2f;
 }
 
 .dash-search-submit:active {
@@ -1046,13 +1101,13 @@ a.dash-kpi:hover {
   align-items: baseline;
   gap: 4px 12px;
   padding-left: 14px;
-  color: var(--d-muted);
-  font-size: 12px;
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 .dash-search-meta a {
-  color: var(--d-green-strong);
-  font-weight: 600;
+  color: var(--color-success-fg);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1064,10 +1119,10 @@ a.dash-kpi:hover {
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
-  border: 1px solid var(--d-line);
-  border-radius: 22px;
-  background: var(--d-card-translucent);
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.03);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  box-shadow: 4px 4px 0 var(--color-ink);
 }
 
 .dash-avatar-lg {
@@ -1076,11 +1131,12 @@ a.dash-kpi:hover {
   width: 48px;
   height: 48px;
   flex: none;
+  border: 1.5px solid var(--color-ink);
   border-radius: 50%;
-  background: var(--d-orange-tint);
-  color: var(--d-orange-strong);
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .dash-profile-copy {
@@ -1089,15 +1145,15 @@ a.dash-kpi:hover {
 }
 
 .dash-profile-copy h2 {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 .dash-profile-copy p {
   margin-top: 2px;
   overflow: hidden;
-  color: var(--d-muted);
-  font-size: 11px;
+  color: var(--color-muted);
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1105,12 +1161,13 @@ a.dash-kpi:hover {
 .dash-chip {
   display: inline-flex;
   align-items: center;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--d-inset);
-  color: #5f5d66;
-  font-size: 9px;
-  font-weight: 600;
+  padding: 4px 10px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-slate-100);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1140,75 +1197,77 @@ a.dash-kpi:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--d-muted);
-  font-size: 11px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .dash-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   flex: none;
+  border: 1px solid var(--color-ink);
   border-radius: 2px;
 }
 
 .dash-dot-blue {
-  background: var(--d-blue);
+  background: var(--l-blue);
 }
 
 .dash-dot-purple {
-  background: var(--d-purple);
+  background: var(--l-purple);
 }
 
 .dash-dot-orange {
-  background: var(--d-orange);
+  background: var(--l-orange);
 }
 
 .dash-dot-green {
-  background: var(--d-green);
+  background: var(--l-green);
 }
 
 .dash-dot-amber {
-  background: var(--d-amber);
+  background: var(--l-yellow);
 }
 
 .dash-bar-track {
   display: block;
-  height: 8px;
+  height: 10px;
   overflow: hidden;
-  border-radius: 999px;
-  background: var(--d-track);
+  border-radius: var(--radius-control);
+  background: var(--color-line);
 }
 
 .dash-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .dash-bar-blue {
-  background: var(--d-blue);
+  background: var(--l-blue);
 }
 
 .dash-bar-purple {
-  background: var(--d-purple);
+  background: var(--l-purple);
 }
 
 .dash-bar-orange {
-  background: var(--d-orange);
+  background: var(--l-orange);
 }
 
 .dash-bar-green {
-  background: var(--d-green);
+  background: var(--l-green);
 }
 
 .dash-bar-amber {
-  background: var(--d-amber);
+  background: var(--l-yellow);
 }
 
 .dash-bar-value {
-  color: var(--d-ink);
-  font-size: 11px;
-  font-weight: 600;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 800;
   text-align: right;
 }
 
@@ -1225,7 +1284,7 @@ a.dash-kpi:hover {
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 11px;
-  border-bottom: 1px solid var(--d-track);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .dash-stat:last-child {
@@ -1234,92 +1293,114 @@ a.dash-kpi:hover {
 }
 
 .dash-stat span {
-  color: var(--d-muted);
-  font-size: 11px;
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 .dash-stat strong {
-  color: var(--d-ink);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 800;
   text-align: right;
 }
 
 /* Buttons -------------------------------------------------------------- */
 
+/* The landing button: a pill with a 2px ink outline and a hard offset
+   shadow that deepens on hover. */
 .dash .btn {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  box-shadow: none;
-  font-size: 12px;
-  font-weight: 600;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--color-primary);
   transition:
-    transform 180ms ease,
-    background-color 180ms ease,
-    color 180ms ease,
-    filter 180ms ease;
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .dash .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--color-primary);
 }
 
 .dash .btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-primary);
 }
 
 .dash .btn[data-variant="primary"] {
-  background: var(--d-dark);
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  box-shadow: 0 3px 0 var(--color-ink);
 }
 
 .dash .btn[data-variant="primary"]:hover:not(:disabled) {
-  background: #2a2a31;
+  background: var(--color-primary-hover);
+  box-shadow: 0 5px 0 var(--color-ink);
+}
+
+.dash .btn[data-variant="primary"]:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--color-ink);
 }
 
 .dash .btn[data-variant="secondary"] {
-  border: 1px solid var(--d-track);
-  background: var(--d-control);
-  color: var(--d-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-primary);
 }
 
 .dash .btn[data-variant="secondary"]:hover:not(:disabled) {
-  background: #ffffff;
+  background: var(--color-info-bg);
+  box-shadow: 0 5px 0 var(--color-primary);
 }
 
 .dash .btn[data-variant="accent"] {
-  background: var(--d-orange);
-  color: var(--d-ink);
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+  box-shadow: 0 3px 0 var(--color-ink);
 }
 
 .dash .btn[data-variant="accent"]:hover:not(:disabled) {
-  background: #ff8a63;
+  background: #f5c000;
+  box-shadow: 0 5px 0 var(--color-ink);
 }
 
 .dash .btn[data-variant="destructive"] {
-  background: #b8322a;
+  background: var(--color-danger-fg);
   color: #ffffff;
+  box-shadow: 0 3px 0 var(--color-ink);
 }
 
 .dash .btn[data-variant="destructive"]:hover:not(:disabled) {
-  background: var(--d-red-strong);
+  background: #720c26;
+  box-shadow: 0 5px 0 var(--color-ink);
 }
 
 .dash .btn[data-variant="quiet"] {
+  border-color: transparent;
   background: transparent;
-  color: var(--d-orange-strong);
+  /* Quiet buttons are text, so they use the deep green that clears AA. */
+  color: var(--color-success-fg);
+  box-shadow: none;
 }
 
 .dash .btn[data-variant="quiet"]:hover:not(:disabled) {
-  background: var(--d-orange-tint);
-  color: var(--d-orange-strong);
+  transform: none;
+  box-shadow: none;
+  color: #0f4d2e;
 }
 
 .dash .btn:disabled {
-  background: var(--d-inset);
-  color: var(--d-muted);
+  border-color: var(--color-slate-400);
+  background: var(--color-slate-200);
+  color: var(--color-slate-500);
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 
@@ -1327,10 +1408,12 @@ a.dash-kpi:hover {
 
 .dash .badge {
   gap: 5px;
-  padding: 4px 9px;
-  border: 0;
-  font-size: 10px;
-  font-weight: 600;
+  padding: 4px 10px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .dash .badge svg {
@@ -1340,28 +1423,30 @@ a.dash-kpi:hover {
 
 /* Forms ---------------------------------------------------------------- */
 
-.dash input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+/* The search field sits inside its own outlined pill, so it keeps the plain
+   borderless field the landing design uses there. */
+.dash input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.dash-search-input),
 .dash select,
 .dash textarea {
-  min-height: 38px;
-  border: 1px solid var(--d-track);
-  border-radius: 12px;
-  background-color: var(--d-control);
-  color: var(--d-ink);
-  font-size: 12px;
+  min-height: 40px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
 }
 
 .dash textarea {
   padding-top: 9px;
   padding-bottom: 9px;
-  border-radius: 15px;
+  border-radius: var(--l-radius-panel);
 }
 
 .dash select {
   padding-right: 34px;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--d-muted) 50%),
-    linear-gradient(135deg, var(--d-muted) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--color-ink) 50%),
+    linear-gradient(135deg, var(--color-ink) 50%, transparent 50%);
   background-position:
     calc(100% - 17px) calc(50% + 1px),
     calc(100% - 12px) calc(50% + 1px);
@@ -1372,35 +1457,35 @@ a.dash-kpi:hover {
   appearance: none;
 }
 
-.dash input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.dash input:not([type="checkbox"]):not([type="radio"]):not(.dash-search-input):focus-visible,
 .dash select:focus-visible,
 .dash textarea:focus-visible {
-  border-color: var(--d-blue-strong);
-  outline: 3px solid var(--d-blue-strong);
+  border-color: var(--color-ink);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
-  box-shadow: none;
+  box-shadow: 0 0 0 5px var(--color-accent);
 }
 
 .dash input[aria-invalid="true"],
 .dash select[aria-invalid="true"],
 .dash textarea[aria-invalid="true"] {
-  border-color: var(--d-red);
+  border-color: var(--color-danger);
 }
 
 .dash input::placeholder,
 .dash textarea::placeholder {
-  color: var(--d-muted);
+  color: var(--color-muted);
 }
 
 .dash label {
-  color: #5f5d66;
-  font-size: 11px;
-  font-weight: 500;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .dash input[type="checkbox"],
 .dash input[type="radio"] {
-  accent-color: var(--d-orange-strong);
+  accent-color: var(--color-primary);
 }
 
 /* Tables --------------------------------------------------------------- */
@@ -1408,23 +1493,23 @@ a.dash-kpi:hover {
 .dash table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .dash th {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--d-track);
-  color: var(--d-muted);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  border-bottom: 1.5px solid var(--color-ink);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-align: left;
   text-transform: uppercase;
 }
 
 .dash td {
   padding: 12px;
-  border-bottom: 1px solid var(--d-track);
+  border-bottom: 1px solid var(--color-line);
   vertical-align: top;
 }
 
@@ -1436,7 +1521,7 @@ a.dash-kpi:hover {
 
 @media (max-width: 1100px) {
   .dash-inner {
-    padding: 22px;
+    padding: 24px;
   }
 
   .dash-header-nav {
@@ -1469,15 +1554,12 @@ a.dash-kpi:hover {
     padding: 18px 14px 32px;
   }
 
-  .dash-header {
-    gap: 12px;
-    padding-bottom: 20px;
+  .dash-header-inner {
+    padding: 0 14px;
   }
 
-  .dash-brand {
-    font-size: 24px;
-    letter-spacing: -1.6px;
-    white-space: nowrap;
+  .dash-header {
+    gap: 12px;
   }
 
   /* The "Administration" kicker below the header says this already, and the
@@ -1536,10 +1618,6 @@ a.dash-kpi:hover {
   .dash .dash-card,
   .dash .rounded-surface.bg-surface {
     padding: 14px;
-  }
-
-  .dash-brand {
-    font-size: 22px;
   }
 }
 
