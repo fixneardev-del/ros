@@ -17,8 +17,9 @@ var sidebarVisible = (window.localStorage && window.localStorage.docker_showSide
  *
  * @param {object} treeData Folder structure as in [queueFile](../src/docker.js.html#docker.prototype.queuefile)
  * @param {string} root Path from current file to root (ie `'../../'` etc.)
+ * @param {string} filename The current file name
  */
-function makeTree(treeData, root) {
+function makeTree(treeData, root, filename) {
   var treeNode = document.getElementById('tree');
   var treeHandle = document.getElementById('sidebar-toggle');
   treeHandle.addEventListener('click', toggleTree, false);
@@ -215,7 +216,7 @@ function switchTab(tab) {
     window.onload = init;
   }
 }(function() {
-  makeTree(window.tree, relativeDir);
+  makeTree(tree, relativeDir, thisFile);
   wireUpTabs();
 
   // Switch to the last viewed sidebar tab if stored, otherwise default to folder tree

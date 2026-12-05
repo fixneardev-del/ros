@@ -1,1 +1,1 @@
-window.tree = {};
+var tree={};
