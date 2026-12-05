@@ -7,6 +7,7 @@ client. Each PDF is rendered from the matching Markdown source in `docs/`.
 
 | PDF | Source | Purpose |
 |---|---|---|
+| `dns-records-vercel-resend.pdf` | `dns-records-vercel-resend.md` | DNS records for the branded domain: Vercel A record and nameservers, Resend DKIM, sending and DMARC records, with the order of operations |
 | `user-guide.pdf` | `user-guide.md` | How to use the software, role by role and flow by flow (visitor, customer, provider, admin) |
 | `project-access-and-technical-handover.pdf` | `project-access-and-technical-handover.md` | Access, environment variables, services, database, backups, outstanding work and handover checklist |
 | `services-used.pdf` | `services-used.md` | Third-party services in use, ownership and cost status, and services not used |

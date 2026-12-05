@@ -95,6 +95,14 @@ authorised. An administrator can also trigger the endpoint from the dashboard.
   host. Add it in **Vercel → Project → Domains** and use the A/CNAME record
   Vercel supplies; Vercel issues the certificate. Keep `ros-jet.vercel.app`
   live for testing until the branded domain has been checked.
+- The domain is registered at Namecheap, but its nameservers point at Vercel
+  (`ns1`/`ns2.vercel-dns.com`), so **every** record for the domain lives in
+  **Vercel → Project → Domains → DNS Records**, not in Namecheap's Advanced
+  DNS. Records added at Namecheap are ignored. The client only changes the
+  nameservers; the A record, the `www` CNAME and the Resend DKIM/SPF/DMARC
+  records are added in Vercel. Resend can only verify the domain once those
+  records are live at the Vercel nameservers, so the nameserver change must
+  come first. See `docs/dns-update-namecheap-vercel-2026-12-05.md`.
 - After the domain is attached, set `NEXT_PUBLIC_SITE_URL` to the branded URL,
   add its `/auth/callback` and `/reset-password` URLs to Supabase, and add it
   to the Google client's authorised JavaScript origins. Test sign-in and
@@ -103,7 +111,8 @@ authorised. An administrator can also trigger the endpoint from the dashboard.
   to that address and verify that messages sent to it are received. The app
   does not create the mailbox.
 - Verify the sending domain in Resend and add the SPF and DKIM records it
-  gives you at the DNS host.
+  gives you at the DNS host — which is Vercel's DNS page for this domain, not
+  Namecheap.
 - Add `EMAIL_FROM` using the verified domain, not a free Resend address.
 - Set `EMAIL_REPLY_TO` to an inbox someone watches. Transactional email should
   not come from `noreply@`.
