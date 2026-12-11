@@ -86,6 +86,20 @@ The waitlist count, broken down by area and by the service people asked for.
 4. The panel at the top shows the mailbox enquiries go to. Change it on
    **Settings** and it changes everywhere at once.
 
+### The community
+
+1. Open **Community** from the header. Read the posts. A pinned post sits at
+   the top and says *Pinned by an admin*.
+2. Sign in as a member and post a question. It appears in the feed straight
+   away, with the kind and your area.
+3. Use **Report this post** on any post to raise it with the admin.
+4. As the admin, open **Admin → Community**. The monitoring panel shows the
+   totals, the breakdown by type and area, the most active members and the
+   busiest day.
+5. Use **Hide it**, **Pin to the top** and **Remove it** on a post. Each
+   action is recorded in the moderation log at the bottom of the page, and
+   the author is told when a post is hidden.
+
 ### The audit history
 
 Open **Audit history**. It shows every admin action with who did it, when,

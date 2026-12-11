@@ -320,7 +320,68 @@ Analytics.
 
 ---
 
-## 9. What to do if a number looks wrong
+## 9. Moderating the community
+
+**/admin/community** is where the community is watched and moderated.
+
+### Monitoring
+
+Live counts, taken right now:
+
+| Figure | What it means |
+|---|---|
+| **Posts in total** | Every post, with how many arrived in the last 7 and 30 days. |
+| **Visible in the feed** | How many are showing, and how many are hidden. |
+| **Pinned to the top** | How many are pinned above the rest of the feed. |
+| **Reported and open** | Posts someone has asked an admin to look at. |
+
+Underneath: posts by type, posts by area, the most active members, and the
+busiest day so far.
+
+### Moderating a post
+
+| Action | What it does |
+|---|---|
+| **Hide it** | Takes the post out of the public feed. The author is told and can be unhidden. |
+| **Put it back** | Makes a hidden post visible again. |
+| **Pin to the top** | Keeps the post above the rest of the feed, so a useful thread stays at the top. |
+| **Unpin it** | Takes it out of the pinned position. |
+| **Remove it** | Deletes the post. The record of the removal is kept in the moderation log. |
+
+Every action is written to the **audit history** and to the **moderation
+log** on the same page, with who did it and when.
+
+### Filters
+
+Use the **All posts / Visible / Hidden / Reported / Pinned** filter to work
+through one queue at a time. The counts sit beside the filters.
+
+### Reporting a post
+
+Anyone can report a post from the community page. A report on a community
+post appears in the **Reported posts** section at the top of the admin page
+and in the main reports queue.
+
+---
+
+## 10. The one theme across the site
+
+Every page — the landing page, the public pages, the sign-in pages, the
+customer dashboard, the provider dashboard and the admin area — reads its
+colours from **`app/theme.css`**. There is one palette, so a colour never
+means two different things on two different pages.
+
+The palette is the ROS landing design: a warm cream page, a deep forest
+green for actions and links, mint for highlights and warm sand for the
+lines between things.
+
+To change a colour, change it in `app/theme.css`. The scope files
+(`design-system.css`, `studio.css`, `dash.css`, `ros-landing.css`) read
+from it rather than repeating the values.
+
+---
+
+## 11. What to do if a number looks wrong
 
 The dashboard distinguishes three states, so a broken figure is never
 mistaken for a real one:
