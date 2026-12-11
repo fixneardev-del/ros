@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { RosLogo } from "@/components/landing/ros-logo";
+import { LandingGlowNav } from "@/components/landing/landing-glow-nav";
 
 /**
  * The mobile menu uses a details element rather than state, so it opens
@@ -46,13 +47,9 @@ export function LandingHeader({
           Repairs &amp; Other Services
         </Link>
 
-        <nav className="l-nav" aria-label="Main">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="hidden lg:block">
+          <LandingGlowNav />
+        </div>
 
         <div className="l-header-actions">
           {user ? (

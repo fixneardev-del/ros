@@ -65,7 +65,7 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
 
   const submitted = offers.filter((o) => o.status === "submitted").length;
   const accepted = offers.filter((o) => o.status === "accepted").length;
-  const completed = offers.filter((o) => o.job_requests?.status === "completed").length;
+  const completed = offers.filter((o) => o.job_requests?.status === "closed").length;
 
   const stats = [
     {

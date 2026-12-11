@@ -2,9 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
+  Calendar,
   Check,
   Clock3,
+  Mail,
   MapPin,
   MessageSquare,
   Phone,
@@ -27,165 +30,258 @@ const checks = [
 const problems = [
   {
     title: "Hard to know who to trust",
-    body: "You ask around, scroll through random listings, and still don’t know if the person will turn up or do the job properly.",
-    icon: Search,
+    body: "You ask around, scroll listings, and still don't know who will turn up or do the job properly.",
+    visual: "trust",
   },
   {
-    title: "Chasing quotes is tiring",
-    body: "Messages, missed calls, vague prices. Getting a simple job sorted can take longer than the job itself.",
-    icon: MessageSquare,
+    title: "Chasing quotes wastes time",
+    body: "Messages, missed calls, vague prices. A simple job can take longer to arrange than to finish.",
+    visual: "quotes",
   },
   {
     title: "No clear record when things go wrong",
-    body: "When there’s no proper trail, it’s harder to compare offers, follow up, or get help if something isn’t right.",
-    icon: Clock3,
+    body: "Without a proper trail, it's hard to compare offers, follow up, or get help if something isn't right.",
+    visual: "record",
   },
-];
+] as const;
 
 const steps = [
   {
     pill: "Step 1",
     title: "Post your job",
     body: "Tell us what you need, where you are in Great Barr (B42–B44), and when it suits you. It takes a couple of minutes.",
+    kind: "post",
   },
   {
     pill: "Step 2",
     title: "Get offers from verified providers",
-    body: "Approved local providers see jobs that match their services and area. They send offers with a clear message and price.",
+    body: "Approved local providers see jobs that match their services and area. They send clear offers you can compare.",
+    kind: "offers",
   },
   {
     pill: "Step 3",
     title: "Choose and get it done",
-    body: "Compare offers, pick the right person, and keep the details in one place. After the job, you can leave feedback or make a complaint if needed.",
+    body: "Pick the right person, keep details in one place, and leave a review or make a complaint after the job.",
+    kind: "done",
   },
+] as const;
+
+const promises = [
+  { icon: ShieldCheck, label: "Providers checked before approval" },
+  { icon: MapPin, label: "Local-first: Great Barr B42–B44" },
+  { icon: MessageSquare, label: "Clear offers in one dashboard" },
+  { icon: BadgeCheck, label: "Reviews & complaints when needed" },
 ];
 
 const features = [
-  {
-    icon: ShieldCheck,
-    title: "Providers are checked before approval",
-    body: "Providers apply and are reviewed before they can send offers. That gives customers a safer starting point.",
-  },
-  {
-    icon: MapPin,
-    title: "Built for Great Barr first",
-    body: "ROS is local-first, covering B42–B44. That means nearby providers who actually work in your area.",
-  },
-  {
-    icon: MessageSquare,
-    title: "Clear offers in one place",
-    body: "Post once and receive offers in your dashboard. No messy group chats or lost messages.",
-  },
-  {
-    icon: Star,
-    title: "Reviews and accountability",
-    body: "After a completed job, customers and providers can leave feedback. If something goes wrong, there’s a clear way to raise a complaint.",
-  },
+  { icon: Wrench, title: "Post the job once", body: "Describe what needs doing, add photos and your postcode. Local providers who match can respond." },
+  { icon: BadgeCheck, title: "Verified local providers", body: "Providers apply and are reviewed before they can send offers, so customers start from a safer place." },
+  { icon: MessageSquare, title: "Compare clear offers", body: "See messages and prices in your dashboard instead of chasing quotes across chats and calls." },
+  { icon: Star, title: "Reviews after completion", body: "After a completed job, both sides can leave feedback. No fake testimonials — real jobs only." },
+  { icon: ShieldCheck, title: "Make a complaint", body: "If something goes wrong, report it from the job page or contact the ROS team directly." },
+  { icon: MapPin, title: "Built for Great Barr", body: "A local pilot covering B42, B43 and B44 — focused on nearby help that actually serves your area." },
 ];
 
 const faqs = [
-  {
-    q: "What is Repairs & Other Services (ROS)?",
-    a: "ROS is a local service for Great Barr (B42–B44) that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent.",
-  },
-  {
-    q: "Is it free to post a job?",
-    a: "Yes. Customers can post jobs for free and compare offers from local providers before choosing who to hire.",
-  },
-  {
-    q: "How are providers verified?",
-    a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs.",
-  },
-  {
-    q: "Which areas do you cover?",
-    a: "The pilot covers Great Barr, Birmingham — postcodes B42, B43 and B44. We plan to expand after the pilot.",
-  },
-  {
-    q: "What happens after I post a job?",
-    a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider.",
-  },
-  {
-    q: "Can I leave a review or make a complaint?",
-    a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up.",
-  },
-  {
-    q: "Do I need an account?",
-    a: "You can browse the site as a guest, but you’ll need an account to post a job, send offers, message through the platform, or manage your dashboard.",
-  },
-  {
-    q: "How do I become a provider?",
-    a: "Create an account and complete the provider application with your services, areas, and details. Once approved, you can browse matching jobs and send offers.",
-  },
+  { q: "What is Repairs & Other Services (ROS)?", a: "ROS is a local service for Great Barr (B42–B44) that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent." },
+  { q: "Is it free to post a job?", a: "Yes. Customers can post jobs for free and compare offers from local providers before choosing who to hire." },
+  { q: "How are providers verified?", a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs." },
+  { q: "Which areas do you cover?", a: "The pilot covers Great Barr, Birmingham — postcodes B42, B43 and B44. We plan to expand after the pilot." },
+  { q: "What happens after I post a job?", a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider." },
+  { q: "Can I leave a review or make a complaint?", a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up." },
+  { q: "Do I need an account?", a: "You can browse the site as a guest, but you’ll need an account to post a job, send offers, message through the platform, or manage your dashboard." },
+  { q: "How do I become a provider?", a: "Create an account and complete the provider application with your services, areas, and details. Once approved, you can browse matching jobs and send offers." },
 ];
+
+function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`phone ${className}`}>
+      <div className="phone-screen">{children}</div>
+    </div>
+  );
+}
+function StatusBar({ time = "9:41" }: { time?: string }) {
+  return (
+    <div className="statusbar">
+      <span>{time}</span>
+      <span className="island" />
+      <span className="status-icons">
+        <span className="signal" aria-hidden="true"><i /><i /><i /><i /></span>
+        <span className="wifi" aria-hidden="true" />
+        <span className="battery" aria-hidden="true" />
+      </span>
+    </div>
+  );
+}
+function PhoneUrl({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-3 pb-2 pt-1">
+      <div className="mx-auto flex items-center justify-center gap-1.5 rounded-full bg-[#f4efe6] px-3 py-1.5 text-[9px] font-medium text-[#565b58]">
+        <svg viewBox="0 0 24 24" className="h-2.5 w-2.5" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="currentColor" strokeWidth="1.8"/><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" strokeWidth="1.8"/></svg>
+        <span className="truncate">{children}</span>
+      </div>
+    </div>
+  );
+}
+
+function JobCardMock() {
+  return (
+    <div className="flex-1 overflow-hidden bg-[#fffcf7] px-2 pt-2">
+      <div className="overflow-hidden rounded-[18px] border border-[#e7e0d5] bg-white shadow-sm">
+        <div className="relative h-[170px]">
+          <Image src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80" alt="Home repair tools" fill className="object-cover" sizes="300px" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1c1e1d]/70 via-transparent to-transparent" />
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2 py-1 text-[7px] font-extrabold tracking-[0.14em] text-[#22524c]">ROS JOB</span>
+          <div className="absolute bottom-3 left-3 right-3 text-white">
+            <p className="text-[18px] leading-tight font-extrabold">Kitchen tap repair</p>
+            <p className="mt-1 text-[9px] text-white/80">Plumbing · Great Barr, B43</p>
+          </div>
+        </div>
+        <div className="p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[8px] font-bold tracking-[0.1em] text-[#22524c]">POSTED TODAY</span>
+            <span className="text-[8px] text-[#565b58]">3 offers</span>
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {[
+              { icon: MapPin, value: "B43 · Great Barr" },
+              { icon: Clock3, value: "This week" },
+              { icon: MessageSquare, value: "Clear offers from verified providers" },
+            ].map(({ icon: Icon, value }) => (
+              <div key={value} className="flex items-center gap-1.5 text-[8px] text-[#565b58]">
+                <Icon className="h-2.5 w-2.5 text-[#22524c]" />
+                {value}
+              </div>
+            ))}
+          </div>
+          <span className="mt-3 flex items-center justify-center gap-1 rounded-md bg-[#22524c] py-2 text-[8.5px] font-bold text-white">
+            <ArrowUpRight className="h-2.5 w-2.5" /> View offers
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MiniVisual({ kind }: { kind: "trust" | "quotes" | "record" }) {
+  return (
+    <div className="overflow-hidden rounded-[22px] border-[6px] border-[#1c1e1d] bg-[#fffcf7]">
+      <div className="flex items-center justify-center gap-1 bg-[#fffcf7] pt-2 pb-1">
+        <span className="text-[8px] font-bold">9:41</span>
+        <span className="h-2.5 w-12 rounded-full bg-[#1c1e1d]" />
+        <span className="flex gap-[2px]"><i className="block h-1 w-1 rounded-full bg-[#1c1e1d]/60" /><i className="block h-1 w-1 rounded-full bg-[#1c1e1d]/60" /><i className="block h-1 w-1 rounded-full bg-[#1c1e1d]/60" /></span>
+      </div>
+      <div className="flex items-center gap-2 border-b border-[#e7e0d5] px-3 py-2">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#f4efe6] text-[8px] font-bold">R</span>
+        <span className="min-w-0"><b className="block truncate text-[10px] leading-tight font-bold">{kind === "trust" ? "Local search" : kind === "quotes" ? "Messages" : "Job history"}</b><small className="block truncate text-[8px] leading-tight text-[#565b58]">Great Barr</small></span>
+      </div>
+      <div className="space-y-2 p-3">
+        {kind === "trust" && (<>
+          <p className="w-[82%] rounded-[10px] rounded-tl-[3px] bg-[#f4efe6] px-2.5 py-2 text-[9px] leading-snug">Need a plumber in B43 today. Any recommendations?</p>
+          <p className="ml-auto w-[84%] rounded-[10px] rounded-tr-[3px] bg-[#22524c] px-2.5 py-2 text-[9px] leading-snug text-white">Try this number… not sure if they&apos;re available.</p>
+          <p className="flex items-center gap-1 pl-1 text-[8px] text-[#565b58]"><Search className="h-2.5 w-2.5" /> Still guessing who to trust</p>
+        </>)}
+        {kind === "quotes" && (<>
+          <p className="w-[80%] rounded-[10px] rounded-tl-[3px] bg-[#f4efe6] px-2.5 py-2 text-[9px] leading-snug">Can you give me a price for the tap?</p>
+          <p className="ml-auto w-[72%] rounded-[10px] rounded-tr-[3px] bg-white border border-[#e7e0d5] px-2.5 py-2 text-[9px] leading-snug">I&apos;ll let you know later…</p>
+          <p className="w-[68%] rounded-[10px] rounded-tl-[3px] bg-[#f4efe6] px-2.5 py-2 text-[9px] leading-snug">Any update?</p>
+          <p className="flex items-center gap-1 pl-1 text-[8px] text-[#565b58]"><Clock3 className="h-2.5 w-2.5" /> Chasing replies</p>
+        </>)}
+        {kind === "record" && (<>
+          <div className="rounded-[10px] border border-[#e7e0d5] bg-white p-2.5">
+            <p className="text-[9px] font-bold">Kitchen tap repair</p>
+            <p className="mt-1 text-[8px] text-[#565b58]">Who came? What was agreed?</p>
+            <div className="mt-2 space-y-1"><span className="block h-[3px] w-[70%] rounded bg-[#e7e0d5]" /><span className="block h-[3px] w-[45%] rounded bg-[#e7e0d5]" /></div>
+          </div>
+          <p className="flex items-center gap-1 pl-1 text-[8px] text-[#565b58]"><ShieldCheck className="h-2.5 w-2.5" /> No clear trail</p>
+        </>)}
+      </div>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
     <div className="ros-landing">
       {/* Hero */}
-      <section className="relative overflow-hidden border-b" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+      <section id="top" className="relative overflow-hidden border-b" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
         <div className="wrap relative">
           <div className="grid items-stretch md:grid-cols-[46%_54%]">
-            <div className="relative z-10 pt-10 pb-8 md:border-r md:py-14 md:pr-10 lg:py-16" style={{ borderColor: "var(--color-line)" }}>
-              <p className="pill mb-5">
-                <MapPin className="h-3.5 w-3.5" style={{ color: "var(--color-forest)" }} />
+            <div className="relative z-10 pt-10 pb-3 md:border-r md:py-12 md:pr-10 lg:py-14" style={{ borderColor: "var(--color-line)" }}>
+              <p className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-[#e7e0d5] bg-[#fffcf7]/80 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#565b58]">
+                <MapPin className="h-3.5 w-3.5 text-[#22524c]" />
                 Great Barr · B42–B44
               </p>
-              <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[56px]">
+              <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[52px] xl:text-[58px]">
                 Local home help, <span className="mark">sorted properly</span>
               </h1>
-              <p className="mt-5 max-w-[30em] text-[16.5px] leading-[1.6] md:text-[18px]" style={{ color: "var(--color-muted)" }}>
+              <p className="mt-5 max-w-[30em] text-[16.5px] leading-[1.55] text-[#565b58] md:text-[18px]">
                 Post a job in Great Barr and get offers from verified local providers. Compare, choose, and get it done — without the chasing.
               </p>
               <ul className="mt-6 grid gap-2.5 text-[15px] font-medium">
                 {checks.map((check) => (
                   <li key={check} className="flex items-center gap-2.5">
-                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#dcf4f1] text-[#22524c]">
                       <Check className="h-3 w-3" strokeWidth={2.8} />
                     </span>
                     <span>{check}</span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <Link href="/post-job" className="btn btn-primary">Post a job</Link>
-                <Link href="/search" className="btn btn-link">Find local help <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                <Link href="/search" className="btn btn-link">Find local help</Link>
               </div>
-              <p className="mt-3 text-[12.5px]" style={{ color: "var(--color-muted)" }}>Free to post. No obligation to accept an offer.</p>
+              <p className="mt-3 text-[12.5px] text-[#565b58]">Free to post. No obligation to accept an offer.</p>
             </div>
 
-            <div className="relative flex min-h-[420px] items-end justify-center pt-2 pb-8 sm:min-h-[500px] md:pl-8 md:pt-10 lg:min-h-[580px]" style={{ background: "var(--color-surface)" }}>
-              <div className="relative w-full max-w-[520px] px-4">
-                <div className="overflow-hidden rounded-[24px] border shadow-[0_30px_70px_-30px_rgba(28,30,29,0.35)]" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
-                  <div className="relative aspect-[4/5] sm:aspect-[5/4]">
-                    <Image
-                      src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80"
-                      alt="Local tradesperson preparing tools for a home repair job"
-                      fill
-                      className="object-cover"
-                      priority
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                    <div className="absolute bottom-4 left-4 right-4 rounded-[16px] border bg-white/95 p-4 shadow-lg backdrop-blur" style={{ borderColor: "var(--color-line)" }}>
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-[11px] font-bold tracking-[0.08em] uppercase" style={{ color: "var(--color-forest)" }}>New job posted</p>
-                          <p className="mt-1 text-[15px] font-extrabold" style={{ color: "var(--color-ink)" }}>Kitchen tap repair needed</p>
-                          <p className="mt-1 text-[12px]" style={{ color: "var(--color-muted)" }}>Great Barr, B43 · Plumbing</p>
-                        </div>
-                        <span className="rounded-full px-2.5 py-1 text-[10px] font-bold" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>3 offers</span>
-                      </div>
-                    </div>
+            <div className="relative flex min-h-[470px] items-end justify-center pt-2 pb-8 sm:min-h-[540px] md:bg-[#fffcf7] md:pl-8 md:pt-10 lg:min-h-[600px]">
+              <div className="relative w-[266px] min-[360px]:w-[280px] min-[400px]:w-[292px] sm:w-[304px] lg:w-[312px]">
+                <PhoneFrame className="h-[440px] min-[360px]:h-[458px] min-[400px]:h-[478px] sm:h-[505px] lg:h-[548px]">
+                  <StatusBar time="9:41" />
+                  <PhoneUrl>repairsandotherservices.co.uk</PhoneUrl>
+                  <JobCardMock />
+                </PhoneFrame>
+
+                <div className="absolute -top-3 left-1/2 z-20 w-[232px] -translate-x-1/2 rounded-[14px] border border-[#e7e0d5] bg-white p-2.5 shadow-[0_18px_40px_-18px_rgba(28,30,29,0.4)] sm:-left-[110px] sm:translate-x-0">
+                  <div className="flex items-center gap-2.5">
+                    <span className="relative shrink-0">
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcf4f1] text-[10px] font-bold text-[#22524c]">JB</span>
+                      <span className="absolute -right-1 -bottom-1 grid h-[15px] w-[15px] place-items-center rounded-full border-2 border-white bg-[#22524c]">
+                        <Check className="h-2 w-2 text-white" strokeWidth={3} />
+                      </span>
+                    </span>
+                    <span className="min-w-0">
+                      <b className="block text-[12px] leading-tight font-bold text-[#1c1e1d]">Offer received</b>
+                      <small className="block truncate text-[10px] leading-tight text-[#565b58]">Verified provider · B42–B44</small>
+                    </span>
                   </div>
                 </div>
 
-                <div className="absolute -left-2 top-10 hidden rounded-full border bg-white px-3 py-2 text-[11px] font-semibold shadow-md sm:flex sm:items-center sm:gap-2" style={{ borderColor: "var(--color-line)", color: "var(--color-ink)" }}>
-                  <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}><BadgeCheck className="h-3.5 w-3.5" /></span>
-                  Verified provider
+                <div className="absolute top-[168px] -left-[104px] z-20 hidden w-[190px] flex-col gap-2 sm:flex">
+                  {[
+                    { icon: MapPin, value: "Great Barr, B43" },
+                    { icon: Wrench, value: "Plumbing repair" },
+                    { icon: MessageSquare, value: "3 offers received" },
+                  ].map(({ icon: Icon, value }) => (
+                    <span key={value} className="flex items-center gap-2 rounded-full border border-[#e7e0d5] bg-white/95 py-1.5 pr-3 pl-1.5 text-[10.5px] font-medium text-[#1c1e1d] shadow-[0_10px_24px_-14px_rgba(28,30,29,0.4)]">
+                      <span className="grid h-5 w-5 place-items-center rounded-full bg-[#dcf4f1] text-[#22524c]">
+                        <Icon className="h-2.5 w-2.5" />
+                      </span>
+                      {value}
+                    </span>
+                  ))}
                 </div>
-                <div className="absolute -right-2 bottom-28 hidden rounded-full border bg-white px-3 py-2 text-[11px] font-semibold shadow-md sm:flex sm:items-center sm:gap-2" style={{ borderColor: "var(--color-line)", color: "var(--color-ink)" }}>
-                  <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: "var(--color-sun-soft)", color: "#7a5a00" }}><Star className="h-3.5 w-3.5" /></span>
-                  Clear offers
+
+                <div className="absolute -right-[118px] bottom-4 z-20 hidden w-[152px] rounded-[16px] border border-[#e7e0d5] bg-white p-3 text-center shadow-[0_22px_50px_-22px_rgba(28,30,29,0.45)] lg:block">
+                  <span className="mx-auto mb-1.5 block h-1 w-7 rounded-full bg-[#cfcaba]" />
+                  <b className="block text-[17px] leading-tight font-semibold text-[#1c1e1d]" style={{ fontFamily: "ui-serif, Georgia, serif" }}>Scan &amp; find local help</b>
+                  <div className="mx-auto mt-2 grid h-[88px] w-[88px] place-items-center rounded-lg border border-[#e7e0d5] bg-[#f9f5ef] p-2">
+                    <div className="grid h-full w-full place-items-center rounded bg-white text-[#22524c]">
+                      <Search className="h-8 w-8" />
+                    </div>
+                  </div>
+                  <small className="mt-1.5 block text-[9px] font-semibold text-[#565b58]">ros.co.uk</small>
                 </div>
               </div>
             </div>
@@ -194,162 +290,174 @@ export default function LandingPage() {
       </section>
 
       {/* Trust strip */}
-      <div className="border-b py-4 md:py-5" style={{ borderColor: "var(--color-line)", background: "rgba(249,245,239,.7)" }}>
-        <div className="wrap flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] font-medium" style={{ color: "var(--color-muted)" }}>
-          <span className="inline-flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4" style={{ color: "var(--color-forest)" }} />
-            <b className="font-bold" style={{ color: "var(--color-ink)" }}>Approved providers</b> before they can offer
+      <div className="border-b border-[#e7e0d5] bg-[#f9f5ef]/70 py-4 md:py-5">
+        <div className="wrap flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[12px] font-medium text-[#565b58]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="grid h-5 w-5 place-items-center rounded-md bg-[#22524c] text-[#fffcf7]"><ShieldCheck className="h-3 w-3" /></span>
+            <b className="font-extrabold text-[#1c1e1d]">ROS</b> <span>Verified local providers</span>
           </span>
-          <span style={{ color: "var(--color-line-strong)" }} aria-hidden="true">|</span>
+          <span className="text-[#cfcaba]" aria-hidden="true">|</span>
           <span className="inline-flex items-center gap-2">
-            <MapPin className="h-4 w-4" style={{ color: "var(--color-forest)" }} />
-            Local pilot: <b className="font-bold" style={{ color: "var(--color-ink)" }}>Great Barr B42–B44</b>
+            <Star className="h-3.5 w-3.5 fill-[#22524c] text-[#22524c]" />
+            {trustpilotScore ? <>Rated <b className="font-bold text-[#1c1e1d]">{trustpilotScore}</b> on Trustpilot</> : <>Building trust in <b className="font-bold text-[#1c1e1d]">Great Barr</b></>}
           </span>
-          <span style={{ color: "var(--color-line-strong)" }} aria-hidden="true">|</span>
-          <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4" style={{ color: "var(--color-ink)" }}>
-            <Star className="h-4 w-4" style={{ color: "var(--color-forest)" }} />
-            {trustpilotScore ? <>Trustpilot <b className="font-bold">{trustpilotScore}</b></> : <>See us on Trustpilot</>}
-          </a>
+          <span className="text-[#cfcaba]" aria-hidden="true">|</span>
+          <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1c1e1d] underline underline-offset-4">See Trustpilot</a>
         </div>
       </div>
       {/* Problem */}
-      <section className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+      <section id="problem" className="border-b border-[#e7e0d5] bg-[#fffcf7] py-16 md:py-24">
         <div className="wrap">
           <div className="mx-auto max-w-[740px] text-center">
-            <span className="pill">The problem</span>
+            <span className="pill">The local problem</span>
             <h2 className="mt-4 text-[30px] leading-[1.08] sm:text-[38px] lg:text-[44px]">
               Finding local help shouldn&apos;t feel like a gamble
             </h2>
-            <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
+            <p className="mx-auto mt-3 max-w-[540px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
               When something needs fixing, you want someone reliable — not endless messages, guesswork, or no way to follow up.
             </p>
           </div>
 
           <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
-            {problems.map((problem) => {
-              const Icon = problem.icon;
-              return (
-                <article key={problem.title} className="overflow-hidden rounded-[18px] border" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
-                  <div className="flex h-[180px] items-center justify-center border-b" style={{ borderColor: "var(--color-line)", background: "linear-gradient(180deg, var(--color-warm) 0%, var(--color-cream) 100%)" }}>
-                    <div className="grid h-20 w-20 place-items-center rounded-[24px] border" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)", color: "var(--color-forest)" }}>
-                      <Icon className="h-9 w-9" strokeWidth={1.6} />
-                    </div>
+            {problems.map((problem, index) => (
+              <article key={problem.title} className="overflow-hidden rounded-[18px] border border-[#e7e0d5] bg-[#f9f5ef]" style={{ animationDelay: `${index * 80}ms` }}>
+                <div className="relative h-[216px] overflow-hidden border-b border-[#e7e0d5]">
+                  <div className="absolute top-4 left-1/2 w-[238px] -translate-x-1/2">
+                    <MiniVisual kind={problem.visual} />
                   </div>
-                  <div className="px-6 pt-5 pb-7">
-                    <h3 className="text-[18px] leading-snug font-bold tracking-[-0.02em]">{problem.title}</h3>
-                    <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{problem.body}</p>
-                  </div>
-                </article>
-              );
-            })}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#f9f5ef] to-transparent" />
+                </div>
+                <div className="px-6 pt-5 pb-7">
+                  <h3 className="text-[18px] leading-snug font-bold tracking-[-0.02em]">{problem.title}</h3>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[#565b58]">{problem.body}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Solution */}
-      <section className="overflow-hidden border-b pt-16 md:pt-24" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+      <section id="solution" className="overflow-hidden border-b border-[#e7e0d5] bg-[#f9f5ef] pt-16 md:pt-24">
         <div className="wrap">
-          <div className="mx-auto max-w-[760px] text-center">
-            <span className="pill">The ROS way</span>
-            <h2 className="mt-4 text-[32px] leading-[1.06] sm:text-[40px] lg:text-[48px]">
+          <div className="mx-auto max-w-[720px] text-center">
+            <h2 className="text-[32px] leading-[1.06] sm:text-[40px] lg:text-[48px]">
               One place to post, compare, and <span className="mark">choose with confidence</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-[640px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
-              ROS connects Great Barr residents with approved local providers. Post the job once, get clear offers, and keep everything in one place.
+            <p className="mx-auto mt-4 max-w-[620px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
+              ROS puts your job, local offers, and messages in one place. Post once, hear from approved providers, and pick the right person for the work.
             </p>
           </div>
 
-          <div className="mx-auto mt-10 grid max-w-[1040px] gap-4 pb-16 md:grid-cols-3 md:pb-24">
+          <div className="mx-auto mt-10 grid max-w-[1020px] gap-4 pb-10 md:grid-cols-3 md:gap-6 md:pb-16">
             {[
-              { title: "Post once", body: "Describe the job, add your postcode, and publish it for local providers.", icon: Wrench },
-              { title: "Compare offers", body: "See who’s interested, what they offer, and choose the best fit.", icon: MessageSquare },
-              { title: "Stay supported", body: "Leave a review after completion, or make a complaint if something goes wrong.", icon: ShieldCheck },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
-                  <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 text-[20px] font-bold">{item.title}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{item.body}</p>
+              { title: "Post it", label: "Your job", img: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=900&q=80", text: "Describe the job and your B42–B44 postcode." },
+              { title: "Compare it", label: "Offers", img: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80", text: "Get clear offers from verified local providers." },
+              { title: "Choose it", label: "Done", img: "https://images.unsplash.com/photo-1521207418485-99c705420785?auto=format&fit=crop&w=900&q=80", text: "Pick the right person and keep a clear record." },
+            ].map((card) => (
+              <div key={card.title} className="rounded-[22px] border border-[#e7e0d5] bg-[#fffcf7] p-3 shadow-[0_18px_40px_-26px_rgba(28,30,29,0.25)]">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[16px]">
+                  <Image src={card.img} alt={card.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1c1e1d]/60 via-transparent to-transparent" />
+                  <div className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-bold tracking-[0.08em] text-[#22524c] uppercase">{card.label}</div>
+                  <div className="absolute bottom-3 left-3 right-3 text-white">
+                    <p className="text-[22px] font-extrabold tracking-[-0.03em]">{card.title}</p>
+                    <p className="mt-1 text-[12px] text-white/85">{card.text}</p>
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
       </section>
-
       {/* How it works */}
-      <section id="how-it-works" className="border-b" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
-        <div className="wrap py-16 md:py-20">
-          <div className="grid gap-5 md:grid-cols-[46%_54%] md:items-end">
-            <div className="md:pr-10">
-              <span className="pill">How it works</span>
-              <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
-                From job posted to job done
-              </h2>
-            </div>
-            <div className="md:border-l md:pl-12 md:py-2" style={{ borderColor: "var(--color-line)" }}>
-              <p className="max-w-[540px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
-                Simple for customers, clear for providers. No complicated process — just the details people need to get work done.
-              </p>
+      <section id="how-it-works" className="relative">
+        <div className="border-b border-[#e7e0d5] bg-[#f9f5ef]">
+          <div className="wrap">
+            <div className="grid gap-5 py-14 md:grid-cols-[46%_54%] md:items-end md:py-20 lg:py-24">
+              <div className="md:pr-10">
+                <span className="pill">How it works</span>
+                <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
+                  From job posted to job done
+                </h2>
+              </div>
+              <div className="md:border-l md:border-[#e7e0d5] md:bg-[#fffcf7] md:py-2 md:pl-12">
+                <p className="max-w-[540px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
+                  Simple for customers, clear for providers. No complicated process — just the details people need to get work done.
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {steps.map((step, index) => (
-          <article key={step.pill} className="border-t" style={{ borderColor: "var(--color-line)", background: index % 2 === 0 ? "var(--color-cream)" : "var(--color-surface)" }}>
+          <article key={step.pill} className="border-t border-[#e7e0d5] bg-[#f9f5ef]">
             <div className="wrap">
               <div className="grid md:grid-cols-[46%_54%]">
-                <div className="flex items-center py-10 md:min-h-[260px] md:py-12 md:pr-12">
+                <div className="flex items-center py-9 md:min-h-[380px] md:py-12 md:pr-12">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="pill">{step.pill}</span>
-                      <span className="text-[11px] font-semibold tracking-wide" style={{ color: "var(--color-muted)" }}>0{index + 1} / 03</span>
+                      <span className="text-[11px] font-semibold tracking-wide text-[#565b58]">0{index + 1} / 03</span>
                     </div>
                     <h3 className="mt-4 text-[25px] leading-[1.1] sm:text-[30px]">{step.title}</h3>
-                    <p className="mt-2.5 max-w-[420px] text-[15px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{step.body}</p>
+                    <p className="mt-2.5 max-w-[420px] text-[15px] leading-relaxed text-[#565b58]">{step.body}</p>
                   </div>
                 </div>
-                <div className="relative min-h-[220px] border-t md:min-h-[260px] md:border-t-0 md:border-l" style={{ borderColor: "var(--color-line)" }}>
-                  <div className="absolute inset-0 flex items-center justify-center p-8">
-                    <div className="w-full max-w-[420px] rounded-[20px] border p-5 shadow-sm" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
-                      {index === 0 && (
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between"><span className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--color-muted)" }}>New job</span><span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>B43</span></div>
-                          <p className="text-[16px] font-extrabold">What do you need help with?</p>
-                          <div className="rounded-xl border px-3 py-3 text-[13px]" style={{ borderColor: "var(--color-line)", color: "var(--color-muted)", background: "var(--color-cream)" }}>e.g. Fix leaking kitchen tap</div>
-                          <div className="flex gap-2"><span className="rounded-full border px-3 py-1.5 text-[11px] font-semibold" style={{ borderColor: "var(--color-line)" }}>Plumbing</span><span className="rounded-full border px-3 py-1.5 text-[11px] font-semibold" style={{ borderColor: "var(--color-line)" }}>This week</span></div>
-                        </div>
-                      )}
-                      {index === 1 && (
-                        <div className="space-y-3">
-                          <p className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--color-muted)" }}>Offers received</p>
-                          {["Local Plumber", "Handy Home Services"].map((name, i) => (
-                            <div key={name} className="flex items-center justify-between gap-3 rounded-xl border px-3 py-3" style={{ borderColor: "var(--color-line)", background: i === 0 ? "var(--color-cream)" : "transparent" }}>
-                              <div className="flex items-center gap-3">
-                                <span className="grid h-9 w-9 place-items-center rounded-full text-[11px] font-bold" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>{name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
-                                <div><p className="text-[13px] font-bold">{name}</p><p className="text-[11px]" style={{ color: "var(--color-muted)" }}>Verified provider · B42–B44</p></div>
+                <div className="relative min-h-[300px] md:min-h-[380px] md:border-l md:border-[#e7e0d5] md:bg-[#fffcf7]">
+                  <div className="absolute inset-x-0 top-8 bottom-0 overflow-hidden rounded-t-[22px] border border-b-0 border-[#e7e0d5] bg-[#f9f5ef] md:left-10">
+                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(141,219,210,0.2),transparent_65%)]" />
+                    <div className="absolute inset-x-4 top-6 bottom-0 overflow-hidden rounded-t-[14px] border border-[#e7e0d5] bg-[#fffcf7] shadow-[0_18px_40px_-26px_rgba(28,30,29,0.5)] sm:inset-x-8">
+                      <div className="flex items-center gap-2 border-b border-[#e7e0d5] bg-[#f4efe6]/70 px-3 py-2">
+                        <span className="flex gap-1"><i className="h-1.5 w-1.5 rounded-full bg-[#1c1e1d]/20" /><i className="h-1.5 w-1.5 rounded-full bg-[#1c1e1d]/20" /><i className="h-1.5 w-1.5 rounded-full bg-[#1c1e1d]/20" /></span>
+                        <span className="mx-auto rounded-full bg-white px-3 py-1 text-[9px] text-[#565b58] ring-1 ring-[#e7e0d5]">repairsandotherservices.co.uk</span>
+                        <span className="w-4" />
+                      </div>
+                      <div className="p-4 sm:p-5">
+                        {step.kind === "post" && (
+                          <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
+                            <div>
+                              <b className="block text-[12px] font-bold">Post a job</b>
+                              <p className="mt-1 text-[10px] text-[#565b58]">Tell local providers what you need.</p>
+                              <div className="mt-3 space-y-2">
+                                <div><span className="mb-1 block text-[8px] font-semibold tracking-wide text-[#565b58] uppercase">Job title</span><div className="rounded-md border border-[#22524c] bg-white px-2 py-1.5 text-[9.5px] shadow-[0_0_0_3px_rgba(141,219,210,0.28)]">Kitchen tap repair</div></div>
+                                <div><span className="mb-1 block text-[8px] font-semibold tracking-wide text-[#565b58] uppercase">Postcode</span><div className="rounded-md border border-[#e7e0d5] bg-white px-2 py-1.5 text-[9.5px] text-[#1c1e1d]/70">B43</div></div>
+                                <div className="flex gap-1.5 pt-1"><span className="rounded-full bg-[#22524c] px-2 py-1 text-[8px] font-semibold text-white">Plumbing</span><span className="rounded-full border border-[#e7e0d5] px-2 py-1 text-[8px] font-semibold">This week</span></div>
                               </div>
-                              <span className="text-[12px] font-bold" style={{ color: "var(--color-forest)" }}>{i === 0 ? "£45" : "£50"}</span>
                             </div>
-                          ))}
-                        </div>
-                      )}
-                      {index === 2 && (
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-2">
-                            <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}><Check className="h-4 w-4" /></span>
-                            <p className="text-[15px] font-extrabold">Job completed</p>
+                            <div className="rounded-xl border border-[#e7e0d5] bg-[#f9f5ef] p-2">
+                              <div className="relative h-24 overflow-hidden rounded-lg"><Image src="https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=500&q=80" alt="Tap repair" fill className="object-cover" sizes="160px" /></div>
+                              <p className="mt-2 text-[9px] font-bold">Ready to post</p>
+                              <p className="text-[8px] text-[#565b58]">Free for customers</p>
+                            </div>
                           </div>
-                          <p className="text-[13px] leading-relaxed" style={{ color: "var(--color-muted)" }}>Leave feedback for the provider, or make a complaint if something wasn&apos;t right.</p>
-                          <div className="flex gap-2">
-                            <span className="rounded-lg px-3 py-2 text-[12px] font-semibold" style={{ background: "var(--color-forest)", color: "var(--color-surface)" }}>Leave a review</span>
-                            <span className="rounded-lg border px-3 py-2 text-[12px] font-semibold" style={{ borderColor: "var(--color-line)" }}>Make a complaint</span>
+                        )}
+                        {step.kind === "offers" && (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between"><b className="text-[12px] font-bold">Offers received</b><span className="rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]">3 new</span></div>
+                            {["J. Brown Plumbing", "Great Barr Handyman", "HomeFix Local"].map((name, i) => (
+                              <div key={name} className="flex items-center justify-between gap-3 rounded-xl border border-[#e7e0d5] bg-white px-3 py-2.5">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcf4f1] text-[9px] font-bold text-[#22524c]">{name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
+                                  <div><p className="text-[10px] font-bold">{name}</p><p className="text-[8px] text-[#565b58]">Verified · B42–B44</p></div>
+                                </div>
+                                <span className="text-[10px] font-bold text-[#22524c]">{["£45","£50","£48"][i]}</span>
+                              </div>
+                            ))}
                           </div>
-                        </div>
-                      )}
+                        )}
+                        {step.kind === "done" && (
+                          <div className="space-y-3">
+                            <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcf4f1] text-[#22524c]"><Check className="h-4 w-4" /></span><b className="text-[12px] font-bold">Job completed</b></div>
+                            <div className="rounded-xl border border-[#e7e0d5] bg-white p-3">
+                              <p className="text-[10px] font-bold">Kitchen tap repair</p>
+                              <p className="mt-1 text-[9px] text-[#565b58]">Completed by a verified local provider.</p>
+                              <div className="mt-2 flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className="h-3 w-3 fill-[#22524c] text-[#22524c]" />)}</div>
+                            </div>
+                            <div className="flex gap-2"><span className="rounded-lg bg-[#22524c] px-3 py-2 text-[9px] font-semibold text-white">Leave a review</span><span className="rounded-lg border border-[#e7e0d5] px-3 py-2 text-[9px] font-semibold">Make a complaint</span></div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -358,155 +466,297 @@ export default function LandingPage() {
           </article>
         ))}
       </section>
-      {/* Features / trust */}
-      <section className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
-        <div className="wrap">
-          <div className="grid gap-5 md:grid-cols-[46%_54%] md:items-end">
-            <div className="md:pr-10">
-              <span className="pill">Why ROS</span>
-              <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
-                Built for trust, not just listings
-              </h2>
-            </div>
-            <div className="md:border-l md:pl-12 md:py-2" style={{ borderColor: "var(--color-line)" }}>
-              <p className="max-w-[540px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
-                ROS is a local pilot for Great Barr. The goal is simple: make it easier for residents to find reliable help, and easier for good providers to get work.
-              </p>
-            </div>
-          </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div key={feature.title} className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
-                  <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 text-[20px] font-bold">{feature.title}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{feature.body}</p>
-                </div>
-              );
-            })}
+      {/* Promise strip */}
+      <div className="border-y border-[#e7e0d5] bg-[#fffcf7]">
+        <div className="wrap grid gap-4 py-5 sm:grid-cols-2 lg:grid-cols-4">
+          {promises.map(({ icon: Icon, label }) => (
+            <div key={label} className="flex items-center gap-3 text-[13px] font-medium text-[#1c1e1d]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#dcf4f1] text-[#22524c]"><Icon className="h-4 w-4" /></span>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Example cards / showcase */}
+      <section className="border-b border-[#e7e0d5] bg-[#f9f5ef] py-16 md:py-24 overflow-hidden">
+        <div className="wrap">
+          <div className="mx-auto max-w-[760px] text-center">
+            <span className="pill">Made for real local jobs</span>
+            <h2 className="mt-4 text-[30px] leading-[1.08] sm:text-[38px] lg:text-[44px]">
+              A few ways people use <span className="mark">ROS</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
+              From quick fixes to bigger home jobs — post what you need, see who&apos;s nearby, and choose with confidence. Here are a few examples.
+            </p>
           </div>
+        </div>
+
+        <div className="mt-10 flex gap-5 overflow-x-auto px-6 pb-4 md:px-10 lg:px-[max(24px,calc((100vw-1220px)/2))] snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Card 1: Provider profile */}
+          <article className="snap-center shrink-0 w-[290px] sm:w-[320px] rounded-[24px] border border-[#e7e0d5] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(28,30,29,0.35)]">
+            <p className="mb-3 text-[10px] font-bold tracking-[0.14em] text-[#565b58] uppercase">Example: a plumber</p>
+            <div className="overflow-hidden rounded-[18px] border border-[#d8e7e3] bg-[#f7fbfa]">
+              <div className="relative h-44">
+                <Image src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80" alt="Plumber at work" fill className="object-cover" sizes="320px" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1c1e1d]/75 via-[#1c1e1d]/10 to-transparent" />
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[8px] font-extrabold tracking-[0.12em] text-[#22524c]">VERIFIED PROVIDER</span>
+                <div className="absolute bottom-3 left-3 right-3 text-white">
+                  <p className="text-[24px] leading-none font-extrabold tracking-[-0.03em]">Jamal Brown</p>
+                  <p className="mt-1 text-[10px] text-white/85">Plumber · Great Barr, B43</p>
+                </div>
+              </div>
+              <div className="p-4">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]"><BadgeCheck className="h-2.5 w-2.5" /> Approved</span>
+                  <span className="text-[9px] text-[#565b58]">B42–B44</span>
+                </div>
+                <div className="mt-3 space-y-2 text-[10px] text-[#565b58]">
+                  <div className="flex items-center gap-2"><Wrench className="h-3 w-3 text-[#22524c]" /> Taps, leaks, radiators</div>
+                  <div className="flex items-center gap-2"><Clock3 className="h-3 w-3 text-[#22524c]" /> Usually replies same day</div>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <span className="flex-1 rounded-lg bg-[#22524c] py-2 text-center text-[9px] font-bold text-white">View profile</span>
+                  <span className="rounded-lg border border-[#e7e0d5] px-3 py-2 text-[9px] font-bold text-[#1c1e1d]">Save</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 2: Job post */}
+          <article className="snap-center shrink-0 w-[290px] sm:w-[320px] rounded-[24px] border border-[#e7e0d5] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(28,30,29,0.35)]">
+            <p className="mb-3 text-[10px] font-bold tracking-[0.14em] text-[#565b58] uppercase">Example: a job post</p>
+            <div className="overflow-hidden rounded-[18px] border border-[#e7e0d5] bg-[#fffcf7] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="inline-flex rounded-full bg-[#fff1df] px-2 py-1 text-[8px] font-bold text-[#a24a18]">NEW JOB</span>
+                  <h3 className="mt-2 text-[20px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Fence panel replacement</h3>
+                  <p className="mt-1 text-[10px] text-[#565b58]">Gardening / outdoor · B44</p>
+                </div>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#dcf4f1] text-[#22524c]"><MapPin className="h-4 w-4" /></span>
+              </div>
+              <div className="relative mt-4 h-36 overflow-hidden rounded-xl">
+                <Image src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=80" alt="Garden fence" fill className="object-cover" sizes="320px" />
+              </div>
+              <div className="mt-4 space-y-2 text-[10px] text-[#565b58]">
+                <div className="flex items-center gap-2"><Calendar className="h-3 w-3 text-[#22524c]" /> Flexible this weekend</div>
+                <div className="flex items-center gap-2"><MessageSquare className="h-3 w-3 text-[#22524c]" /> 2 offers so far</div>
+              </div>
+              <div className="mt-4 rounded-xl bg-[#f4efe6] p-3">
+                <p className="text-[9px] leading-relaxed text-[#565b58]">“Two panels blown down after wind. Need someone local who can supply and fit.”</p>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 3: Offer comparison */}
+          <article className="snap-center shrink-0 w-[290px] sm:w-[320px] rounded-[24px] border border-[#e7e0d5] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(28,30,29,0.35)]">
+            <p className="mb-3 text-[10px] font-bold tracking-[0.14em] text-[#565b58] uppercase">Example: compare offers</p>
+            <div className="overflow-hidden rounded-[18px] border border-[#e7e0d5] bg-[#fffcf7] p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-[18px] font-extrabold tracking-[-0.02em]">Kitchen tap repair</h3>
+                  <p className="text-[9px] text-[#565b58]">You posted this job · B43</p>
+                </div>
+                <span className="rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]">3 offers</span>
+              </div>
+              <div className="mt-4 space-y-2.5">
+                {[
+                  { name: "A. Khan", trade: "Plumbing", price: "£45", pick: true },
+                  { name: "HomeFix Local", trade: "Handyman", price: "£55", pick: false },
+                  { name: "M. Lewis", trade: "Plumbing", price: "£48", pick: false },
+                ].map((o) => (
+                  <div key={o.name} className={`flex items-center justify-between rounded-xl border px-3 py-2.5 ${o.pick ? "border-[#8ddbd2] bg-[#f3fbfa]" : "border-[#e7e0d5] bg-white"}`}>
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4efe6] text-[9px] font-bold text-[#22524c]">{o.name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
+                      <div><p className="text-[10px] font-bold">{o.name}</p><p className="text-[8px] text-[#565b58]">{o.trade} · Verified</p></div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[11px] font-extrabold text-[#1c1e1d]">{o.price}</p>
+                      {o.pick && <p className="text-[7px] font-bold text-[#22524c]">BEST MATCH</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button type="button" className="mt-4 w-full rounded-lg bg-[#22524c] py-2.5 text-[9px] font-bold text-white">Accept offer</button>
+            </div>
+          </article>
+
+          {/* Card 4: Review / completed */}
+          <article className="snap-center shrink-0 w-[290px] sm:w-[320px] rounded-[24px] border border-[#e7e0d5] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(28,30,29,0.35)]">
+            <p className="mb-3 text-[10px] font-bold tracking-[0.14em] text-[#565b58] uppercase">Example: after the job</p>
+            <div className="overflow-hidden rounded-[18px] bg-[#22524c] p-5 text-white">
+              <div className="flex items-center gap-2">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-white/15"><Check className="h-4 w-4" /></span>
+                <div>
+                  <p className="text-[10px] font-bold tracking-[0.08em] text-[#cfe9e5] uppercase">Job completed</p>
+                  <p className="text-[18px] font-extrabold tracking-[-0.02em]">Bathroom seal fixed</p>
+                </div>
+              </div>
+              <div className="mt-5 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+                <div className="flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className="h-4 w-4 fill-[#f6d46a] text-[#f6d46a]" />)}</div>
+                <p className="mt-3 text-[12px] leading-relaxed text-white/90">“Arrived on time, explained the issue clearly, and left everything tidy. Would use again.”</p>
+                <p className="mt-3 text-[9px] font-semibold text-[#cfe9e5]">— Customer in B42 · Great Barr</p>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <span className="rounded-lg bg-white py-2.5 text-center text-[9px] font-bold text-[#22524c]">Leave a review</span>
+                <span className="rounded-lg border border-white/25 py-2.5 text-center text-[9px] font-bold text-white">Make a complaint</span>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 5: Cleaner / quick service */}
+          <article className="snap-center shrink-0 w-[290px] sm:w-[320px] rounded-[24px] border border-[#e7e0d5] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(28,30,29,0.35)]">
+            <p className="mb-3 text-[10px] font-bold tracking-[0.14em] text-[#565b58] uppercase">Example: a cleaner</p>
+            <div className="overflow-hidden rounded-[18px] border border-[#e7e0d5] bg-[#fffcf7]">
+              <div className="grid grid-cols-2 gap-1 p-1">
+                <div className="relative h-36 overflow-hidden rounded-l-[14px]">
+                  <Image src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=80" alt="Clean home" fill className="object-cover" sizes="160px" />
+                </div>
+                <div className="grid gap-1">
+                  <div className="relative overflow-hidden rounded-tr-[14px]"><Image src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=500&q=80" alt="Cleaning supplies" fill className="object-cover" sizes="160px" /></div>
+                  <div className="relative overflow-hidden"><Image src="https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?auto=format&fit=crop&w=500&q=80" alt="Tidy room" fill className="object-cover" sizes="160px" /></div>
+                </div>
+              </div>
+              <div className="p-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[18px] font-extrabold tracking-[-0.02em]">Sparkle &amp; Sort</h3>
+                  <span className="rounded-full bg-[#f4efe6] px-2 py-1 text-[8px] font-bold text-[#565b58]">CLEANING</span>
+                </div>
+                <p className="mt-1 text-[10px] text-[#565b58]">End-of-tenancy &amp; regular cleans · B42</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {["Deep clean", "Kitchen", "Bathrooms"].map(t => <span key={t} className="rounded-full border border-[#e7e0d5] px-2 py-1 text-[8px] font-medium text-[#565b58]">{t}</span>)}
+                </div>
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="flex items-center gap-1 text-[9px] text-[#565b58]"><MapPin className="h-3 w-3 text-[#22524c]" /> Great Barr</span>
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#22524c] px-3 py-2 text-[9px] font-bold text-white">Request a quote <ArrowUpRight className="h-3 w-3" /></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 6: Electrician / emergency */}
+          <article className="snap-center shrink-0 w-[290px] sm:w-[320px] rounded-[24px] border border-[#e7e0d5] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(28,30,29,0.35)]">
+            <p className="mb-3 text-[10px] font-bold tracking-[0.14em] text-[#565b58] uppercase">Example: an electrician</p>
+            <div className="overflow-hidden rounded-[18px] border border-[#e7e0d5] bg-[#1c1e1d] text-white">
+              <div className="p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-[9px] font-bold tracking-[0.16em] text-[#8ddbd2] uppercase">BELL FIX ELECTRICAL</p>
+                    <h3 className="mt-2 text-[26px] leading-none font-extrabold tracking-[-0.03em]">Marcus Bell</h3>
+                    <p className="mt-2 text-[10px] text-white/70">Electrician · Great Barr &amp; nearby</p>
+                  </div>
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#8ddbd2] text-[#1c1e1d] font-extrabold text-[14px]">M</span>
+                </div>
+                <div className="mt-5 space-y-3 text-[10px]">
+                  <div className="flex items-center gap-3 text-white/85"><Phone className="h-3.5 w-3.5 text-[#8ddbd2]" /> Quick response for urgent jobs</div>
+                  <div className="flex items-center gap-3 text-white/85"><Mail className="h-3.5 w-3.5 text-[#8ddbd2]" /> Clear written offers</div>
+                  <div className="flex items-center gap-3 text-white/85"><MapPin className="h-3.5 w-3.5 text-[#8ddbd2]" /> B42, B43, B44</div>
+                </div>
+                <div className="mt-5 rounded-xl bg-white/8 p-3 ring-1 ring-white/10">
+                  <p className="text-[8px] font-bold tracking-[0.12em] text-[#8ddbd2] uppercase">Services</p>
+                  <p className="mt-1 text-[10px] text-white/80">Sockets · lighting · fault finding · EV charger installs</p>
+                </div>
+                <div className="mt-5 flex gap-2">
+                  <span className="flex-1 rounded-lg bg-[#8ddbd2] py-2.5 text-center text-[9px] font-bold text-[#1c1e1d]">Request a quote</span>
+                  <span className="rounded-lg border border-white/20 px-3 py-2.5 text-[9px] font-bold">Save</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div className="wrap mt-6 flex items-center justify-center gap-2 text-[12px] text-[#565b58]">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#22524c]" />
+          <span>Scroll to see more examples — real local services, your neighbourhood.</span>
         </div>
       </section>
 
-      {/* Reviews / Trustpilot */}
-      <section id="reviews" className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+      {/* Features */}
+      <section className="border-b border-[#e7e0d5] bg-[#fffcf7] py-16 md:py-24">
         <div className="wrap">
-          <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-            <div>
-              <span className="pill">Reviews & trust</span>
-              <h2 className="mt-4 text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
-                Real feedback matters
-              </h2>
-              <p className="mt-4 max-w-[520px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
-                We&apos;re building ROS around trust. Customers and providers can leave feedback after completed jobs, and you can always raise a complaint if something isn&apos;t right.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-                  See our Trustpilot page
-                </a>
-                <Link href="/contact" className="btn btn-outline">Make a complaint</Link>
+          <div className="mx-auto max-w-[720px] text-center">
+            <span className="pill">Why ROS</span>
+            <h2 className="mt-4 text-[30px] leading-[1.08] sm:text-[38px] lg:text-[44px]">
+              Built to make local help feel <span className="mark">simple</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
+              Everything you need to post a job, find the right person, and keep things clear from start to finish.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="rounded-[20px] border border-[#e7e0d5] bg-[#f9f5ef] p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#dcf4f1] text-[#22524c]">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-[17px] font-bold tracking-[-0.02em] text-[#1c1e1d]">{title}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[#565b58]">{body}</p>
               </div>
-              <p className="mt-3 text-[12.5px]" style={{ color: "var(--color-muted)" }}>
-                {trustpilotScore ? `Trustpilot score: ${trustpilotScore}.` : "Trustpilot score will appear here once configured."}
-              </p>
-            </div>
-
-            <div className="grid gap-4">
-              <div className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
-                <div className="flex items-center gap-2" style={{ color: "var(--color-forest)" }}>
-                  {[0,1,2,3,4].map((i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-                </div>
-                <p className="mt-3 text-[16px] font-bold">No reviews yet</p>
-                <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>
-                  This is a new local pilot. When customers and providers complete jobs and leave feedback, reviews will appear here. We don&apos;t show fake testimonials.
-                </p>
-              </div>
-              <div className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
-                <p className="text-[16px] font-bold">Have an issue?</p>
-                <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>
-                  You can make a complaint from your dashboard or contact the ROS team directly. We take reports seriously.
-                </p>
-                <Link href="/contact" className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold underline underline-offset-4" style={{ color: "var(--color-forest)" }}>
-                  Contact support <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+      <section id="faq" className="border-b border-[#e7e0d5] bg-[#f9f5ef] py-16 md:py-24">
         <div className="wrap">
-          <div className="mb-9 grid gap-4 md:grid-cols-[46%_54%] md:items-end md:gap-10">
+          <div className="grid gap-10 lg:grid-cols-[38%_62%] lg:gap-12">
             <div>
               <span className="pill">FAQ</span>
-              <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.07] sm:text-[38px] lg:text-[42px]">
+              <h2 className="mt-4 text-[30px] leading-[1.08] sm:text-[38px] lg:text-[44px]">
                 Questions people ask before getting started
               </h2>
+              <p className="mt-4 max-w-[420px] text-[15.5px] leading-relaxed text-[#565b58]">
+                Everything you need to know about posting jobs, getting offers, and using ROS in Great Barr.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/post-job" className="btn btn-primary">Post a job</Link>
+                <Link href="/contact" className="btn btn-link">Contact us</Link>
+              </div>
             </div>
-            <p className="max-w-[520px] text-[15px] leading-relaxed md:text-[16px]" style={{ color: "var(--color-muted)" }}>
-              Clear answers about how ROS works, who it&apos;s for, and what to expect as a customer or provider.
-            </p>
+            <div>
+              <RosFaq faqs={faqs} />
+            </div>
           </div>
-
-          <RosFaq faqs={faqs} />
-
-          <p className="mt-8 text-center text-[13px]" style={{ color: "var(--color-muted)" }}>
-            Still have a question?{" "}
-            <Link href="/contact" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-ink)" }}>
-              Contact the ROS team
-            </Link>
-          </p>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="relative overflow-hidden py-16 md:py-24" style={{ background: "#1c1e1d", color: "#f9f5ef" }}>
-        <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[720px] -translate-x-1/2 rounded-full blur-[90px]" style={{ background: "rgba(34,82,76,.5)" }} aria-hidden="true" />
-        <div className="wrap relative">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-semibold tracking-wide uppercase" style={{ borderColor: "rgba(249,245,239,.15)", background: "rgba(249,245,239,.05)", color: "rgba(249,245,239,.75)" }}>
-                Free to start
-              </span>
-              <h2 className="mt-4 max-w-[520px] text-[32px] leading-[1.05] sm:text-[40px] lg:text-[46px]" style={{ color: "#f9f5ef" }}>
-                Need a job done in Great Barr? Start here.
-              </h2>
-              <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed" style={{ color: "rgba(249,245,239,.72)" }}>
-                Post your job for free and get offers from verified local providers. Or sign up as a provider and find work nearby.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href="/post-job" className="btn min-h-[50px] px-6" style={{ background: "#f9f5ef", color: "#1c1e1d" }}>Post a job</Link>
-                <Link href="/register?role=provider" className="btn min-h-[50px] border px-6" style={{ borderColor: "rgba(249,245,239,.25)", color: "#f9f5ef", background: "transparent" }}>Become a provider</Link>
+      <section className="bg-[#fffcf7] py-16 md:py-24">
+        <div className="wrap">
+          <div className="relative overflow-hidden rounded-[32px] border border-[#d8e7e3] bg-[#22524c] px-6 py-12 text-white md:px-12 md:py-16">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#8ddbd2]/20 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-10 left-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#cfe9e5] ring-1 ring-white/15">
+                  <MapPin className="h-3.5 w-3.5" /> Great Barr · B42–B44
+                </p>
+                <h2 className="mt-4 max-w-[720px] text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] sm:text-[42px] lg:text-[50px]">
+                  Need something fixed? <span className="text-[#8ddbd2]">Find local help.</span>
+                </h2>
+                <p className="mt-4 max-w-[560px] text-[15.5px] leading-relaxed text-white/80 md:text-[17px]">
+                  Post your job for free and get offers from verified local providers in Great Barr. Or apply as a provider and find work nearby.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center gap-4">
+                  <Link href="/post-job" className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-[14px] font-bold text-[#22524c] hover:bg-[#f4efe6] transition-colors">
+                    Post a job
+                  </Link>
+                  <Link href="/provide/apply" className="inline-flex items-center gap-2 text-[14px] font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+                    Offer your services <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
               </div>
-              <p className="mt-3 text-[11.5px]" style={{ color: "rgba(249,245,239,.5)" }}>No credit card to start.</p>
-            </div>
-
-            <div className="relative mx-auto w-full max-w-[520px]">
-              <div className="overflow-hidden rounded-[24px] border" style={{ borderColor: "rgba(249,245,239,.12)" }}>
-                <div className="relative aspect-[5/4]">
-                  <Image
-                    src="https://images.unsplash.com/photo-1521207418485-99c705420785?auto=format&fit=crop&w=1200&q=80"
-                    alt="A tidy home room after repair and maintenance work"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-[14px] bg-white/95 p-3 backdrop-blur" style={{ color: "#1c1e1d" }}>
-                    <div className="grid h-10 w-10 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
-                      <Phone className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-[13px] font-bold">Local help, one message away</p>
-                      <p className="text-[11px]" style={{ color: "#565b58" }}>Post a job and hear from providers in B42–B44.</p>
-                    </div>
-                  </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:w-[320px] lg:grid-cols-1">
+                <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
+                  <p className="text-[11px] font-semibold text-[#cfe9e5]">For customers</p>
+                  <p className="mt-1 text-[14px] font-bold">Post a job in minutes</p>
+                  <p className="mt-1 text-[12px] text-white/75">Free to post. Compare offers.</p>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
+                  <p className="text-[11px] font-semibold text-[#cfe9e5]">For providers</p>
+                  <p className="mt-1 text-[14px] font-bold">Find local work</p>
+                  <p className="mt-1 text-[12px] text-white/75">Get approved, send offers.</p>
                 </div>
               </div>
             </div>
