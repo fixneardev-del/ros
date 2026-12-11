@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Briefcase, CheckCircle2, MessageSquare } from "lucide-react";
+import { ArrowRight, Briefcase, CheckCircle2, Clock3, MessageSquare, Star } from "lucide-react";
 import { requireCustomer } from "@/lib/permissions";
 import { getCustomerJobs } from "@/lib/data/jobs";
 import { JobCard } from "@/components/mend/job-card";
@@ -53,8 +53,12 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
     (total, job) => total + (job.provider_offers?.[0]?.count ?? 0),
     0,
   );
-
   const completedJobs = jobs.filter((job) => job.completed_at);
+  const jobsWithOffers = jobs.filter(
+    (job) =>
+      (job.status === "open" || job.status === "receiving_offers") &&
+      (job.provider_offers?.[0]?.count ?? 0) > 0,
+  );
 
   const stats = [
     {
@@ -63,7 +67,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
       Icon: Briefcase,
       tone: "blue" as const,
       href: "/jobs?status=open",
-      meta: "Jobs still taking offers",
+      meta: openJobs === 1 ? "Job still taking offers" : "Jobs still taking offers",
     },
     {
       label: "Offers received",
@@ -71,7 +75,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
       Icon: MessageSquare,
       tone: "orange" as const,
       href: "/jobs?status=offers",
-      meta: "Offers across your jobs",
+      meta: offers === 1 ? "Offer across your jobs" : "Offers across your jobs",
     },
     {
       label: "Closed jobs",
@@ -79,21 +83,29 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
       Icon: CheckCircle2,
       tone: "green" as const,
       href: "/jobs?status=closed",
-      meta: "Jobs you closed or completed",
+      meta: closedJobs === 1 ? "Job closed or completed" : "Jobs closed or completed",
     },
+  ];
+
+  const totalForProgress = Math.max(jobs.length, 1);
+  const progress = [
+    { label: "Open", value: openJobs, color: "var(--l-blue)" },
+    { label: "With offers", value: jobsWithOffers.length, color: "var(--l-orange)" },
+    { label: "Closed", value: closedJobs, color: "var(--l-green)" },
   ];
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="dash-kicker">Customer view</p>
+          <p className="dash-kicker">Customer dashboard</p>
           <h1 className="mt-2">Jobs I&apos;ve posted</h1>
           <p className="mt-2 text-muted">
-            Jobs you have posted, with their status and offers. Open a job to review offers, reply, or close it.
+            Everything about your jobs, in one place. Post a job, review offers, and follow progress.
           </p>
         </div>
-        <div className="w-full sm:w-auto">
+        <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">
+          <ButtonLink href="/post-job">Post a job</ButtonLink>
           <SearchBox
             action="/jobs"
             query={query}
@@ -125,41 +137,129 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
         ))}
       </div>
 
-      {completedJobs.length > 0 ? (
-        <div className="mt-6 rounded-surface border border-line bg-surface p-5">
-          <p className="font-bold">Completed jobs</p>
-          <p className="mt-1 text-sm text-muted">Leave a review for completed jobs, or make a complaint if something went wrong.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {completedJobs.slice(0, 4).map((job) => (
-              <Link key={job.id} href={`/jobs/${job.id}`} className="inline-flex min-h-10 items-center rounded-control border border-line-strong px-4 text-sm font-bold text-primary hover:bg-info-bg">
-                Review: {job.title}
-              </Link>
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-surface border border-line bg-surface p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-bold">Next steps</p>
+              <p className="mt-1 text-sm text-muted">Things that need your attention.</p>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1 text-xs font-bold text-muted">
+              <Clock3 className="size-3.5" aria-hidden /> Live
+            </span>
+          </div>
+
+          {jobs.length === 0 ? (
+            <div className="mt-4 rounded-control border border-line bg-slate-100 p-4 text-sm">
+              <p className="font-bold">Post your first job</p>
+              <p className="mt-1 text-muted">Describe what you need and local providers can send offers.</p>
+              <div className="mt-3">
+                <ButtonLink href="/post-job">Post a job</ButtonLink>
+              </div>
+            </div>
+          ) : jobsWithOffers.length === 0 && completedJobs.length === 0 ? (
+            <div className="mt-4 rounded-control border border-line bg-slate-100 p-4 text-sm">
+              <p className="font-bold">You&apos;re all caught up</p>
+              <p className="mt-1 text-muted">No new offers or reviews to action right now. We&apos;ll show updates here when providers respond.</p>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {jobsWithOffers.slice(0, 3).map((job) => (
+                <Link
+                  key={job.id}
+                  href={`/jobs/${job.id}`}
+                  className="flex items-center justify-between gap-3 rounded-control border border-line px-4 py-3 text-sm hover:bg-info-bg"
+                  style={{ textDecoration: "none" }}
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-foreground">Review offers for “{job.title}”</p>
+                    <p className="mt-0.5 text-muted">{job.provider_offers?.[0]?.count ?? 0} offer{(job.provider_offers?.[0]?.count ?? 0) === 1 ? "" : "s"} waiting</p>
+                  </div>
+                  <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+                </Link>
+              ))}
+              {completedJobs.slice(0, 2).map((job) => (
+                <Link
+                  key={`review-${job.id}`}
+                  href={`/jobs/${job.id}`}
+                  className="flex items-center justify-between gap-3 rounded-control border border-line px-4 py-3 text-sm hover:bg-info-bg"
+                  style={{ textDecoration: "none" }}
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-foreground">Leave a review for “{job.title}”</p>
+                    <p className="mt-0.5 text-muted">Job completed — share feedback when you&apos;re ready.</p>
+                  </div>
+                  <Star className="size-4 shrink-0 text-muted" aria-hidden />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-surface border border-line bg-surface p-5">
+          <p className="font-bold">Job progress</p>
+          <p className="mt-1 text-sm text-muted">A quick view of where your jobs are.</p>
+          <div className="mt-4 space-y-3">
+            {progress.map((item) => (
+              <div key={item.label}>
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="font-medium text-foreground">{item.label}</span>
+                  <span className="text-muted">{item.value}</span>
+                </div>
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${Math.round((item.value / totalForProgress) * 100)}%`, background: item.color }}
+                  />
+                </div>
+              </div>
             ))}
           </div>
+          <div className="mt-5 rounded-control border border-line bg-slate-100 p-3 text-sm">
+            <p className="font-bold text-foreground">{jobs.length} total job{jobs.length === 1 ? "" : "s"}</p>
+            <p className="mt-1 text-muted">Keep job details clear to get better offers.</p>
+          </div>
         </div>
-      ) : null}
+      </div>
 
       {visible.length > 0 ? (
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {visible.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              action={
-                <Link
-                  href={`/jobs/${job.id}`}
-                  className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
-                >
-                  Open job
-                </Link>
-              }
-            />
-          ))}
+        <div className="mt-8">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2>All jobs</h2>
+              <p className="mt-1 text-sm text-muted">Open a job to review offers, reply, or close it.</p>
+            </div>
+            {statusFilter ? (
+              <Link href="/jobs" className="text-sm font-bold text-primary underline underline-offset-4">Clear filter</Link>
+            ) : null}
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {visible.map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                action={
+                  <Link
+                    href={`/jobs/${job.id}`}
+                    className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
+                  >
+                    Open job
+                  </Link>
+                }
+              />
+            ))}
+          </div>
         </div>
       ) : query ? (
         <EmptyState
           title="No jobs match your search"
           description={`Nothing in your jobs matches “${query}”. Try a different word, or clear the search.`}
+        />
+      ) : statusFilter ? (
+        <EmptyState
+          title="No jobs in this view"
+          description="There are no jobs matching this filter right now."
+          action={<ButtonLink href="/jobs" variant="secondary">Show all jobs</ButtonLink>}
         />
       ) : (
         <EmptyState

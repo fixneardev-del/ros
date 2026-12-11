@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ShieldAlert } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, MessageSquare, ShieldAlert } from "lucide-react";
 import { requireProvider } from "@/lib/permissions";
 import { getCategories } from "@/lib/data/categories";
 import { getDistricts } from "@/lib/data/locations";
 import { getProviderById } from "@/lib/data/providers";
 import { providerPhotoUrl } from "@/lib/storage";
-import { getProviderServices } from "@/lib/data/jobs";
+import { getProviderOffers, getProviderServices } from "@/lib/data/jobs";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { DashAlert } from "@/components/dash/dash-alert";
 import { ActionForm } from "@/components/forms/action-form";
@@ -52,15 +52,47 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
     );
   }
 
-  const [categories, districts, currentCategoryIds] = await Promise.all([
+  const [categories, districts, currentCategoryIds, offers] = await Promise.all([
     getCategories(),
     getDistricts(),
     getProviderServices(context.user.id),
+    getProviderOffers(context.user.id),
   ]);
 
   const photos = [...provider.provider_photos].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
+
+  const submitted = offers.filter((o) => o.status === "submitted").length;
+  const accepted = offers.filter((o) => o.status === "accepted").length;
+  const completed = offers.filter((o) => o.job_requests?.status === "completed").length;
+
+  const stats = [
+    {
+      label: "Offers sent",
+      value: offers.length,
+      Icon: MessageSquare,
+      tone: "blue" as const,
+      href: "/provide/offers",
+      meta: offers.length === 1 ? "Offer sent so far" : "Offers sent so far",
+    },
+    {
+      label: "Waiting for reply",
+      value: submitted,
+      Icon: Clock3,
+      tone: "orange" as const,
+      href: "/provide/offers",
+      meta: "Submitted offers",
+    },
+    {
+      label: "Accepted",
+      value: accepted,
+      Icon: CheckCircle2,
+      tone: "green" as const,
+      href: "/provide/offers",
+      meta: accepted === 1 ? "Accepted offer" : "Accepted offers",
+    },
+  ];
 
   return (
     <div>
@@ -110,24 +142,81 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
         </div>
       ) : null}
 
-      <div className={`${card} mt-6`}>
-        <p className="font-bold">{statusCopy(provider.status)}</p>
-        {provider.needs_more_info_note ? (
-          <p className="mt-2 rounded-control bg-warning-bg p-3 text-sm text-warning-fg">
-            Admin note: {provider.needs_more_info_note}
-          </p>
-        ) : null}
-        {provider.rejection_reason ? (
-          <p className="mt-2 rounded-control bg-danger-bg p-3 text-sm text-danger-fg">
-            Reason: {provider.rejection_reason}
-          </p>
-        ) : null}
-        {provider.status === "suspended" ? (
-          <p className="mt-3 flex items-center gap-2 text-sm font-bold text-danger-fg">
-            <ShieldAlert className="size-4" aria-hidden />
-            Contact the administrator to resolve this.
-          </p>
-        ) : null}
+      <div className="dash-kpi-grid dash-kpi-grid-3 mt-6">
+        {stats.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className={`dash-kpi dash-kpi-${stat.tone}`}
+            style={{ textDecoration: "none" }}
+          >
+            <div className="dash-kpi-top">
+              <span className="dash-kpi-label">{stat.label}</span>
+              <span className="dash-kpi-icon">
+                <stat.Icon aria-hidden />
+              </span>
+            </div>
+            <p className="dash-kpi-value">{stat.value}</p>
+            <span className="dash-kpi-meta">{stat.meta}</span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className={`${card}`}>
+          <p className="font-bold">Next step</p>
+          <p className="mt-2 text-sm text-muted">{statusCopy(provider.status)}</p>
+          {provider.needs_more_info_note ? (
+            <p className="mt-3 rounded-control bg-warning-bg p-3 text-sm text-warning-fg">
+              Admin note: {provider.needs_more_info_note}
+            </p>
+          ) : null}
+          {provider.rejection_reason ? (
+            <p className="mt-3 rounded-control bg-danger-bg p-3 text-sm text-danger-fg">
+              Reason: {provider.rejection_reason}
+            </p>
+          ) : null}
+          {provider.status === "suspended" ? (
+            <p className="mt-3 flex items-center gap-2 text-sm font-bold text-danger-fg">
+              <ShieldAlert className="size-4" aria-hidden />
+              Contact the administrator to resolve this.
+            </p>
+          ) : null}
+          <div className="mt-4 flex flex-wrap gap-3">
+            {provider.status === "approved" ? (
+              <Link href="/provide/jobs" className="inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">
+                Find matching jobs <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            ) : null}
+            {provider.status === "pending" ? (
+              <Link href="/contact" className="inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">
+                Contact support <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+
+        <div className={`${card}`}>
+          <p className="font-bold">At a glance</p>
+          <div className="mt-4 space-y-3 text-sm">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+              <span className="text-muted">Profile status</span>
+              <StatusBadge kind="provider" status={provider.status} />
+            </div>
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+              <span className="text-muted">Services</span>
+              <span className="font-bold">{provider.provider_services.length}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+              <span className="text-muted">Areas covered</span>
+              <span className="font-bold">{provider.service_districts.length}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-muted">Completed jobs</span>
+              <span className="font-bold">{completed}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -222,6 +311,9 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
                 ) : null,
               )}
             </div>
+            {provider.provider_services.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">No services selected yet.</p>
+            ) : null}
           </div>
 
           <div className={card}>

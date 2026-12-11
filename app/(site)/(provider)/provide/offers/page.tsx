@@ -57,7 +57,7 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
           </p>
         </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">
-          <ButtonLink href="/provide/jobs">Find more jobs</ButtonLink>
+          <ButtonLink href="/provide/jobs">Find work</ButtonLink>
           <SearchBox
             action="/provide/offers"
             query={query}
@@ -69,19 +69,20 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2 text-sm">
+      <div className="dash-kpi-grid dash-kpi-grid-4 mt-6">
         {[
-          ["submitted", "Submitted"],
-          ["accepted", "Accepted"],
-          ["declined", "Declined"],
-          ["withdrawn", "Withdrawn"],
-        ].map(([key, label]) => (
-          <span
-            key={key}
-            className="rounded-full border border-line-strong bg-surface px-3 py-1 font-bold"
-          >
-            {label}: {counts[key] ?? 0}
-          </span>
+          { key: "submitted", label: "Submitted", tone: "orange" as const, meta: "Waiting for a reply" },
+          { key: "accepted", label: "Accepted", tone: "green" as const, meta: "Customer accepted" },
+          { key: "declined", label: "Declined", tone: "blue" as const, meta: "Not selected" },
+          { key: "withdrawn", label: "Withdrawn", tone: "blue" as const, meta: "You withdrew" },
+        ].map((item) => (
+          <div key={item.key} className={`dash-kpi dash-kpi-${item.tone}`}>
+            <div className="dash-kpi-top">
+              <span className="dash-kpi-label">{item.label}</span>
+            </div>
+            <p className="dash-kpi-value">{counts[item.key] ?? 0}</p>
+            <span className="dash-kpi-meta">{item.meta}</span>
+          </div>
         ))}
       </div>
 
@@ -151,9 +152,9 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         <div className="mt-6 rounded-surface border border-line bg-surface p-5">
           <EmptyState
-            title="No offers yet"
+            title="No offers sent yet"
             description="When you send an offer for a matching job, it will appear here with its status."
-            action={<ButtonLink href="/provide/jobs">Find matching jobs</ButtonLink>}
+            action={<ButtonLink href="/provide/jobs">Find work</ButtonLink>}
           />
         </div>
       )}
