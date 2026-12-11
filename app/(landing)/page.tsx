@@ -17,6 +17,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { RosFaq } from "@/components/landing/ros-faq";
+import MagicBento from "@/components/ui/magic-bento";
 
 const trustpilotUrl = process.env.NEXT_PUBLIC_TRUSTPILOT_URL ?? "https://uk.trustpilot.com/";
 const trustpilotScore = process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE;
@@ -676,77 +677,76 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-6 md:auto-rows-[180px]">
-            {/* Post a job - large */}
-            <article className="group relative overflow-hidden rounded-[28px] border border-[#e7e0d5] bg-[#1c1e1d] md:col-span-3 md:row-span-2 min-h-[320px]">
-              <Image src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=80" alt="Bright home interior" fill className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" sizes="(max-width: 768px) 100vw, 50vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1c1e1d]/85 via-[#1c1e1d]/35 to-[#1c1e1d]/10" />
-              <div className="absolute inset-0 p-6 md:p-7 flex flex-col justify-end">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold tracking-[0.1em] text-white ring-1 ring-white/20 backdrop-blur-sm">
-                  <Wrench className="h-3.5 w-3.5" /> POST ONCE
-                </span>
-                <h3 className="mt-4 max-w-[420px] text-[28px] md:text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] text-white">Post the job once</h3>
-                <p className="mt-3 max-w-[420px] text-[14px] md:text-[15px] leading-relaxed text-white/82">Describe what needs doing, add photos and your postcode. Local providers who match can respond.</p>
-              </div>
-            </article>
-
-            {/* Verified providers */}
-            <article className="relative overflow-hidden rounded-[28px] border border-[#d8e7e3] bg-[#f3fbfa] p-6 md:col-span-3 md:row-span-1 min-h-[180px]">
-              <div className="flex h-full items-start justify-between gap-4">
-                <div className="max-w-[340px]">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#dcf4f1] text-[#22524c]"><BadgeCheck className="h-5 w-5" /></span>
-                  <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Verified local providers</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[#565b58]">Providers apply and are reviewed before they can send offers, so customers start from a safer place.</p>
-                </div>
-                <div className="hidden sm:block relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl border border-[#d8e7e3]">
-                  <Image src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=500&q=80" alt="Local professional" fill className="object-cover" sizes="112px" />
-                </div>
-              </div>
-            </article>
-
-            {/* Compare offers */}
-            <article className="relative overflow-hidden rounded-[28px] border border-[#e7e0d5] bg-[#f9f5ef] p-6 md:col-span-2 md:row-span-1 min-h-[180px]">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff1df] text-[#a24a18]"><MessageSquare className="h-5 w-5" /></span>
-              <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Compare clear offers</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#565b58]">See messages and prices in your dashboard instead of chasing quotes across chats and calls.</p>
-            </article>
-
-            {/* Reviews */}
-            <article className="group relative overflow-hidden rounded-[28px] border border-[#e7e0d5] bg-[#22524c] md:col-span-2 md:row-span-2 min-h-[320px]">
-              <Image src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80" alt="Finished home project" fill className="object-cover opacity-30 transition-transform duration-500 group-hover:scale-[1.02]" sizes="(max-width: 768px) 100vw, 33vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#22524c] via-[#22524c]/70 to-[#22524c]/30" />
-              <div className="relative flex h-full flex-col justify-between p-6 md:p-7">
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[10px] font-bold tracking-[0.1em] text-[#cfe9e5] ring-1 ring-white/15">
-                    <Star className="h-3.5 w-3.5 fill-[#f6d46a] text-[#f6d46a]" /> AFTER COMPLETION
-                  </span>
-                  <h3 className="mt-4 text-[28px] leading-[1.05] font-extrabold tracking-[-0.03em] text-white">Reviews after completion</h3>
-                  <p className="mt-3 text-[14px] leading-relaxed text-white/80">After a completed job, both sides can leave feedback. No fake testimonials — real jobs only.</p>
-                </div>
-                <div className="mt-6 rounded-2xl bg-white/10 p-4 ring-1 ring-white/10 backdrop-blur-sm">
-                  <div className="flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className="h-3.5 w-3.5 fill-[#f6d46a] text-[#f6d46a]" />)}</div>
-                  <p className="mt-2 text-[12px] leading-relaxed text-white/88">“Clear, quick and professional.”</p>
-                </div>
-              </div>
-            </article>
-
-            {/* Complaint */}
-            <article className="relative overflow-hidden rounded-[28px] border border-[#e7e0d5] bg-white p-6 md:col-span-2 md:row-span-1 min-h-[180px]">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#f4efe6] text-[#1c1e1d]"><ShieldCheck className="h-5 w-5" /></span>
-              <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Make a complaint</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#565b58]">If something goes wrong, report it from the job page or contact the ROS team directly.</p>
-            </article>
-
-            {/* West End */}
-            <article className="group relative overflow-hidden rounded-[28px] border border-[#e7e0d5] bg-[#f9f5ef] md:col-span-2 md:row-span-1 min-h-[180px]">
-              <Image src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80" alt="Local homes" fill className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" sizes="(max-width: 768px) 100vw, 33vw" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#fffcf7]/95 via-[#fffcf7]/80 to-[#fffcf7]/30" />
-              <div className="relative p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#dcf4f1] text-[#22524c]"><MapPin className="h-5 w-5" /></span>
-                <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Built for the West End</h3>
-                <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-[#565b58]">A local pilot by postcode district — focused on nearby help that actually serves Glasgow’s West End.</p>
-              </div>
-            </article>
+          <div className="mt-10">
+            <MagicBento
+              theme="light"
+              glowColor="#22524c"
+              columns={4}
+              rowHeight={220}
+              gap={14}
+              radius={24}
+              enableBorderGlow
+              enableSpotlight
+              spotlightRadius={280}
+              clickEffect
+              textAutoHide={false}
+              items={[
+                {
+                  label: "Post once",
+                  title: "Post the job once",
+                  description: "Describe what needs doing, add photos and your postcode. Local providers who match can respond.",
+                  icon: <Wrench className="h-4 w-4" />,
+                  image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=80",
+                  colSpan: 2,
+                  rowSpan: 2,
+                },
+                {
+                  label: "Verified",
+                  title: "Verified local providers",
+                  description: "Providers apply and are reviewed before they can send offers, so customers start from a safer place.",
+                  icon: <BadgeCheck className="h-4 w-4" />,
+                  image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80",
+                  colSpan: 2,
+                  rowSpan: 1,
+                },
+                {
+                  label: "Clear offers",
+                  title: "Compare clear offers",
+                  description: "See messages and prices in your dashboard instead of chasing quotes across chats and calls.",
+                  icon: <MessageSquare className="h-4 w-4" />,
+                  image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80",
+                  colSpan: 1,
+                  rowSpan: 1,
+                },
+                {
+                  label: "Support",
+                  title: "Make a complaint",
+                  description: "If something goes wrong, report it from the job page or contact the ROS team directly.",
+                  icon: <ShieldCheck className="h-4 w-4" />,
+                  image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80",
+                  colSpan: 1,
+                  rowSpan: 1,
+                },
+                {
+                  label: "After completion",
+                  title: "Reviews after completion",
+                  description: "After a completed job, both sides can leave feedback. No fake testimonials — real jobs only.",
+                  icon: <Star className="h-4 w-4" />,
+                  image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80",
+                  colSpan: 2,
+                  rowSpan: 1,
+                },
+                {
+                  label: "Local pilot",
+                  title: "Built for the West End",
+                  description: "A local pilot by postcode district — focused on nearby help that actually serves Glasgow’s West End.",
+                  icon: <MapPin className="h-4 w-4" />,
+                  image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+                  colSpan: 2,
+                  rowSpan: 1,
+                },
+              ]}
+            />
           </div>
         </div>
       </section>
