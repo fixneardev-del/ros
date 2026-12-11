@@ -1,6 +1,7 @@
 import { StudioShell } from "@/components/shells/studio-shell";
 import "@/app/design-system.css";
 import "@/app/studio.css";
+import "@/app/ros-landing.css";
 
 export default function AuthLayout({
   children,

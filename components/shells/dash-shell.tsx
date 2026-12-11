@@ -88,7 +88,7 @@ export function DashShell({
   variant?: DashVariant;
 }) {
   return (
-    <div className={`dash ${studioSans.variable}`}>
+    <div className={`dash ${studioSans.variable}`} style={{ ["--font-landing" as string]: "var(--font-studio-sans)" }}>
       <div className="dash-shell">
         <Suspense fallback={<HeaderFallback />}>
           <Header variant={variant} />

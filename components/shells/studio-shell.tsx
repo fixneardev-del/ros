@@ -51,7 +51,13 @@ export function StudioShell({
   const supportEmail = env.supportEmail || env.adminEmail;
 
   return (
-    <div className={`studio ${inter.variable} ${serif.variable}`}>
+    <div
+      className={`studio landing ${inter.variable} ${serif.variable}`}
+      style={{
+        ["--font-landing" as string]: "var(--font-studio-sans)",
+        ["--font-landing-serif" as string]: "var(--font-studio-serif)",
+      }}
+    >
       <Suspense fallback={<HeaderFallback />}>
         <Header hideAuthLinks={hideAuthLinks} />
       </Suspense>
