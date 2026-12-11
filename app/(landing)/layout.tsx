@@ -7,6 +7,7 @@ import { LandingHeader } from "@/components/landing/landing-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { AnalyticsPageViews } from "@/components/mend/analytics";
 import "@/app/design-system.css";
+import "@/app/ros-landing.css";
 
 const inter = Inter({
   variable: "--font-landing",

@@ -1,504 +1,518 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import {
   ArrowRight,
+  BadgeCheck,
   Check,
-  Sparkles,
+  Clock3,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Search,
+  ShieldCheck,
+  Star,
+  Wrench,
 } from "lucide-react";
-import { getCategories } from "@/lib/data/categories";
-import { getDistricts } from "@/lib/data/locations";
-import { getSiteSetting } from "@/lib/data/settings";
-import { topLevelCategories } from "@/lib/category-utils";
-import {
-  serviceStyles,
-  starterServices,
-} from "@/components/landing/landing-services";
-import { LandingSearch } from "@/components/landing/landing-search";
-import { LandingWaitlist } from "@/components/landing/landing-waitlist";
+import { RosFaq } from "@/components/landing/ros-faq";
 
-const defaultNotice =
-  "We are starting in Glasgow's West End and selected university communities. More areas will follow.";
+const trustpilotUrl = process.env.NEXT_PUBLIC_TRUSTPILOT_URL ?? "https://uk.trustpilot.com/";
+const trustpilotScore = process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE;
 
-const fallbackDistricts = ["G12", "G11", "G3", "G4"];
+const checks = [
+  "Verified local providers in Great Barr",
+  "Clear offers, no hidden fees",
+  "Free for customers to post jobs",
+];
 
-const steps = [
+const problems = [
   {
-    title: "Tell us what you need",
-    copy: "Pick a service, add a short description and your postcode. Only the district is shown to providers.",
+    title: "Hard to know who to trust",
+    body: "You ask around, scroll through random listings, and still don’t know if the person will turn up or do the job properly.",
+    icon: Search,
   },
   {
-    title: "Compare local offers",
-    copy: "Approved providers who cover your area and that service send you an offer with a price and a timeframe.",
+    title: "Chasing quotes is tiring",
+    body: "Messages, missed calls, vague prices. Getting a simple job sorted can take longer than the job itself.",
+    icon: MessageSquare,
   },
   {
-    title: "Choose and arrange",
-    copy: "Accept one offer to close the job and release contact details. You agree the work and pay directly.",
+    title: "No clear record when things go wrong",
+    body: "When there’s no proper trail, it’s harder to compare offers, follow up, or get help if something isn’t right.",
+    icon: Clock3,
   },
 ];
 
-/**
- * Each piece of the landing page that reads the database sits behind its own
- * Suspense boundary. The reads are not cacheable, so without a boundary the
- * route cannot be prerendered and the page is blocked.
- */
-async function HeroSearch() {
-  const [categories, notice] = await Promise.all([
-    getCategories(),
-    getSiteSetting("pilot_notice", defaultNotice),
-  ]);
+const steps = [
+  {
+    pill: "Step 1",
+    title: "Post your job",
+    body: "Tell us what you need, where you are in Great Barr (B42–B44), and when it suits you. It takes a couple of minutes.",
+  },
+  {
+    pill: "Step 2",
+    title: "Get offers from verified providers",
+    body: "Approved local providers see jobs that match their services and area. They send offers with a clear message and price.",
+  },
+  {
+    pill: "Step 3",
+    title: "Choose and get it done",
+    body: "Compare offers, pick the right person, and keep the details in one place. After the job, you can leave feedback or make a complaint if needed.",
+  },
+];
 
-  return <LandingSearch categories={categories} notice={notice} />;
-}
+const features = [
+  {
+    icon: ShieldCheck,
+    title: "Providers are checked before approval",
+    body: "Providers apply and are reviewed before they can send offers. That gives customers a safer starting point.",
+  },
+  {
+    icon: MapPin,
+    title: "Built for Great Barr first",
+    body: "ROS is local-first, covering B42–B44. That means nearby providers who actually work in your area.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Clear offers in one place",
+    body: "Post once and receive offers in your dashboard. No messy group chats or lost messages.",
+  },
+  {
+    icon: Star,
+    title: "Reviews and accountability",
+    body: "After a completed job, customers and providers can leave feedback. If something goes wrong, there’s a clear way to raise a complaint.",
+  },
+];
 
-async function ServiceTiles() {
-  const categories = await getCategories();
-  const parents = topLevelCategories(categories);
-  const starterBySlug = new Map(
-    starterServices.map((service) => [service.slug, service]),
-  );
-
-  const tiles = (
-    parents.length > 0
-      ? parents.map((category) => ({
-          id: category.id,
-          slug: category.slug,
-          name: category.name,
-          copy:
-            category.description ||
-            starterBySlug.get(category.slug)?.copy ||
-            "Local help, nearby.",
-        }))
-      : starterServices.map((service) => ({
-          id: service.slug,
-          slug: service.slug,
-          name: service.name,
-          copy: service.copy,
-        }))
-  ).map((service) => ({
-    ...service,
-    ...(serviceStyles[service.slug] ?? { Icon: Sparkles }),
-  }));
-
-  if (tiles.length === 0) {
-    return (
-      <p className="l-lead" style={{ marginTop: 24 }}>
-        The service list is being set up. Browse the search page to see what is
-        live.
-      </p>
-    );
-  }
-
-  return (
-    <div className="l-tiles" style={{ marginTop: 24 }}>
-      {tiles.map((tile) => (
-        <Link
-          key={tile.id}
-          href={`/search?service=${tile.slug}`}
-          className="l-tile"
-        >
-          <div>
-            <span className="l-tile-icon">
-              <tile.Icon size={16} aria-hidden />
-            </span>
-            <p className="l-tile-name">{tile.name}</p>
-            <p className="l-tile-copy">{tile.copy}</p>
-          </div>
-          <span className="l-tile-link">Find help</span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-async function PilotDistricts() {
-  const locations = await getDistricts();
-  const districts =
-    locations.length > 0
-      ? locations.map((location) => location.postcode_district)
-      : fallbackDistricts;
-
-  return (
-    <div className="l-districts">
-      {districts.map((district) => (
-        <span key={district} className="l-district">
-          {district}
-        </span>
-      ))}
-    </div>
-  );
-}
+const faqs = [
+  {
+    q: "What is Repairs & Other Services (ROS)?",
+    a: "ROS is a local service for Great Barr (B42–B44) that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent.",
+  },
+  {
+    q: "Is it free to post a job?",
+    a: "Yes. Customers can post jobs for free and compare offers from local providers before choosing who to hire.",
+  },
+  {
+    q: "How are providers verified?",
+    a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs.",
+  },
+  {
+    q: "Which areas do you cover?",
+    a: "The pilot covers Great Barr, Birmingham — postcodes B42, B43 and B44. We plan to expand after the pilot.",
+  },
+  {
+    q: "What happens after I post a job?",
+    a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider.",
+  },
+  {
+    q: "Can I leave a review or make a complaint?",
+    a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "You can browse the site as a guest, but you’ll need an account to post a job, send offers, message through the platform, or manage your dashboard.",
+  },
+  {
+    q: "How do I become a provider?",
+    a: "Create an account and complete the provider application with your services, areas, and details. Once approved, you can browse matching jobs and send offers.",
+  },
+];
 
 export default function LandingPage() {
   return (
-    <>
-      <section className="l-container l-hero">
-        <div>
-          <p className="l-hero-intro">
-            Find help with furniture assembly, clothing alterations, hair
-            braiding, decluttering, gardening and more in Scotland
-          </p>
-          <h1 className="l-hero-title">Repairs and Other Services</h1>
-          <p className="l-hero-subtitle">
-            One place to find local help with repairs and everyday services.
-          </p>
-          <p className="l-lead" style={{ marginTop: 12 }}>
-            Find local people who repair, alter, restore, organise and teach. Or
-            offer the skills you already have. No commission, and contact details
-            that stay private until you agree on an offer.
-          </p>
+    <div className="ros-landing">
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+        <div className="wrap relative">
+          <div className="grid items-stretch md:grid-cols-[46%_54%]">
+            <div className="relative z-10 pt-10 pb-8 md:border-r md:py-14 md:pr-10 lg:py-16" style={{ borderColor: "var(--color-line)" }}>
+              <p className="pill mb-5">
+                <MapPin className="h-3.5 w-3.5" style={{ color: "var(--color-forest)" }} />
+                Great Barr · B42–B44
+              </p>
+              <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[56px]">
+                Local home help, <span className="mark">sorted properly</span>
+              </h1>
+              <p className="mt-5 max-w-[30em] text-[16.5px] leading-[1.6] md:text-[18px]" style={{ color: "var(--color-muted)" }}>
+                Post a job in Great Barr and get offers from verified local providers. Compare, choose, and get it done — without the chasing.
+              </p>
+              <ul className="mt-6 grid gap-2.5 text-[15px] font-medium">
+                {checks.map((check) => (
+                  <li key={check} className="flex items-center gap-2.5">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
+                      <Check className="h-3 w-3" strokeWidth={2.8} />
+                    </span>
+                    <span>{check}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
+                <Link href="/post-job" className="btn btn-primary">Post a job</Link>
+                <Link href="/search" className="btn btn-link">Find local help <ArrowRight className="ml-1 h-4 w-4" /></Link>
+              </div>
+              <p className="mt-3 text-[12.5px]" style={{ color: "var(--color-muted)" }}>Free to post. No obligation to accept an offer.</p>
+            </div>
 
-          <div className="l-hero-actions">
-            <Link href="/search" className="l-btn l-btn-teal l-btn-lg">
-              Find local help
-            </Link>
-            <Link href="/post-job" className="l-btn l-btn-lg">
-              Post a job
-            </Link>
-            <Link href="/provide/apply" className="l-btn l-btn-lg">
-              Offer your services
-            </Link>
+            <div className="relative flex min-h-[420px] items-end justify-center pt-2 pb-8 sm:min-h-[500px] md:pl-8 md:pt-10 lg:min-h-[580px]" style={{ background: "var(--color-surface)" }}>
+              <div className="relative w-full max-w-[520px] px-4">
+                <div className="overflow-hidden rounded-[24px] border shadow-[0_30px_70px_-30px_rgba(28,30,29,0.35)]" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+                  <div className="relative aspect-[4/5] sm:aspect-[5/4]">
+                    <Image
+                      src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80"
+                      alt="Local tradesperson preparing tools for a home repair job"
+                      fill
+                      className="object-cover"
+                      priority
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                    <div className="absolute bottom-4 left-4 right-4 rounded-[16px] border bg-white/95 p-4 shadow-lg backdrop-blur" style={{ borderColor: "var(--color-line)" }}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] font-bold tracking-[0.08em] uppercase" style={{ color: "var(--color-forest)" }}>New job posted</p>
+                          <p className="mt-1 text-[15px] font-extrabold" style={{ color: "var(--color-ink)" }}>Kitchen tap repair needed</p>
+                          <p className="mt-1 text-[12px]" style={{ color: "var(--color-muted)" }}>Great Barr, B43 · Plumbing</p>
+                        </div>
+                        <span className="rounded-full px-2.5 py-1 text-[10px] font-bold" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>3 offers</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="absolute -left-2 top-10 hidden rounded-full border bg-white px-3 py-2 text-[11px] font-semibold shadow-md sm:flex sm:items-center sm:gap-2" style={{ borderColor: "var(--color-line)", color: "var(--color-ink)" }}>
+                  <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}><BadgeCheck className="h-3.5 w-3.5" /></span>
+                  Verified provider
+                </div>
+                <div className="absolute -right-2 bottom-28 hidden rounded-full border bg-white px-3 py-2 text-[11px] font-semibold shadow-md sm:flex sm:items-center sm:gap-2" style={{ borderColor: "var(--color-line)", color: "var(--color-ink)" }}>
+                  <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: "var(--color-sun-soft)", color: "#7a5a00" }}><Star className="h-3.5 w-3.5" /></span>
+                  Clear offers
+                </div>
+              </div>
+            </div>
           </div>
-
-          <ul className="l-hero-proof">
-            <li>
-              <Check size={14} aria-hidden style={{ color: "var(--l-ros-green)" }} />
-              Provider applications are reviewed before profiles go live.
-            </li>
-            <li>
-              <Check size={14} aria-hidden style={{ color: "var(--l-ros-green)" }} />
-              Contact details stay private
-            </li>
-            <li>
-              <Check size={14} aria-hidden style={{ color: "var(--l-ros-green)" }} />
-              No payments taken here
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <Suspense fallback={<div className="l-skeleton" aria-hidden />}>
-            <HeroSearch />
-          </Suspense>
         </div>
       </section>
 
-      <section className="l-section" data-reveal>
-        <div className="l-container">
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "flex-end",
-              justifyContent: "space-between",
-              gap: 12,
-            }}
-          >
-            <div>
-              <p className="l-kicker">What people ask for</p>
-              <h2 className="l-section-heading" style={{ marginTop: 10 }}>
-                Seven kinds of help,
-                <br />
-                one local list.
+      {/* Trust strip */}
+      <div className="border-b py-4 md:py-5" style={{ borderColor: "var(--color-line)", background: "rgba(249,245,239,.7)" }}>
+        <div className="wrap flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] font-medium" style={{ color: "var(--color-muted)" }}>
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4" style={{ color: "var(--color-forest)" }} />
+            <b className="font-bold" style={{ color: "var(--color-ink)" }}>Approved providers</b> before they can offer
+          </span>
+          <span style={{ color: "var(--color-line-strong)" }} aria-hidden="true">|</span>
+          <span className="inline-flex items-center gap-2">
+            <MapPin className="h-4 w-4" style={{ color: "var(--color-forest)" }} />
+            Local pilot: <b className="font-bold" style={{ color: "var(--color-ink)" }}>Great Barr B42–B44</b>
+          </span>
+          <span style={{ color: "var(--color-line-strong)" }} aria-hidden="true">|</span>
+          <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4" style={{ color: "var(--color-ink)" }}>
+            <Star className="h-4 w-4" style={{ color: "var(--color-forest)" }} />
+            {trustpilotScore ? <>Trustpilot <b className="font-bold">{trustpilotScore}</b></> : <>See us on Trustpilot</>}
+          </a>
+        </div>
+      </div>
+      {/* Problem */}
+      <section className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+        <div className="wrap">
+          <div className="mx-auto max-w-[740px] text-center">
+            <span className="pill">The problem</span>
+            <h2 className="mt-4 text-[30px] leading-[1.08] sm:text-[38px] lg:text-[44px]">
+              Finding local help shouldn&apos;t feel like a gamble
+            </h2>
+            <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
+              When something needs fixing, you want someone reliable — not endless messages, guesswork, or no way to follow up.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+            {problems.map((problem) => {
+              const Icon = problem.icon;
+              return (
+                <article key={problem.title} className="overflow-hidden rounded-[18px] border" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+                  <div className="flex h-[180px] items-center justify-center border-b" style={{ borderColor: "var(--color-line)", background: "linear-gradient(180deg, var(--color-warm) 0%, var(--color-cream) 100%)" }}>
+                    <div className="grid h-20 w-20 place-items-center rounded-[24px] border" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)", color: "var(--color-forest)" }}>
+                      <Icon className="h-9 w-9" strokeWidth={1.6} />
+                    </div>
+                  </div>
+                  <div className="px-6 pt-5 pb-7">
+                    <h3 className="text-[18px] leading-snug font-bold tracking-[-0.02em]">{problem.title}</h3>
+                    <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{problem.body}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Solution */}
+      <section className="overflow-hidden border-b pt-16 md:pt-24" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+        <div className="wrap">
+          <div className="mx-auto max-w-[760px] text-center">
+            <span className="pill">The ROS way</span>
+            <h2 className="mt-4 text-[32px] leading-[1.06] sm:text-[40px] lg:text-[48px]">
+              One place to post, compare, and <span className="mark">choose with confidence</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-[640px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
+              ROS connects Great Barr residents with approved local providers. Post the job once, get clear offers, and keep everything in one place.
+            </p>
+          </div>
+
+          <div className="mx-auto mt-10 grid max-w-[1040px] gap-4 pb-16 md:grid-cols-3 md:pb-24">
+            {[
+              { title: "Post once", body: "Describe the job, add your postcode, and publish it for local providers.", icon: Wrench },
+              { title: "Compare offers", body: "See who’s interested, what they offer, and choose the best fit.", icon: MessageSquare },
+              { title: "Stay supported", body: "Leave a review after completion, or make a complaint if something goes wrong.", icon: ShieldCheck },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+                  <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-[20px] font-bold">{item.title}</h3>
+                  <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{item.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how-it-works" className="border-b" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+        <div className="wrap py-16 md:py-20">
+          <div className="grid gap-5 md:grid-cols-[46%_54%] md:items-end">
+            <div className="md:pr-10">
+              <span className="pill">How it works</span>
+              <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
+                From job posted to job done
               </h2>
             </div>
-            <Link
-              href="/search"
-              className="l-btn l-btn-sm"
-              style={{ marginBottom: 4 }}
-            >
-              Browse all services
-              <ArrowRight size={13} aria-hidden />
+            <div className="md:border-l md:pl-12 md:py-2" style={{ borderColor: "var(--color-line)" }}>
+              <p className="max-w-[540px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
+                Simple for customers, clear for providers. No complicated process — just the details people need to get work done.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {steps.map((step, index) => (
+          <article key={step.pill} className="border-t" style={{ borderColor: "var(--color-line)", background: index % 2 === 0 ? "var(--color-cream)" : "var(--color-surface)" }}>
+            <div className="wrap">
+              <div className="grid md:grid-cols-[46%_54%]">
+                <div className="flex items-center py-10 md:min-h-[260px] md:py-12 md:pr-12">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="pill">{step.pill}</span>
+                      <span className="text-[11px] font-semibold tracking-wide" style={{ color: "var(--color-muted)" }}>0{index + 1} / 03</span>
+                    </div>
+                    <h3 className="mt-4 text-[25px] leading-[1.1] sm:text-[30px]">{step.title}</h3>
+                    <p className="mt-2.5 max-w-[420px] text-[15px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{step.body}</p>
+                  </div>
+                </div>
+                <div className="relative min-h-[220px] border-t md:min-h-[260px] md:border-t-0 md:border-l" style={{ borderColor: "var(--color-line)" }}>
+                  <div className="absolute inset-0 flex items-center justify-center p-8">
+                    <div className="w-full max-w-[420px] rounded-[20px] border p-5 shadow-sm" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+                      {index === 0 && (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between"><span className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--color-muted)" }}>New job</span><span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>B43</span></div>
+                          <p className="text-[16px] font-extrabold">What do you need help with?</p>
+                          <div className="rounded-xl border px-3 py-3 text-[13px]" style={{ borderColor: "var(--color-line)", color: "var(--color-muted)", background: "var(--color-cream)" }}>e.g. Fix leaking kitchen tap</div>
+                          <div className="flex gap-2"><span className="rounded-full border px-3 py-1.5 text-[11px] font-semibold" style={{ borderColor: "var(--color-line)" }}>Plumbing</span><span className="rounded-full border px-3 py-1.5 text-[11px] font-semibold" style={{ borderColor: "var(--color-line)" }}>This week</span></div>
+                        </div>
+                      )}
+                      {index === 1 && (
+                        <div className="space-y-3">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: "var(--color-muted)" }}>Offers received</p>
+                          {["Local Plumber", "Handy Home Services"].map((name, i) => (
+                            <div key={name} className="flex items-center justify-between gap-3 rounded-xl border px-3 py-3" style={{ borderColor: "var(--color-line)", background: i === 0 ? "var(--color-cream)" : "transparent" }}>
+                              <div className="flex items-center gap-3">
+                                <span className="grid h-9 w-9 place-items-center rounded-full text-[11px] font-bold" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>{name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
+                                <div><p className="text-[13px] font-bold">{name}</p><p className="text-[11px]" style={{ color: "var(--color-muted)" }}>Verified provider · B42–B44</p></div>
+                              </div>
+                              <span className="text-[12px] font-bold" style={{ color: "var(--color-forest)" }}>{i === 0 ? "£45" : "£50"}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {index === 2 && (
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2">
+                            <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}><Check className="h-4 w-4" /></span>
+                            <p className="text-[15px] font-extrabold">Job completed</p>
+                          </div>
+                          <p className="text-[13px] leading-relaxed" style={{ color: "var(--color-muted)" }}>Leave feedback for the provider, or make a complaint if something wasn&apos;t right.</p>
+                          <div className="flex gap-2">
+                            <span className="rounded-lg px-3 py-2 text-[12px] font-semibold" style={{ background: "var(--color-forest)", color: "var(--color-surface)" }}>Leave a review</span>
+                            <span className="rounded-lg border px-3 py-2 text-[12px] font-semibold" style={{ borderColor: "var(--color-line)" }}>Make a complaint</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+      {/* Features / trust */}
+      <section className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+        <div className="wrap">
+          <div className="grid gap-5 md:grid-cols-[46%_54%] md:items-end">
+            <div className="md:pr-10">
+              <span className="pill">Why ROS</span>
+              <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
+                Built for trust, not just listings
+              </h2>
+            </div>
+            <div className="md:border-l md:pl-12 md:py-2" style={{ borderColor: "var(--color-line)" }}>
+              <p className="max-w-[540px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
+                ROS is a local pilot for Great Barr. The goal is simple: make it easier for residents to find reliable help, and easier for good providers to get work.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div key={feature.title} className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-[20px] font-bold">{feature.title}</h3>
+                  <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>{feature.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Reviews / Trustpilot */}
+      <section id="reviews" className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-surface)" }}>
+        <div className="wrap">
+          <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+            <div>
+              <span className="pill">Reviews & trust</span>
+              <h2 className="mt-4 text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
+                Real feedback matters
+              </h2>
+              <p className="mt-4 max-w-[520px] text-[15.5px] leading-relaxed md:text-[16.5px]" style={{ color: "var(--color-muted)" }}>
+                We&apos;re building ROS around trust. Customers and providers can leave feedback after completed jobs, and you can always raise a complaint if something isn&apos;t right.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  See our Trustpilot page
+                </a>
+                <Link href="/contact" className="btn btn-outline">Make a complaint</Link>
+              </div>
+              <p className="mt-3 text-[12.5px]" style={{ color: "var(--color-muted)" }}>
+                {trustpilotScore ? `Trustpilot score: ${trustpilotScore}.` : "Trustpilot score will appear here once configured."}
+              </p>
+            </div>
+
+            <div className="grid gap-4">
+              <div className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+                <div className="flex items-center gap-2" style={{ color: "var(--color-forest)" }}>
+                  {[0,1,2,3,4].map((i) => <Star key={i} className="h-4 w-4 fill-current" />)}
+                </div>
+                <p className="mt-3 text-[16px] font-bold">No reviews yet</p>
+                <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>
+                  This is a new local pilot. When customers and providers complete jobs and leave feedback, reviews will appear here. We don&apos;t show fake testimonials.
+                </p>
+              </div>
+              <div className="rounded-[18px] border p-6" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+                <p className="text-[16px] font-bold">Have an issue?</p>
+                <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: "var(--color-muted)" }}>
+                  You can make a complaint from your dashboard or contact the ROS team directly. We take reports seriously.
+                </p>
+                <Link href="/contact" className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold underline underline-offset-4" style={{ color: "var(--color-forest)" }}>
+                  Contact support <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-b py-16 md:py-24" style={{ borderColor: "var(--color-line)", background: "var(--color-cream)" }}>
+        <div className="wrap">
+          <div className="mb-9 grid gap-4 md:grid-cols-[46%_54%] md:items-end md:gap-10">
+            <div>
+              <span className="pill">FAQ</span>
+              <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.07] sm:text-[38px] lg:text-[42px]">
+                Questions people ask before getting started
+              </h2>
+            </div>
+            <p className="max-w-[520px] text-[15px] leading-relaxed md:text-[16px]" style={{ color: "var(--color-muted)" }}>
+              Clear answers about how ROS works, who it&apos;s for, and what to expect as a customer or provider.
+            </p>
+          </div>
+
+          <RosFaq faqs={faqs} />
+
+          <p className="mt-8 text-center text-[13px]" style={{ color: "var(--color-muted)" }}>
+            Still have a question?{" "}
+            <Link href="/contact" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-ink)" }}>
+              Contact the ROS team
             </Link>
-          </div>
-
-          <Suspense fallback={<div className="l-skeleton" aria-hidden />}>
-            <ServiceTiles />
-          </Suspense>
+          </p>
         </div>
       </section>
 
-      <section className="l-section" data-reveal>
-        <div className="l-container">
-          <p className="l-kicker">How it works</p>
-          <h2 className="l-section-heading" style={{ marginTop: 10 }}>
-            Three steps, no back and forth.
-          </h2>
-
-          <ol className="l-steps">
-            {steps.map((step, index) => (
-              <li key={step.title}>
-                <p className="l-step-number">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <p className="l-step-title">{step.title}</p>
-                <p className="l-step-copy">{step.copy}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="l-band" data-reveal>
-        <div className="l-container l-band-grid">
-          <div>
-            <p className="l-kicker" style={{ color: "var(--l-ros-green)" }}>
-              Providers
-            </p>
-            <h2 className="l-band-title" style={{ marginTop: 10 }}>
-              Have a skill to offer?
-              <br />
-              Offer your services.
-            </h2>
-            <p className="l-lead" style={{ marginTop: 14 }}>
-              Have a skill to offer? You don&apos;t need to run a business to get
-              started. Apply as an individual or a business and choose the
-              services you can confidently provide. Some services may require
-              evidence of qualifications or insurance.
-            </p>
-
-            <ul className="l-band-list">
-              <li>
-                <Check size={15} aria-hidden style={{ color: "var(--l-ros-green)" }} />
-                You choose your own services and postcode areas.
-              </li>
-              <li>
-                <Check size={15} aria-hidden style={{ color: "var(--l-ros-green)" }} />
-                No commission, no subscription, no ranking to buy.
-              </li>
-              <li>
-                <Check size={15} aria-hidden style={{ color: "var(--l-ros-green)" }} />
-                An admin reviews every application before you appear in search.
-              </li>
-            </ul>
-
-            <div className="l-hero-actions">
-              <Link href="/provide/apply" className="l-btn l-btn-teal l-btn-lg">
-                Start an application
-              </Link>
+      {/* Final CTA */}
+      <section className="relative overflow-hidden py-16 md:py-24" style={{ background: "#1c1e1d", color: "#f9f5ef" }}>
+        <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[720px] -translate-x-1/2 rounded-full blur-[90px]" style={{ background: "rgba(34,82,76,.5)" }} aria-hidden="true" />
+        <div className="wrap relative">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-semibold tracking-wide uppercase" style={{ borderColor: "rgba(249,245,239,.15)", background: "rgba(249,245,239,.05)", color: "rgba(249,245,239,.75)" }}>
+                Free to start
+              </span>
+              <h2 className="mt-4 max-w-[520px] text-[32px] leading-[1.05] sm:text-[40px] lg:text-[46px]" style={{ color: "#f9f5ef" }}>
+                Need a job done in Great Barr? Start here.
+              </h2>
+              <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed" style={{ color: "rgba(249,245,239,.72)" }}>
+                Post your job for free and get offers from verified local providers. Or sign up as a provider and find work nearby.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href="/post-job" className="btn min-h-[50px] px-6" style={{ background: "#f9f5ef", color: "#1c1e1d" }}>Post a job</Link>
+                <Link href="/register?role=provider" className="btn min-h-[50px] border px-6" style={{ borderColor: "rgba(249,245,239,.25)", color: "#f9f5ef", background: "transparent" }}>Become a provider</Link>
+              </div>
+              <p className="mt-3 text-[11.5px]" style={{ color: "rgba(249,245,239,.5)" }}>No credit card to start.</p>
             </div>
-            <p className="l-review-note">
-              We aim to review completed applications within 24 hours.
-            </p>
-          </div>
 
-          <div className="l-band-panel">
-            <h3>What we check</h3>
-            <p>Your profile, photos and chosen services.</p>
-            <p>At least one photo of your work.</p>
-            <p>Extra evidence for categories marked as needing checks.</p>
-            <p>
-              Providers are independent. We do not guarantee qualifications,
-              insurance or checks unless a profile says so.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="l-section" data-reveal id="reviews">
-        <div className="l-container l-split">
-          <div>
-            <p className="l-kicker">Trust and reviews</p>
-            <h2 className="l-section-heading" style={{ marginTop: 10 }}>
-              Built on real local feedback.
-            </h2>
-            <p className="l-lead" style={{ marginTop: 14 }}>
-              Repairs and Other Services is a community initiative. We want people
-              to feel confident asking for help and offering their skills. Reviews
-              help customers choose, and they help good providers stand out.
-            </p>
-            <ul className="l-checklist">
-              <li>
-                <Check size={17} aria-hidden />
-                <span>
-                  <strong>Reviews after completed jobs</strong>
-                  When a job is marked completed, both the customer and the
-                  provider can leave feedback about that job.
-                </span>
-              </li>
-              <li>
-                <Check size={17} aria-hidden />
-                <span>
-                  <strong>Visible ratings</strong>
-                  Provider and customer ratings are shown where available. If
-                  there are no reviews yet, we say so clearly.
-                </span>
-              </li>
-              <li>
-                <Check size={17} aria-hidden />
-                <span>
-                  <strong>Independent reviews on Trustpilot</strong>
-                  You can also read and leave feedback on our Trustpilot page.
-                </span>
-              </li>
-            </ul>
-            <div className="l-hero-actions" style={{ marginTop: 20 }}>
-              <a
-                href={process.env.NEXT_PUBLIC_TRUSTPILOT_URL || "https://www.trustpilot.com/"}
-                className="l-btn l-btn-lg"
-                target="_blank"
-                rel="noreferrer"
-              >
-                See us on Trustpilot
-                <ArrowRight size={13} aria-hidden />
-              </a>
+            <div className="relative mx-auto w-full max-w-[520px]">
+              <div className="overflow-hidden rounded-[24px] border" style={{ borderColor: "rgba(249,245,239,.12)" }}>
+                <div className="relative aspect-[5/4]">
+                  <Image
+                    src="https://images.unsplash.com/photo-1521207418485-99c705420785?auto=format&fit=crop&w=1200&q=80"
+                    alt="A tidy home room after repair and maintenance work"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-[14px] bg-white/95 p-3 backdrop-blur" style={{ color: "#1c1e1d" }}>
+                    <div className="grid h-10 w-10 place-items-center rounded-full" style={{ background: "var(--color-mint-soft)", color: "var(--color-forest)" }}>
+                      <Phone className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-[13px] font-bold">Local help, one message away</p>
+                      <p className="text-[11px]" style={{ color: "#565b58" }}>Post a job and hear from providers in B42–B44.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="l-ticket-footer" style={{ marginTop: 10 }}>
-              {process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE
-                ? `Trustpilot score: ${process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE} (see Trustpilot for the latest reviews).`
-                : "Our Trustpilot profile link can be set by the team (NEXT_PUBLIC_TRUSTPILOT_URL) so the latest score and reviews appear here."}
-            </p>
-          </div>
-
-          <div className="l-band-panel">
-            <h3>How reviews work</h3>
-            <p>Reviews are tied to real jobs on the platform.</p>
-            <p>Customers can review the provider they hired.</p>
-            <p>Providers can review the customer they worked with.</p>
-            <p>If someone has no reviews yet, their profile will show: “No reviews yet”.</p>
           </div>
         </div>
       </section>
-
-      <section className="l-section" data-reveal id="faq">
-        <div className="l-container">
-          <div>
-            <p className="l-kicker">FAQ</p>
-            <h2 className="l-section-heading" style={{ marginTop: 10 }}>
-              Questions people ask before getting started.
-            </h2>
-            <p className="l-lead" style={{ marginTop: 14, maxWidth: 760 }}>
-              Repairs and Other Services (ROS) connects people who need everyday help
-              with local people who can provide it. Here are the basics.
-            </p>
-          </div>
-
-          <div style={{ marginTop: 24, display: "grid", gap: 12 }}>
-            {[
-              {
-                q: "What is Repairs and Other Services?",
-                a: "ROS is a local platform for everyday repairs and services. Customers can post a job or find help, and local providers can offer services like furniture assembly, alterations, gardening, cleaning, tutoring and more.",
-              },
-              {
-                q: "Is ROS free to use?",
-                a: "Yes. There is no commission, subscription or ranking fee. Customers and providers agree the work, timing and payment directly with each other.",
-              },
-              {
-                q: "How do I find help?",
-                a: "Use the Find help search on the home page or go to the search page. Choose the service you need and enter your postcode. You can also post a job so matching providers can send you an offer.",
-              },
-              {
-                q: "How do I offer my services?",
-                a: "Create an account and complete the provider application. Choose the services you offer and the postcode districts you cover. An admin reviews applications before profiles go live.",
-              },
-              {
-                q: "Do I need to be a registered business?",
-                a: "No. Individuals, sole traders and businesses can apply. Some service categories may require extra evidence such as qualifications or insurance.",
-              },
-              {
-                q: "How does posting a job work?",
-                a: "Post what you need, your postcode district and a timeframe. Approved providers who match your area and service can send offers. You review offers, choose one, and then arrange the work directly.",
-              },
-              {
-                q: "Are my contact details shared publicly?",
-                a: "No. Providers see the job details and postcode district. Your full postcode, email and phone number are released only when you accept an offer.",
-              },
-              {
-                q: "Can one account be used for both posting jobs and offering services?",
-                a: "Yes. The same ROS account can be used to post jobs as a customer and, once approved, to offer services as a provider. You can switch between customer and provider views without signing in again.",
-              },
-              {
-                q: "What happens after a job is completed?",
-                a: "The job can be marked as completed. After completion, both sides can leave a review about that job so future users can see real feedback.",
-              },
-              {
-                q: "How do reviews and ratings work?",
-                a: "Reviews are linked to completed jobs. Provider and customer ratings are shown when available. If there are no reviews yet, the profile shows a clear “No reviews yet” message.",
-              },
-              {
-                q: "How do I make a complaint?",
-                a: "You can report a job or a provider profile from the relevant page using the report form. You can also contact the ROS team through the contact page. Include the job reference so we can investigate quickly.",
-              },
-              {
-                q: "Can I use ROS as a guest?",
-                a: "You can browse public pages like search and provider profiles as a guest. To post a job, send or receive offers, message, or manage your activity, you need to sign in so we can keep the process safe and accountable.",
-              },
-            ].map((item) => (
-              <details
-                key={item.q}
-                className="rounded-surface border border-line bg-surface"
-                style={{ padding: "16px 18px" }}
-              >
-                <summary style={{ cursor: "pointer", fontWeight: 700, listStyle: "none" }}>
-                  {item.q}
-                </summary>
-                <p className="l-lead" style={{ marginTop: 10 }}>
-                  {item.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="l-section" data-reveal>
-        <div className="l-container l-split">
-          <div>
-            <p className="l-kicker">Privacy</p>
-            <h2 className="l-section-heading" style={{ marginTop: 10 }}>
-              Your contact details stay private.
-            </h2>
-            <p className="l-lead" style={{ marginTop: 14 }}>
-              Providers see your service, description and postcode district.
-              Your full postcode, email and phone are released only when you
-              accept an offer.
-            </p>
-
-            <ul className="l-checklist">
-              <li>
-                <Check size={17} aria-hidden />
-                <span>
-                  <strong>Applications are reviewed</strong>
-                  Provider applications are reviewed before profiles go live.
-                </span>
-              </li>
-              <li>
-                <Check size={17} aria-hidden />
-                <span>
-                  <strong>No commission</strong>
-                  We do not take payments or a cut. You agree the work and pay
-                  the provider directly.
-                </span>
-              </li>
-              <li>
-                <Check size={17} aria-hidden />
-                <span>
-                  <strong>Built for the West End</strong>
-                  The pilot works by postcode district, not distance or maps.
-                </span>
-              </li>
-            </ul>
-
-            <p className="l-lead" style={{ marginTop: 20 }}>
-              We are live in these districts so far:
-            </p>
-            <Suspense fallback={<div className="l-skeleton" aria-hidden />}>
-              <PilotDistricts />
-            </Suspense>
-          </div>
-
-          <div>
-            <p className="l-kicker">Not in the pilot yet?</p>
-            <h2 className="l-section-heading" style={{ marginTop: 10 }}>
-              Leave your email and postcode.
-            </h2>
-            <p className="l-lead" style={{ marginTop: 14, marginBottom: 18 }}>
-              We will let you know when we reach your area. We will only use
-              this to tell you about the pilot.
-            </p>
-            <LandingWaitlist />
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }
