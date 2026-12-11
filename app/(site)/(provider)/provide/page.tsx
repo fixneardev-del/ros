@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CheckCircle2, Clock3, MessageSquare, ShieldAlert, Star } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, MessageSquare, Star } from "lucide-react";
 import { requireProvider } from "@/lib/permissions";
 import { getCategories } from "@/lib/data/categories";
 import { getDistricts } from "@/lib/data/locations";
@@ -15,6 +15,7 @@ import { providerPhotoUrl } from "@/lib/storage";
 import { getProviderOffers, getProviderServices } from "@/lib/data/jobs";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { ReviewList, ReviewScore } from "@/components/mend/review-list";
+import { ProviderStagePanel } from "@/components/dash/provider-stage";
 import { DashAlert } from "@/components/dash/dash-alert";
 import { ActionForm } from "@/components/forms/action-form";
 import {
@@ -50,10 +51,28 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
   const provider = await getProviderById(context.user.id);
 
   if (!provider) {
+    // The account exists but has never applied to offer services. This is a
+    // stage of its own, not an error.
     return (
-      <DashAlert tone="danger">
-        We could not load your provider profile. Refresh and try again.
-      </DashAlert>
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="dash-kicker">Provider dashboard</p>
+            <h1 className="mt-2">Offer your services on ROS</h1>
+          </div>
+        </div>
+        <div className="mt-6">
+          <ProviderStagePanel stage="not_applied" />
+        </div>
+        <div className="mt-6 rounded-surface border border-line bg-surface p-5">
+          <p className="font-bold">Why we ask you to apply</p>
+          <p className="mt-1 text-sm text-muted">
+            A customer is trusting you with their home, so every provider is
+            checked before they can send an offer. It also keeps the
+            marketplace honest for the people who are already approved.
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -161,6 +180,18 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
         </div>
       ) : null}
 
+      {provider.status !== "approved" ? (
+        <div className="mt-6">
+          <ProviderStagePanel
+            stage={provider.status}
+            needsMoreInfoNote={provider.needs_more_info_note}
+            rejectionReason={provider.rejection_reason}
+          />
+        </div>
+      ) : null}
+
+      {provider.status === "approved" ? (
+        <>
       <div className="dash-kpi-grid dash-kpi-grid-3 mt-6">
         {stats.map((stat) => (
           <Link
@@ -190,28 +221,13 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
               Admin note: {provider.needs_more_info_note}
             </p>
           ) : null}
-          {provider.rejection_reason ? (
-            <p className="mt-3 rounded-control bg-danger-bg p-3 text-sm text-danger-fg">
-              Reason: {provider.rejection_reason}
-            </p>
-          ) : null}
-          {provider.status === "suspended" ? (
-            <p className="mt-3 flex items-center gap-2 text-sm font-bold text-danger-fg">
-              <ShieldAlert className="size-4" aria-hidden />
-              Contact the administrator to resolve this.
-            </p>
-          ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
-            {provider.status === "approved" ? (
-              <Link href="/provide/jobs" className="inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">
-                Find matching jobs <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            ) : null}
-            {provider.status === "pending" ? (
-              <Link href="/contact" className="inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">
-                Contact support <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            ) : null}
+            <Link href="/provide/jobs" className="inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">
+              Find matching jobs <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <Link href="/provide/offers" className="inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">
+              Track my offers <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
 
           {reviewableJobs.length > 0 ? (
@@ -262,10 +278,12 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
           </div>
         </div>
       </div>
+        </>
+      ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div>
-          <section className={card}>
+          <section className={card} id="profile">
             <h2>Profile</h2>
             <p className="mt-1 text-sm text-muted">
               Keep your services, areas and photos accurate. Changing your name
