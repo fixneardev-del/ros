@@ -168,6 +168,16 @@ async function ProviderProfileContent({ params }: { params: Params }) {
           </p>
         </section>
 
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold">Reviews</h2>
+          <div className="mt-3 panel">
+            <p className="font-bold">No reviews yet</p>
+            <p className="mt-1 text-sm text-muted">
+              This provider currently doesn&apos;t have any reviews. After a completed job, customers can leave a review.
+            </p>
+          </div>
+        </section>
+
         <div className="mt-8">
           <ReportForm targetType="provider" targetId={provider.user_id} />
         </div>

@@ -294,6 +294,152 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="l-section" data-reveal id="reviews">
+        <div className="l-container l-split">
+          <div>
+            <p className="l-kicker">Trust and reviews</p>
+            <h2 className="l-section-heading" style={{ marginTop: 10 }}>
+              Built on real local feedback.
+            </h2>
+            <p className="l-lead" style={{ marginTop: 14 }}>
+              Repairs and Other Services is a community initiative. We want people
+              to feel confident asking for help and offering their skills. Reviews
+              help customers choose, and they help good providers stand out.
+            </p>
+            <ul className="l-checklist">
+              <li>
+                <Check size={17} aria-hidden />
+                <span>
+                  <strong>Reviews after completed jobs</strong>
+                  When a job is marked completed, both the customer and the
+                  provider can leave feedback about that job.
+                </span>
+              </li>
+              <li>
+                <Check size={17} aria-hidden />
+                <span>
+                  <strong>Visible ratings</strong>
+                  Provider and customer ratings are shown where available. If
+                  there are no reviews yet, we say so clearly.
+                </span>
+              </li>
+              <li>
+                <Check size={17} aria-hidden />
+                <span>
+                  <strong>Independent reviews on Trustpilot</strong>
+                  You can also read and leave feedback on our Trustpilot page.
+                </span>
+              </li>
+            </ul>
+            <div className="l-hero-actions" style={{ marginTop: 20 }}>
+              <a
+                href={process.env.NEXT_PUBLIC_TRUSTPILOT_URL || "https://www.trustpilot.com/"}
+                className="l-btn l-btn-lg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                See us on Trustpilot
+                <ArrowRight size={13} aria-hidden />
+              </a>
+            </div>
+            <p className="l-ticket-footer" style={{ marginTop: 10 }}>
+              {process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE
+                ? `Trustpilot score: ${process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE} (see Trustpilot for the latest reviews).`
+                : "Our Trustpilot profile link can be set by the team (NEXT_PUBLIC_TRUSTPILOT_URL) so the latest score and reviews appear here."}
+            </p>
+          </div>
+
+          <div className="l-band-panel">
+            <h3>How reviews work</h3>
+            <p>Reviews are tied to real jobs on the platform.</p>
+            <p>Customers can review the provider they hired.</p>
+            <p>Providers can review the customer they worked with.</p>
+            <p>If someone has no reviews yet, their profile will show: “No reviews yet”.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="l-section" data-reveal id="faq">
+        <div className="l-container">
+          <div>
+            <p className="l-kicker">FAQ</p>
+            <h2 className="l-section-heading" style={{ marginTop: 10 }}>
+              Questions people ask before getting started.
+            </h2>
+            <p className="l-lead" style={{ marginTop: 14, maxWidth: 760 }}>
+              Repairs and Other Services (ROS) connects people who need everyday help
+              with local people who can provide it. Here are the basics.
+            </p>
+          </div>
+
+          <div style={{ marginTop: 24, display: "grid", gap: 12 }}>
+            {[
+              {
+                q: "What is Repairs and Other Services?",
+                a: "ROS is a local platform for everyday repairs and services. Customers can post a job or find help, and local providers can offer services like furniture assembly, alterations, gardening, cleaning, tutoring and more.",
+              },
+              {
+                q: "Is ROS free to use?",
+                a: "Yes. There is no commission, subscription or ranking fee. Customers and providers agree the work, timing and payment directly with each other.",
+              },
+              {
+                q: "How do I find help?",
+                a: "Use the Find help search on the home page or go to the search page. Choose the service you need and enter your postcode. You can also post a job so matching providers can send you an offer.",
+              },
+              {
+                q: "How do I offer my services?",
+                a: "Create an account and complete the provider application. Choose the services you offer and the postcode districts you cover. An admin reviews applications before profiles go live.",
+              },
+              {
+                q: "Do I need to be a registered business?",
+                a: "No. Individuals, sole traders and businesses can apply. Some service categories may require extra evidence such as qualifications or insurance.",
+              },
+              {
+                q: "How does posting a job work?",
+                a: "Post what you need, your postcode district and a timeframe. Approved providers who match your area and service can send offers. You review offers, choose one, and then arrange the work directly.",
+              },
+              {
+                q: "Are my contact details shared publicly?",
+                a: "No. Providers see the job details and postcode district. Your full postcode, email and phone number are released only when you accept an offer.",
+              },
+              {
+                q: "Can one account be used for both posting jobs and offering services?",
+                a: "Yes. The same ROS account can be used to post jobs as a customer and, once approved, to offer services as a provider. You can switch between customer and provider views without signing in again.",
+              },
+              {
+                q: "What happens after a job is completed?",
+                a: "The job can be marked as completed. After completion, both sides can leave a review about that job so future users can see real feedback.",
+              },
+              {
+                q: "How do reviews and ratings work?",
+                a: "Reviews are linked to completed jobs. Provider and customer ratings are shown when available. If there are no reviews yet, the profile shows a clear “No reviews yet” message.",
+              },
+              {
+                q: "How do I make a complaint?",
+                a: "You can report a job or a provider profile from the relevant page using the report form. You can also contact the ROS team through the contact page. Include the job reference so we can investigate quickly.",
+              },
+              {
+                q: "Can I use ROS as a guest?",
+                a: "You can browse public pages like search and provider profiles as a guest. To post a job, send or receive offers, message, or manage your activity, you need to sign in so we can keep the process safe and accountable.",
+              },
+            ].map((item) => (
+              <details
+                key={item.q}
+                className="rounded-surface border border-line bg-surface"
+                style={{ padding: "16px 18px" }}
+              >
+                <summary style={{ cursor: "pointer", fontWeight: 700, listStyle: "none" }}>
+                  {item.q}
+                </summary>
+                <p className="l-lead" style={{ marginTop: 10 }}>
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="l-section" data-reveal>
         <div className="l-container l-split">
           <div>

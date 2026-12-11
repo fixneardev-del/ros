@@ -78,7 +78,7 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
         <div className="flex flex-wrap gap-2">
           {provider.status === "approved" ? (
             <>
-              <ButtonLink href="/provide/jobs">Find jobs</ButtonLink>
+              <ButtonLink href="/provide/jobs">Find work</ButtonLink>
               <ButtonLink href="/provide/offers" variant="secondary">
                 My offers
               </ButtonLink>
@@ -231,6 +231,14 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
             </p>
           </div>
 
+          <div className={card}>
+            <h2>Reviews</h2>
+            <p className="mt-2 text-sm text-muted">
+              <span className="font-bold text-foreground">No reviews yet.</span>{" "}
+              This provider currently doesn&apos;t have any reviews. After completed jobs, customers can leave feedback here.
+            </p>
+          </div>
+
           <div className={`${card} text-sm`}>
             <p className="font-bold">Need help?</p>
             <p className="mt-1 text-muted">
@@ -243,6 +251,21 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
               </Link>
               . For account problems, contact the administrator.
             </p>
+          </div>
+
+          <div className={`${card} text-sm`}>
+            <p className="font-bold">Make a complaint</p>
+            <p className="mt-1 text-muted">
+              If something went wrong with a job or a customer, you can report it from the job page or contact the ROS team.
+            </p>
+            <div className="mt-3 flex flex-col gap-2">
+              <Link href="/contact" className="font-bold text-primary underline underline-offset-4">
+                Contact support / make a complaint
+              </Link>
+              <Link href="/provide/offers" className="font-bold text-primary underline underline-offset-4">
+                View my offers
+              </Link>
+            </div>
           </div>
         </aside>
       </div>

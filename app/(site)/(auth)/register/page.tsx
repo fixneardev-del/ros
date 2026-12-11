@@ -18,8 +18,8 @@ async function RegisterContent({ searchParams }: { searchParams: SearchParams })
   return (
     <AuthShell
       eyebrow="Join the pilot"
-      title="Create an account"
-      description="You need an account to post a job or apply to offer services. It is free."
+      title="Create your ROS account"
+      description="Create a free account to post a job, compare offers, or apply to offer your services. One account works for both."
       footer={
         <>
           Already have an account?{" "}

@@ -24,8 +24,8 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
   return (
     <AuthShell
       eyebrow="Welcome back"
-      title="Log in"
-      description="Log in to post a job, manage your offers or review the marketplace."
+      title="Log in to ROS"
+      description="Log in to post a job, manage your offers, and keep track of your conversations in one place."
       footer={
         <>
           New here?{" "}

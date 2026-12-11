@@ -79,48 +79,30 @@ export function DashHeader({
       ? [
           ...(canUseProviderDashboard
             ? [
-                { href: "/provide/jobs", label: "Matching jobs", Icon: Briefcase },
+                { href: "/provide/jobs", label: "Find work", Icon: Briefcase },
                 { href: "/provide/offers", label: "My offers", Icon: MessageSquare },
               ]
             : []),
-          { href: "/provide", label: "My profile", Icon: Wrench },
-          // An applicant cannot switch dashboards until they are approved,
-          // so they need a way back to the customer side.
-          ...(canSwitch
-            ? []
-            : [{ href: "/jobs", label: "My jobs", Icon: Briefcase }]),
+          { href: "/provide", label: "My provider profile", Icon: Wrench },
         ]
       : variant === "customer"
         ? [
-            { href: "/jobs", label: "My jobs", Icon: Briefcase },
+            { href: "/jobs", label: "Jobs I've posted", Icon: Briefcase },
             { href: "/search", label: "Find help", Icon: Search },
-            // A provider who is back in the customer view already has the
-            // dashboard switcher. An applicant is sent to the provider page
-            // where their application and its status are. Everyone else sees
-            // the invitation to apply; "Provide services" is reserved for the
-            // switch an approved provider already has.
-            ...(canSwitch
-              ? []
-              : hasProviderApplication
-                ? [
-                    {
-                      href: "/provide",
-                      label: "Provider application",
-                      Icon: Wrench,
-                    },
-                  ]
-                : [
-                    {
-                      href: "/provide/apply",
-                      label: "Offer your services",
-                      Icon: Wrench,
-                    },
-                  ]),
+            // Applicants can see their application status from the provider page.
+            ...(!canSwitch && hasProviderApplication
+              ? [{ href: "/provide", label: "Provider application", Icon: Wrench }]
+              : []),
           ]
         : [];
 
   // The admin area has its own section navigation, so it stays out of the
   // main menu. The account page still links to it.
+
+  // Approved providers can switch between customer and provider views without
+  // signing in again. The active view is made clear by the nav labels.
+  const showSwitchToProvider = canSwitch && variant === "customer";
+  const showSwitchToCustomer = canSwitch && variant === "provider";
 
   return (
     <header className="dash-header">
@@ -140,31 +122,48 @@ export function DashHeader({
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                className={
+                  (link.label === "Find help" || link.label === "Find work")
+                    ? "font-bold"
+                    : undefined
+                }
               >
                 {link.label}
               </Link>
             ))}
-            {canSwitch ? (
+            {showSwitchToProvider ? (
               <form action={switchDashboard}>
-                <input
-                  type="hidden"
-                  name="dashboard"
-                  value={variant === "provider" ? "customer" : "provider"}
-                />
-                <button type="submit">
-                  {variant === "provider" ? "Find help" : "Provide services"}
-                </button>
+                <input type="hidden" name="dashboard" value="provider" />
+                <button type="submit">Switch to provider view</button>
+              </form>
+            ) : null}
+            {showSwitchToCustomer ? (
+              <form action={switchDashboard}>
+                <input type="hidden" name="dashboard" value="customer" />
+                <button type="submit">Switch to customer view</button>
               </form>
             ) : null}
           </nav>
         ) : null}
 
         <div className="dash-header-actions">
-          {variant === "customer" ? (
-            <Link href="/post-job" className="dash-action-primary">
-              <Plus className="size-3.5" aria-hidden />
-              Post a job
+          {variant === "provider" && canUseProviderDashboard ? (
+            <Link href="/provide/jobs" className="dash-action-primary">
+              <Search className="size-3.5" aria-hidden />
+              Find work
             </Link>
+          ) : null}
+          {variant === "customer" ? (
+            <>
+              <Link href="/search" className="dash-action-primary">
+                <Search className="size-3.5" aria-hidden />
+                Find help
+              </Link>
+              <Link href="/post-job" className="dash-action-primary" style={{ background: "transparent", color: "inherit", border: "1px solid currentColor" }}>
+                <Plus className="size-3.5" aria-hidden />
+                Post a job
+              </Link>
+            </>
           ) : null}
           <Link
             href="/account/notifications"
@@ -223,20 +222,21 @@ export function DashHeader({
                     Post a job
                   </Link>
                 ) : null}
-                {canSwitch ? (
+                {showSwitchToProvider ? (
                   <form action={switchDashboard}>
-                    <input
-                      type="hidden"
-                      name="dashboard"
-                      value={variant === "provider" ? "customer" : "provider"}
-                    />
+                    <input type="hidden" name="dashboard" value="provider" />
                     <button type="submit">
-                      {/* No icon for the dashboard switch, but keep the slot so
-                          its label lines up with the icon rows above. */}
                       <span className="size-4" aria-hidden />
-                      {variant === "provider"
-                        ? "Switch to Find help"
-                        : "Switch to Provide services"}
+                      Switch to provider view
+                    </button>
+                  </form>
+                ) : null}
+                {showSwitchToCustomer ? (
+                  <form action={switchDashboard}>
+                    <input type="hidden" name="dashboard" value="customer" />
+                    <button type="submit">
+                      <span className="size-4" aria-hidden />
+                      Switch to customer view
                     </button>
                   </form>
                 ) : null}

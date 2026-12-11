@@ -410,6 +410,28 @@ async function JobDetailContent({ params }: { params: Params }) {
               Marked completed on {formatDate(job.completed_at)}. Contact details
               stay available on this page.
             </p>
+            {(isOwner || isAcceptedProvider) ? (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a
+                  href={`/contact?subject=${encodeURIComponent(`Review for job ${job.id.slice(0, 8)}`)}&message=${encodeURIComponent(`Job: ${job.title} (ref ${job.id.slice(0,8)})
+
+My review/rating:
+`)}`}
+                  className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
+                >
+                  Leave a review
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex min-h-10 items-center text-sm font-bold text-primary underline underline-offset-4"
+                >
+                  Make a complaint
+                </Link>
+              </div>
+            ) : null}
+            <p className="mt-3 text-xs text-muted">
+              Reviews help the community. If there are no reviews yet, profiles show “No reviews yet”.
+            </p>
           </div>
         ) : null}
 

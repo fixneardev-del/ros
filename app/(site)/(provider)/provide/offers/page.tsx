@@ -118,6 +118,13 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
                       confirmMessage="Withdraw this offer? You cannot send another offer for this job."
                       successMessage="Offer withdrawn."
                     />
+                  ) : offer.status === "accepted" ? (
+                    <Link
+                      href={`/jobs/${offer.job_id}`}
+                      className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
+                    >
+                      Open job / leave review
+                    </Link>
                   ) : null
                 }
               />
