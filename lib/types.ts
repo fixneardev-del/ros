@@ -117,6 +117,30 @@ export interface Report {
   created_at: string;
 }
 
+export interface Review {
+  id: string;
+  job_id: string;
+  reviewer_id: string;
+  reviewee_id: string;
+  reviewer_role: "customer" | "provider";
+  rating: number;
+  comment: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  author_id: string;
+  title: string;
+  body: string;
+  kind: "question" | "tip" | "experience";
+  postcode_district: string | null;
+  is_hidden: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface NotificationRow {
   id: string;
   user_id: string;

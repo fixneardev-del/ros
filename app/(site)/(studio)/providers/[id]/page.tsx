@@ -5,11 +5,16 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, BadgeCheck, Check, MapPin, ShieldCheck } from "lucide-react";
 import { getProviderById } from "@/lib/data/providers";
+import {
+  getReviewsForUser,
+  getReviewSummaryForUser,
+} from "@/lib/data/reviews";
 import { providerPhotoUrl } from "@/lib/storage";
 import { getSessionContext } from "@/lib/permissions";
 import { providerTypeLabels } from "@/lib/schemas/provider";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { PilotNotice, StitchLine } from "@/components/mend/tag";
+import { ReviewList, ReviewScore } from "@/components/mend/review-list";
 import { ReportForm } from "@/components/forms/report-form";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -54,6 +59,11 @@ async function ProviderProfileContent({ params }: { params: Params }) {
   const services = provider.provider_services
     .map((service) => service.service_categories)
     .filter((service): service is NonNullable<typeof service> => Boolean(service));
+
+  const [reviews, reviewSummary] = await Promise.all([
+    getReviewsForUser(provider.user_id),
+    getReviewSummaryForUser(provider.user_id),
+  ]);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -171,10 +181,10 @@ async function ProviderProfileContent({ params }: { params: Params }) {
         <section className="mt-8">
           <h2 className="text-2xl font-bold">Reviews</h2>
           <div className="mt-3 panel">
-            <p className="font-bold">No reviews yet</p>
-            <p className="mt-1 text-sm text-muted">
-              This provider currently doesn&apos;t have any reviews. After a completed job, customers can leave a review.
-            </p>
+            <ReviewScore summary={reviewSummary} subject="provider" />
+            <div className="mt-4">
+              <ReviewList reviews={reviews} />
+            </div>
           </div>
         </section>
 

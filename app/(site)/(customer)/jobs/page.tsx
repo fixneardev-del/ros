@@ -4,8 +4,13 @@ import type { Metadata } from "next";
 import { ArrowRight, Briefcase, CheckCircle2, Clock3, MessageSquare, Star } from "lucide-react";
 import { requireCustomer } from "@/lib/permissions";
 import { getCustomerJobs } from "@/lib/data/jobs";
+import {
+  getReviewsForUser,
+  getReviewSummaryForUser,
+} from "@/lib/data/reviews";
 import { JobCard } from "@/components/mend/job-card";
 import { EmptyState } from "@/components/mend/tag";
+import { ReviewList, ReviewScore } from "@/components/mend/review-list";
 import { ButtonLink } from "@/components/ui/button";
 import { SearchBox } from "@/components/dash/search-box";
 import { matchesQuery, normaliseQuery } from "@/lib/search";
@@ -20,6 +25,11 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   const jobs = await getCustomerJobs(context.user.id);
   const query = normaliseQuery(params.q);
   const statusFilter = params.status ?? "";
+
+  const [reviews, reviewSummary] = await Promise.all([
+    getReviewsForUser(context.user.id),
+    getReviewSummaryForUser(context.user.id),
+  ]);
 
   // The counters describe every job the customer has, so they are built from
   // the full list before the search/filter narrows what is shown below.
@@ -54,6 +64,10 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
     0,
   );
   const completedJobs = jobs.filter((job) => job.completed_at);
+  // Only completed jobs the customer has not reviewed yet need a prompt.
+  const jobsToReview = completedJobs.filter(
+    (job) => !reviews.some((review) => review.job_id === job.id),
+  );
   const jobsWithOffers = jobs.filter(
     (job) =>
       (job.status === "open" || job.status === "receiving_offers") &&
@@ -157,7 +171,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
                 <ButtonLink href="/post-job">Post a job</ButtonLink>
               </div>
             </div>
-          ) : jobsWithOffers.length === 0 && completedJobs.length === 0 ? (
+          ) : jobsWithOffers.length === 0 && jobsToReview.length === 0 ? (
             <div className="mt-4 rounded-control border border-line bg-slate-100 p-4 text-sm">
               <p className="font-bold">You&apos;re all caught up</p>
               <p className="mt-1 text-muted">No new offers or reviews to action right now. We&apos;ll show updates here when providers respond.</p>
@@ -178,7 +192,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
                   <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
                 </Link>
               ))}
-              {completedJobs.slice(0, 2).map((job) => (
+              {jobsToReview.slice(0, 2).map((job) => (
                 <Link
                   key={`review-${job.id}`}
                   href={`/jobs/${job.id}`}
@@ -272,10 +286,12 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <div className="rounded-surface border border-line bg-surface p-5 text-sm">
           <p className="font-bold">Your reviews</p>
-          <p className="mt-1 text-muted">
-            <span className="font-bold text-foreground">No reviews yet.</span>{" "}
-            This customer currently doesn&apos;t have any reviews. After a completed job, you and the provider can leave feedback.
-          </p>
+          <div className="mt-3">
+            <ReviewScore summary={reviewSummary} subject="customer" />
+          </div>
+          <div className="mt-4">
+            <ReviewList reviews={reviews} />
+          </div>
         </div>
         <div className="rounded-surface border border-line bg-surface p-5 text-sm">
           <p className="font-bold">Need help or want to make a complaint?</p>

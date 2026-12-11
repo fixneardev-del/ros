@@ -2,14 +2,19 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CheckCircle2, Clock3, MessageSquare, ShieldAlert } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, MessageSquare, ShieldAlert, Star } from "lucide-react";
 import { requireProvider } from "@/lib/permissions";
 import { getCategories } from "@/lib/data/categories";
 import { getDistricts } from "@/lib/data/locations";
 import { getProviderById } from "@/lib/data/providers";
+import {
+  getReviewsForUser,
+  getReviewSummaryForUser,
+} from "@/lib/data/reviews";
 import { providerPhotoUrl } from "@/lib/storage";
 import { getProviderOffers, getProviderServices } from "@/lib/data/jobs";
 import { StatusBadge } from "@/components/mend/status-badge";
+import { ReviewList, ReviewScore } from "@/components/mend/review-list";
 import { DashAlert } from "@/components/dash/dash-alert";
 import { ActionForm } from "@/components/forms/action-form";
 import {
@@ -59,13 +64,27 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
     getProviderOffers(context.user.id),
   ]);
 
+  const [reviews, reviewSummary] = await Promise.all([
+    getReviewsForUser(context.user.id),
+    getReviewSummaryForUser(context.user.id),
+  ]);
+
   const photos = [...provider.provider_photos].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
 
   const submitted = offers.filter((o) => o.status === "submitted").length;
   const accepted = offers.filter((o) => o.status === "accepted").length;
-  const completed = offers.filter((o) => o.job_requests?.status === "closed").length;
+  const completed = offers.filter((o) => o.job_requests?.completed_at).length;
+
+  // A provider can review the customer once the job they were accepted for is
+  // marked complete. The prompt only shows for jobs that have no review yet.
+  const reviewableJobs = offers.filter(
+    (offer) =>
+      offer.status === "accepted" &&
+      offer.job_requests?.completed_at &&
+      !reviews.some((review) => review.job_id === offer.job_requests?.id),
+  );
 
   const stats = [
     {
@@ -194,6 +213,31 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
               </Link>
             ) : null}
           </div>
+
+          {reviewableJobs.length > 0 ? (
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="font-bold">Leave a review</p>
+              <p className="mt-1 text-sm text-muted">
+                These jobs are complete. Rate the customer so other providers know
+                what to expect.
+              </p>
+              <div className="mt-3 space-y-2">
+                {reviewableJobs.slice(0, 3).map((offer) => (
+                  <Link
+                    key={offer.id}
+                    href={`/jobs/${offer.job_requests?.id}`}
+                    className="flex items-center justify-between gap-3 rounded-control border border-line px-4 py-3 text-sm hover:bg-info-bg"
+                    style={{ textDecoration: "none" }}
+                  >
+                    <span className="min-w-0 truncate font-bold text-foreground">
+                      {offer.job_requests?.title}
+                    </span>
+                    <Star className="size-4 shrink-0 text-muted" aria-hidden />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <div className={`${card}`}>
@@ -324,11 +368,13 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
           </div>
 
           <div className={card}>
-            <h2>Reviews</h2>
-            <p className="mt-2 text-sm text-muted">
-              <span className="font-bold text-foreground">No reviews yet.</span>{" "}
-              This provider currently doesn&apos;t have any reviews. After completed jobs, customers can leave feedback here.
-            </p>
+            <h2>Your reviews</h2>
+            <div className="mt-3">
+              <ReviewScore summary={reviewSummary} subject="provider" />
+            </div>
+            <div className="mt-4">
+              <ReviewList reviews={reviews} />
+            </div>
           </div>
 
           <div className={`${card} text-sm`}>

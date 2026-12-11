@@ -10,6 +10,7 @@ import {
   MapPin,
   MessageSquare,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 import { requireUser } from "@/lib/permissions";
 import {
@@ -19,6 +20,7 @@ import {
   getProviderServices,
   providerCoversCategory,
 } from "@/lib/data/jobs";
+import { getReviewsForJob } from "@/lib/data/reviews";
 import { formatDate } from "@/lib/format";
 import { timeframeLabels, TIMEFRAMES } from "@/lib/schemas/job";
 import { StatusBadge } from "@/components/mend/status-badge";
@@ -29,6 +31,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { EditJobForm } from "@/components/forms/job-forms";
 import { CreateOfferForm, EditOfferForm } from "@/components/forms/offer-forms";
 import { ReportForm } from "@/components/forms/report-form";
+import { ReviewForm } from "@/components/forms/review-form";
 import { ButtonLink } from "@/components/ui/button";
 import { acceptOffer, declineOffer, withdrawOffer } from "@/lib/actions/offers";
 import { closeJob, deleteJobPhoto, markJobComplete } from "@/lib/actions/jobs";
@@ -36,6 +39,10 @@ import { closeJob, deleteJobPhoto, markJobComplete } from "@/lib/actions/jobs";
 type Params = Promise<{ id: string }>;
 
 export const metadata: Metadata = { title: "Job details" };
+
+// When a Trustpilot profile is configured, a finished job invites the two
+// sides to leave a public review as well as an in-platform review.
+const trustpilotUrl = process.env.NEXT_PUBLIC_TRUSTPILOT_URL || null;
 
 const card = "rounded-surface border border-line bg-surface p-5";
 
@@ -133,6 +140,15 @@ async function JobDetailContent({ params }: { params: Params }) {
     };
     return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
   });
+
+  const reviews = await getReviewsForJob(job.id);
+  const myReview = reviews.find((review) => review.reviewer_id === context.user.id);
+  const acceptedOffer = job.accepted_offer_id
+    ? offers.find((offer) => offer.id === job.accepted_offer_id)
+    : undefined;
+  const revieweeName = isOwner
+    ? acceptedOffer?.provider_profiles?.display_name ?? "your provider"
+    : "the customer";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -412,26 +428,61 @@ async function JobDetailContent({ params }: { params: Params }) {
             </p>
             {(isOwner || isAcceptedProvider) ? (
               <div className="mt-4 flex flex-wrap gap-3">
-                <a
-                  href={`/contact?subject=${encodeURIComponent(`Review for job ${job.id.slice(0, 8)}`)}&message=${encodeURIComponent(`Job: ${job.title} (ref ${job.id.slice(0,8)})
-
-My review/rating:
-`)}`}
-                  className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
-                >
-                  Leave a review
-                </a>
                 <Link
                   href="/contact"
                   className="inline-flex min-h-10 items-center text-sm font-bold text-primary underline underline-offset-4"
                 >
                   Make a complaint
                 </Link>
+                {trustpilotUrl ? (
+                  <a
+                    href={`${trustpilotUrl}?review=new`}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-primary underline underline-offset-4"
+                  >
+                    <Star className="size-4" aria-hidden />
+                    Leave us a Trustpilot review
+                  </a>
+                ) : null}
               </div>
             ) : null}
-            <p className="mt-3 text-xs text-muted">
-              Reviews help the community. If there are no reviews yet, profiles show “No reviews yet”.
-            </p>
+
+            {myReview ? (
+              <div className="mt-4 rounded-control border border-line bg-slate-100 p-4">
+                <p className="font-bold text-foreground">Your review</p>
+                <p className="mt-1 text-muted">
+                  You rated this job {myReview.rating} out of 5.
+                </p>
+                <p className="mt-2 text-sm text-foreground">{myReview.comment}</p>
+              </div>
+            ) : (isOwner || isAcceptedProvider) ? (
+              <div className="mt-4">
+                <ReviewForm jobId={job.id} revieweeName={revieweeName} />
+              </div>
+            ) : null}
+
+            {reviews.length > 0 ? (
+              <div className="mt-4">
+                <p className="font-bold text-foreground">
+                  Reviews for this job ({reviews.length})
+                </p>
+                <ul className="mt-2 space-y-2">
+                  {reviews.map((review) => (
+                    <li key={review.id} className="rounded-control border border-line bg-slate-100 p-3">
+                      <p className="font-bold text-foreground">
+                        {review.rating} out of 5
+                      </p>
+                      <p className="mt-1 text-sm text-foreground">{review.comment}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-muted">
+                Reviews help the community. If there are no reviews yet, profiles show “No reviews yet”.
+              </p>
+            )}
           </div>
         ) : null}
 

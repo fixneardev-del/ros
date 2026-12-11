@@ -1336,6 +1336,13 @@ grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to anon, authenticated, service_role;
 grant all on all sequences in schema public to anon, authenticated, service_role;
 
+-- Tables created by a later migration are covered by this, so a new table
+-- does not need its own grant statement.
+alter default privileges in schema public
+  grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant all on sequences to anon, authenticated, service_role;
+
 -- These RPCs decide who sees contact details and who can accept an offer, so
 -- they are only executable by a signed-in user.
 

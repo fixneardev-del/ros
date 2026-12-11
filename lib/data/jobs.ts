@@ -172,7 +172,7 @@ export async function getProviderOffers(providerId: string) {
   const { data } = await supabase
     .from("provider_offers")
     .select(
-      "*, job_requests!provider_offers_job_id_fkey(id, title, status, postcode_district, service_categories(id, name, slug))",
+      "*, job_requests!provider_offers_job_id_fkey(id, title, status, postcode_district, completed_at, customer_id, service_categories(id, name, slug))",
     )
     .eq("provider_id", providerId)
     .order("created_at", { ascending: false });
@@ -180,7 +180,10 @@ export async function getProviderOffers(providerId: string) {
   return (data ?? []) as unknown as Array<
     ProviderOffer & {
       job_requests:
-        | (Pick<JobRequest, "id" | "title" | "status" | "postcode_district"> & {
+        | (Pick<
+            JobRequest,
+            "id" | "title" | "status" | "postcode_district" | "completed_at" | "customer_id"
+          > & {
             service_categories: Pick<ServiceCategory, "id" | "name" | "slug"> | null;
           })
         | null;
