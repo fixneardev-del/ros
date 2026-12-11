@@ -35,10 +35,10 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>Users</h1>
-          <p className="mt-3 text-muted">
-            Suspend an account to block posting jobs, sending offers and accessing
-            admin areas. Suspension does not delete data.
+          <p className="dash-kicker">Admin</p>
+          <h1 className="mt-2">Users</h1>
+          <p className="mt-2 text-muted">
+            Suspend an account to block posting jobs, sending offers and accessing admin areas. Suspension does not delete data.
           </p>
         </div>
         <div className="w-full sm:w-auto">

@@ -25,12 +25,10 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>
-            Offers
-          </h1>
-          <p className="mt-3 text-muted">
-            Read every offer sent on the marketplace. Removing an offer withdraws
-            it from the customer.
+          <p className="dash-kicker">Admin</p>
+          <h1 className="mt-2">Offers</h1>
+          <p className="mt-2 text-muted">
+            Read every offer sent on the marketplace. Removing an offer withdraws it from the customer.
           </p>
         </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">

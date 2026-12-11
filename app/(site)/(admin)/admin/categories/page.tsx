@@ -115,12 +115,10 @@ async function CategoriesContent({ searchParams }: { searchParams: SearchParams 
   return (
     <div>
       <div>
-        <h1>
-          Categories
-        </h1>
-        <p className="mt-3 text-muted">
-          Categories drive search, job posting and provider services. Deactivate
-          a category to hide it from new jobs and applications.
+        <p className="dash-kicker">Admin</p>
+        <h1 className="mt-2">Categories</h1>
+        <p className="mt-2 text-muted">
+          Categories drive search, job posting and provider services. Deactivate a category to hide it from new jobs and applications.
         </p>
       </div>
 

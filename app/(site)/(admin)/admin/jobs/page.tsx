@@ -39,12 +39,10 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>
-            Jobs
-          </h1>
-          <p className="mt-3 text-muted">
-            Moderate job requests. Removing a job hides it from providers and
-            emails the customer.
+          <p className="dash-kicker">Admin</p>
+          <h1 className="mt-2">Jobs</h1>
+          <p className="mt-2 text-muted">
+            Moderate job requests. Removing a job hides it from providers and emails the customer.
           </p>
         </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">

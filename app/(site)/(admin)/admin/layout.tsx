@@ -20,7 +20,6 @@ export default async function AdminLayout({
     <DashShell variant="admin">
       <div className="dash-page">
         <div className="dash-page-top">
-          <p className="dash-kicker">Administration</p>
           <DashNav />
         </div>
         <div className="dash-content">{children}</div>

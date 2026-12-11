@@ -52,11 +52,10 @@ async function ProvidersContent({ searchParams }: { searchParams: SearchParams }
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>
-            Providers
-          </h1>
-          <p className="mt-3 text-muted">
-            Review applications and manage approved provider profiles.
+          <p className="dash-kicker">Admin</p>
+          <h1 className="mt-2">Providers</h1>
+          <p className="mt-2 text-muted">
+            Review applications, approve good profiles, and keep the marketplace trustworthy.
           </p>
         </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">

@@ -60,13 +60,10 @@ async function PilotAreaContent({ searchParams }: { searchParams: SearchParams }
   return (
     <div>
       <div>
-        <h1>
-          Pilot area
-        </h1>
-        <p className="mt-3 text-muted">
-          Only enabled postcode districts can post jobs, appear in search and be
-          selected by providers. Disabling a district does not remove existing
-          jobs.
+        <p className="dash-kicker">Admin</p>
+        <h1 className="mt-2">Pilot area</h1>
+        <p className="mt-2 text-muted">
+          Only enabled postcode districts can post jobs, appear in search and be selected by providers. Disabling a district does not remove existing jobs.
         </p>
       </div>
 

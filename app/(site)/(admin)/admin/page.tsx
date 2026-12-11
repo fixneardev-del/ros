@@ -3,10 +3,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   Archive,
+  ArrowRight,
   ArrowUpRight,
   Briefcase,
+  CheckCircle2,
+  Clock3,
   Flag,
   MessageSquare,
+  ShieldCheck,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -44,6 +48,8 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
   ]);
 
   const openReports = reports.filter((report) => report.status === "open");
+  const totalJobs = counts.openJobs + counts.closedJobs;
+  const reviewLoad = counts.pendingProviders + counts.openReports;
 
   const cards = [
     {
@@ -52,6 +58,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       href: "/admin/providers?status=pending",
       Icon: UserCheck,
       tone: "amber",
+      meta: counts.pendingProviders === 1 ? "Needs review" : "Need review",
     },
     {
       label: "Approved providers",
@@ -59,6 +66,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       href: "/admin/providers?status=approved",
       Icon: Users,
       tone: "green",
+      meta: "Live on marketplace",
     },
     {
       label: "Open jobs",
@@ -66,6 +74,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       href: "/admin/jobs?status=open",
       Icon: Briefcase,
       tone: "blue",
+      meta: "Accepting offers",
     },
     {
       label: "Closed jobs",
@@ -73,6 +82,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       href: "/admin/jobs?status=closed",
       Icon: Archive,
       tone: "neutral",
+      meta: "Completed or closed",
     },
     {
       label: "Offers",
@@ -80,6 +90,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       href: "/admin/offers",
       Icon: MessageSquare,
       tone: "orange",
+      meta: "Sent by providers",
     },
     {
       label: "Open reports",
@@ -87,17 +98,29 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       href: "/admin/reports",
       Icon: Flag,
       tone: "purple",
+      meta: counts.openReports === 1 ? "Needs action" : "Need action",
     },
   ];
+
+  const progress = [
+    { label: "Approved providers", value: counts.approvedProviders, color: "var(--l-green)" },
+    { label: "Pending providers", value: counts.pendingProviders, color: "var(--l-amber)" },
+    { label: "Open jobs", value: counts.openJobs, color: "var(--l-blue)" },
+    { label: "Open reports", value: counts.openReports, color: "var(--l-purple)" },
+  ];
+  const progressTotal = Math.max(
+    counts.approvedProviders + counts.pendingProviders + counts.openJobs + counts.openReports,
+    1,
+  );
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>Marketplace overview</h1>
+          <p className="dash-kicker">Admin dashboard</p>
+          <h1 className="mt-2">Marketplace overview</h1>
           <p className="mt-2 max-w-[70ch] text-muted">
-            Review providers, moderate content, manage the pilot area and change
-            public copy.
+            Everything your marketplace needs, in one calm place. Review providers, moderate content, and keep the pilot running smoothly.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -122,6 +145,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
             key={card.label}
             href={card.href}
             className={`dash-kpi dash-kpi-${card.tone}`}
+            style={{ textDecoration: "none" }}
           >
             <div className="dash-kpi-top">
               <span className="dash-kpi-label">{card.label}</span>
@@ -131,17 +155,103 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
             </div>
             <p className="dash-kpi-value">{card.value}</p>
             <span className="dash-kpi-meta">
-              View
+              {card.meta}
               <ArrowUpRight className="size-3" aria-hidden />
             </span>
           </Link>
         ))}
       </div>
 
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <section className="rounded-surface border border-line bg-surface p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-bold">Needs attention</p>
+              <p className="mt-1 text-sm text-muted">The things that keep the marketplace healthy.</p>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1 text-xs font-bold text-muted">
+              <Clock3 className="size-3.5" aria-hidden /> {reviewLoad} to review
+            </span>
+          </div>
+
+          {reviewLoad === 0 ? (
+            <div className="mt-4 rounded-control border border-line bg-slate-100 p-4 text-sm">
+              <p className="flex items-center gap-2 font-bold text-foreground">
+                <CheckCircle2 className="size-4 text-primary" aria-hidden />
+                You&apos;re all caught up
+              </p>
+              <p className="mt-1 text-muted">No pending providers or open reports right now.</p>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {pending.slice(0, 3).map((provider) => (
+                <Link
+                  key={provider.user_id}
+                  href={`/admin/providers/${provider.user_id}`}
+                  className="flex items-center justify-between gap-3 rounded-control border border-line px-4 py-3 text-sm hover:bg-info-bg"
+                  style={{ textDecoration: "none" }}
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-foreground">Review provider: {provider.display_name}</p>
+                    <p className="mt-0.5 text-muted">{provider.service_districts.join(", ") || "No districts set"}</p>
+                  </div>
+                  <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+                </Link>
+              ))}
+              {openReports.slice(0, 2).map((report) => (
+                <Link
+                  key={report.id}
+                  href="/admin/reports"
+                  className="flex items-center justify-between gap-3 rounded-control border border-line px-4 py-3 text-sm hover:bg-info-bg"
+                  style={{ textDecoration: "none" }}
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-foreground">Handle {report.target_type} report</p>
+                    <p className="mt-0.5 line-clamp-1 text-muted">{report.reason}</p>
+                  </div>
+                  <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-surface border border-line bg-surface p-5">
+          <p className="font-bold">Platform pulse</p>
+          <p className="mt-1 text-sm text-muted">A quick view of marketplace activity.</p>
+          <div className="mt-4 space-y-3">
+            {progress.map((item) => (
+              <div key={item.label}>
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="font-medium text-foreground">{item.label}</span>
+                  <span className="text-muted">{item.value}</span>
+                </div>
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${Math.round((item.value / progressTotal) * 100)}%`, background: item.color }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 rounded-control border border-line bg-slate-100 p-3 text-sm">
+            <p className="flex items-center gap-2 font-bold text-foreground">
+              <ShieldCheck className="size-4 text-primary" aria-hidden />
+              {totalJobs} total job{totalJobs === 1 ? "" : "s"} tracked
+            </p>
+            <p className="mt-1 text-muted">{counts.approvedProviders} approved provider{counts.approvedProviders === 1 ? "" : "s"} currently live.</p>
+          </div>
+        </section>
+      </div>
+
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="rounded-surface border border-line bg-surface p-5 md:p-6">
           <div className="flex items-center justify-between gap-3">
-            <h2>Providers waiting for review</h2>
+            <div>
+              <h2>Providers waiting for review</h2>
+              <p className="mt-1 text-sm text-muted">Approve, ask for more info, or reject applications.</p>
+            </div>
             <Link
               href="/admin/providers?status=pending"
               className="text-sm font-bold text-primary underline underline-offset-4"
@@ -153,15 +263,20 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
             <ul className="mt-4 divide-y divide-line">
               {pending.slice(0, 5).map((provider) => (
                 <li key={provider.user_id} className="py-3">
-                  <Link
-                    href={`/admin/providers/${provider.user_id}`}
-                    className="font-bold text-primary underline underline-offset-4"
-                  >
-                    {provider.display_name}
-                  </Link>
-                  <p className="mt-1 text-sm text-muted">
-                    {provider.service_districts.join(", ")}
-                  </p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/providers/${provider.user_id}`}
+                        className="font-bold text-primary underline underline-offset-4"
+                      >
+                        {provider.display_name}
+                      </Link>
+                      <p className="mt-1 text-sm text-muted">
+                        {provider.service_districts.join(", ") || "No districts set"}
+                      </p>
+                    </div>
+                    <StatusBadge kind="provider" status={provider.status} />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -172,7 +287,10 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
 
         <section className="rounded-surface border border-line bg-surface p-5 md:p-6">
           <div className="flex items-center justify-between gap-3">
-            <h2>Open reports</h2>
+            <div>
+              <h2>Open reports</h2>
+              <p className="mt-1 text-sm text-muted">Recent issues reported by users.</p>
+            </div>
             <Link
               href="/admin/reports"
               className="text-sm font-bold text-primary underline underline-offset-4"

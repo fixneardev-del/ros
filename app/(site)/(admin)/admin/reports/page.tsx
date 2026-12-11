@@ -25,12 +25,10 @@ async function ReportsContent({ searchParams }: { searchParams: SearchParams }) 
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>
-            Reports
-          </h1>
-          <p className="mt-3 text-muted">
-            Reports are raised by customers and providers from public profiles and
-            job pages. Mark them reviewed or dismissed once handled.
+          <p className="dash-kicker">Admin</p>
+          <h1 className="mt-2">Reports</h1>
+          <p className="mt-2 text-muted">
+            Reports raised by customers and providers. Mark them reviewed or dismissed once handled.
           </p>
         </div>
         <div className="w-full sm:w-auto">

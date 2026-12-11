@@ -56,10 +56,10 @@ async function AnalyticsContent() {
   return (
     <div>
       <div>
-        <h1>Analytics</h1>
+        <p className="dash-kicker">Admin</p>
+        <h1 className="mt-2">Analytics</h1>
         <p className="mt-2 max-w-[70ch] text-muted">
-          First party, cookie free events from the last 30 days. No IP address,
-          no user id and no third party script are stored.
+          First party, cookie free events from the last 30 days. No IP address, no user id and no third party script are stored.
         </p>
       </div>
 
