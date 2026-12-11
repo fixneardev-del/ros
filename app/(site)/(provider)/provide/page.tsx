@@ -12,6 +12,7 @@ import {
   getReviewSummaryForUser,
 } from "@/lib/data/reviews";
 import { providerPhotoUrl } from "@/lib/storage";
+import { getSiteSetting } from "@/lib/data/settings";
 import { getProviderOffers, getProviderServices } from "@/lib/data/jobs";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { ReviewList, ReviewScore } from "@/components/mend/review-list";
@@ -31,12 +32,12 @@ type SearchParams = Promise<{ applied?: string; error?: string }>;
 
 const card = "rounded-surface border border-line bg-surface p-5";
 
-function statusCopy(status: string) {
+function statusCopy(status: string, reviewTurnaround: string) {
   if (status === "approved") {
     return "Your profile is live. Browse matching jobs and send offers when the work fits.";
   }
   if (status === "pending") {
-    return "Your application is with the admin. We usually reply within 2 working days.";
+    return `Your application is with the admin. We usually reply within ${reviewTurnaround}.`;
   }
   if (status === "rejected") {
     return "Your application was not approved. Read the note below and contact the administrator if you think this is a mistake.";
@@ -87,6 +88,14 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
     getReviewsForUser(context.user.id),
     getReviewSummaryForUser(context.user.id),
   ]);
+
+  // The turnaround is public copy the admin controls, and it is the same
+  // number the review queue uses to flag overdue applications.
+  const reviewTurnaround =
+    (await getSiteSetting(
+      "review_turnaround",
+      "2 working days",
+    )) || "2 working days";
 
   const photos = [...provider.provider_photos].sort(
     (a, b) => a.sort_order - b.sort_order,
@@ -186,6 +195,7 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
             stage={provider.status}
             needsMoreInfoNote={provider.needs_more_info_note}
             rejectionReason={provider.rejection_reason}
+            reviewTurnaround={reviewTurnaround}
           />
         </div>
       ) : null}
@@ -215,7 +225,9 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className={`${card}`}>
           <p className="font-bold">Next step</p>
-          <p className="mt-2 text-sm text-muted">{statusCopy(provider.status)}</p>
+          <p className="mt-2 text-sm text-muted">
+            {statusCopy(provider.status, reviewTurnaround)}
+          </p>
           {provider.needs_more_info_note ? (
             <p className="mt-3 rounded-control bg-warning-bg p-3 text-sm text-warning-fg">
               Admin note: {provider.needs_more_info_note}

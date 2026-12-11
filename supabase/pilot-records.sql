@@ -14,6 +14,8 @@
 -- The sign-in details for all three accounts are:
 --   customer@wt.ros.test   / password123   Nina Walker (customer)
 --   provider@wt.ros.test   / password123   Pat Provider (approved provider)
+--   trades@wt.ros.test     / password123   Tia Trades (second approved provider)
+--   cleaner@wt.ros.test    / password123   Cal Cleaner (approved provider, G3)
 --   pending@wt.ros.test    / password123   Pete Pending (application under review)
 --   admin@wt.ros.test      / password123   Ada Admin (admin)
 
@@ -25,33 +27,67 @@ delete from auth.users where email in (
   'customer@wt.ros.test',
   'provider@wt.ros.test',
   'pending@wt.ros.test',
-  'admin@wt.ros.test'
+  'admin@wt.ros.test',
+  'trades@wt.ros.test',
+  'cleaner@wt.ros.test'
 );
 
-insert into auth.users (
-  id, instance_id, email, role, aud, encrypted_password, email_confirmed_at,
-  confirmation_token, recovery_token, email_change_token_new, email_change,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
-)
-select
-  v.id,
-  '00000000-0000-0000-0000-000000000000'::uuid,
-  v.email,
-  'authenticated',
-  'authenticated',
-  extensions.crypt('password123', extensions.gen_salt('bf')),
-  now(),
-  '', '', '', '',
-  '{"provider":"email","providers":["email"]}'::jsonb,
-  jsonb_build_object('full_name', v.full_name),
-  now(),
-  now()
-from (values
-  ('eeeeeeee-0000-4000-8000-000000000001', 'customer@wt.ros.test', 'WT Nina Walker'),
-  ('eeeeeeee-0000-4000-8000-000000000002', 'provider@wt.ros.test', 'WT Pat Provider'),
-  ('eeeeeeee-0000-4000-8000-000000000003', 'pending@wt.ros.test', 'WT Pete Pending'),
-  ('eeeeeeee-0000-4000-8000-000000000004', 'admin@wt.ros.test', 'WT Ada Admin')
-) as v(id, email, full_name);
+do $$
+declare
+  v_hash text;
+  v_id uuid;
+  v_email text;
+  v_name text;
+begin
+  -- pgcrypto lives in the extensions schema on a hosted project and in
+  -- public on a local stack, so the password hash is built with whichever
+  -- one is there. The password is hashed the same way GoTrue does it, and
+  -- the instance id is the default GoTrue instance.
+  if exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where p.proname = 'crypt' and n.nspname = 'extensions'
+  ) then
+    execute $q$select extensions.crypt('password123', extensions.gen_salt('bf'))$q$
+      into v_hash;
+  else
+    execute $q$select public.crypt('password123', public.gen_salt('bf'))$q$
+      into v_hash;
+  end if;
+
+  for v_id, v_email, v_name in
+    select * from (values
+      ('eeeeeeee-0000-4000-8000-000000000001'::uuid, 'customer@wt.ros.test', 'WT Nina Walker'),
+      ('eeeeeeee-0000-4000-8000-000000000002'::uuid, 'provider@wt.ros.test', 'WT Pat Provider'),
+      ('eeeeeeee-0000-4000-8000-000000000003'::uuid, 'pending@wt.ros.test', 'WT Pete Pending'),
+      ('eeeeeeee-0000-4000-8000-000000000004'::uuid, 'admin@wt.ros.test', 'WT Ada Admin'),
+      ('eeeeeeee-0000-4000-8000-000000000005'::uuid, 'trades@wt.ros.test', 'WT Tia Trades'),
+      ('eeeeeeee-0000-4000-8000-000000000006'::uuid, 'cleaner@wt.ros.test', 'WT Cal Cleaner')
+    ) as t(id, email, full_name)
+  loop
+    insert into auth.users (
+      id, instance_id, email, role, aud, encrypted_password, email_confirmed_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    )
+    values (
+      v_id,
+      '00000000-0000-0000-0000-000000000000'::uuid,
+      v_email,
+      'authenticated',
+      'authenticated',
+      v_hash,
+      now(),
+      '', '', '', '',
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      jsonb_build_object('full_name', v_name),
+      now(),
+      now()
+    );
+  end loop;
+end;
+$$;
 
 -- The migration's trigger creates the profile on insert. This covers an
 -- account that existed before the trigger, and keeps re-runs safe.
@@ -62,7 +98,9 @@ where u.email in (
   'customer@wt.ros.test',
   'provider@wt.ros.test',
   'pending@wt.ros.test',
-  'admin@wt.ros.test'
+  'admin@wt.ros.test',
+  'trades@wt.ros.test',
+  'cleaner@wt.ros.test'
 )
 on conflict (id) do nothing;
 

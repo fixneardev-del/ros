@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Briefcase, Eye, Search, UserPlus } from "lucide-react";
 import { requireAdmin } from "@/lib/permissions";
@@ -67,11 +68,61 @@ async function AnalyticsContent() {
         <div className="mt-6">
           <DashAlert tone="warning">
             <strong>Analytics are off.</strong> Switch them on from the
-            overview page by setting the analytics provider to{" "}
+            settings page by setting the analytics provider to{" "}
             <code>first-party</code>. Nothing is being recorded right now.
           </DashAlert>
         </div>
       ) : null}
+
+      <section className="mt-6 rounded-surface border border-line bg-surface p-5">
+        <h2 className="font-bold">What this switch controls</h2>
+        <div className="mt-3 space-y-3 text-sm">
+          <p className="text-muted">
+            The analytics setting is a single switch in{" "}
+            <Link
+              href="/admin/settings"
+              className="font-bold text-primary underline underline-offset-4"
+            >
+              the settings page
+            </Link>
+            . When it is off, nothing at all is recorded. When it is set to
+            <code className="mx-1 rounded bg-slate-100 px-1.5 py-0.5">
+              first-party
+            </code>
+            , ROS records the four events below in its own database.
+          </p>
+          <ul className="list-disc space-y-1 pl-5 text-muted">
+            <li>
+              <span className="font-bold text-foreground">Page views</span> —
+              which page a visitor looked at.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Searches</span> —
+              the service and area someone searched for.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Jobs posted</span> —
+              that a job was posted.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">
+                Provider applications
+              </span>{" "}
+              — that an application was sent.
+            </li>
+          </ul>
+          <p className="text-muted">
+            These figures are separate from the pilot numbers on the overview.
+            The overview counts jobs, offers and providers that really happened.
+            This tab counts how the site is being used. No IP address, no user
+            id and no third-party script is stored, and no cookie is set.
+          </p>
+          <p className="text-muted">
+            Test records are excluded from the overview figures. They are not
+            excluded from this tab, because a test visit is still a visit.
+          </p>
+        </div>
+      </section>
 
       <div className="dash-kpi-grid dash-kpi-grid-4 mt-8">
         {events.map((event) => {

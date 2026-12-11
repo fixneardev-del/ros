@@ -5,11 +5,15 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Briefcase,
+  Download,
   Flag,
+  History,
   LayoutDashboard,
+  Mail,
   MapPin,
   MessageCircle,
   MessageSquare,
+  Settings,
   Tags,
   UserCog,
   Users,
@@ -23,9 +27,13 @@ const links = [
   { href: "/admin/categories", label: "Categories", Icon: Tags },
   { href: "/admin/pilot-area", label: "Pilot area", Icon: MapPin },
   { href: "/admin/community", label: "Community", Icon: MessageCircle },
+  { href: "/admin/messages", label: "Support inbox", Icon: Mail },
+  { href: "/admin/waitlist", label: "Waitlist", Icon: Download },
   { href: "/admin/users", label: "Users", Icon: UserCog },
   { href: "/admin/reports", label: "Reports", Icon: Flag },
   { href: "/admin/analytics", label: "Analytics", Icon: BarChart3 },
+  { href: "/admin/audit", label: "Audit history", Icon: History },
+  { href: "/admin/settings", label: "Settings", Icon: Settings },
 ];
 
 export function DashNav() {

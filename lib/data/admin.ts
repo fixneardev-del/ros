@@ -19,12 +19,14 @@ export async function getInterestSignups() {
   const supabase = await createServerSupabase();
   const { data } = await supabase
     .from("interest_signups")
-    .select("email, postcode, created_at")
+    .select("email, postcode, district, service, created_at")
     .order("created_at", { ascending: false });
 
   return (data ?? []) as Array<{
     email: string;
     postcode: string;
+    district: string | null;
+    service: string | null;
     created_at: string;
   }>;
 }
@@ -81,6 +83,7 @@ export async function getAdminProviders(
   status?: string,
   categoryId?: string,
   search?: string,
+  reviewTargetDays = 2,
 ) {
   if (!isSupabaseConfigured()) return [];
 
@@ -106,7 +109,8 @@ export async function getAdminProviders(
 
   const { data } = await query.order("created_at", { ascending: true });
 
-  const providers = (data ?? []) as unknown as Array<
+  const now = Date.now();
+  const providers = ((data ?? []) as unknown as Array<
     ProviderProfile & {
       profiles: Pick<Profile, "full_name"> | null;
       provider_services: Array<{
@@ -115,7 +119,21 @@ export async function getAdminProviders(
       }>;
       provider_photos: Array<{ id: string; storage_path: string; alt_text: string | null }>;
     }
-  >;
+  >).map((provider) => {
+    // How long an application has been waiting, and whether it is past the
+    // published review target. The age is worked out here so the same
+    // number is used everywhere.
+    const waitingDays = Math.max(
+      0,
+      Math.floor((now - new Date(provider.created_at).getTime()) / 86_400_000),
+    );
+
+    return {
+      ...provider,
+      waiting_days: waitingDays,
+      is_overdue: provider.status === "pending" && waitingDays > reviewTargetDays,
+    };
+  });
 
   const needle = normaliseQuery(search);
   if (!needle) return providers;
@@ -135,7 +153,11 @@ export async function getAdminProviders(
   );
 }
 
-export async function getAdminJobs(status?: string, search?: string) {
+export async function getAdminJobs(
+  status?: string,
+  search?: string,
+  noOffersOnly = false,
+) {
   if (!isSupabaseConfigured()) return [];
 
   const supabase = await createServerSupabase();
@@ -151,13 +173,23 @@ export async function getAdminJobs(status?: string, search?: string) {
     ? await query.eq("status", status).order("created_at", { ascending: false })
     : await query.order("created_at", { ascending: false });
 
-  const jobs = (data ?? []) as unknown as Array<
+  const all = (data ?? []) as unknown as Array<
     JobRequest & {
       profiles: Pick<Profile, "full_name"> | null;
       service_categories: Pick<ServiceCategory, "id" | "name" | "slug"> | null;
       provider_offers: { count: number }[];
     }
   >;
+
+  // "No offer" means nobody has sent an offer on the job at all. The embed
+  // gives the offer count, so this is a filter on the loaded rows.
+  const jobs = noOffersOnly
+    ? all.filter(
+        (job) =>
+          (job.provider_offers?.[0]?.count ?? 0) === 0 &&
+          (job.status === "open" || job.status === "receiving_offers"),
+      )
+    : all;
 
   const needle = normaliseQuery(search);
   if (!needle) return jobs;
@@ -236,10 +268,27 @@ export async function getAdminReports(search?: string) {
   const supabase = await createServerSupabase();
   const { data } = await supabase
     .from("reports")
-    .select("*")
+    .select(
+      "*, assignee:profiles!reports_assigned_to_fkey(full_name)",
+    )
     .order("created_at", { ascending: false });
 
-  const reports = (data ?? []) as Report[];
+  const now = Date.now();
+  const reports = ((data ?? []) as unknown as Array<
+    Report & {
+      priority: string;
+      assigned_to: string | null;
+      assignee: { full_name: string | null } | null;
+    }
+  >).map((row) => ({
+    ...row,
+    assignee_name: row.assignee?.full_name ?? null,
+    age_days: Math.max(
+      0,
+      Math.floor((now - new Date(row.created_at).getTime()) / 86_400_000),
+    ),
+  }));
+
   const needle = normaliseQuery(search);
   if (!needle) return reports;
 

@@ -1,148 +1,335 @@
-# Admin guide
+# ROS admin guide
 
-Everything the site owner needs to run the pilot. No database access required.
+Everything an admin needs to run the pilot, in the order you will need it.
 
-## Signing in
+---
 
-The first admin is the account whose email is set in `ADMIN_NOTIFICATION_EMAIL`.
-That is the handover owner and the address that receives new-job and
-application notifications. Promote it by running one SQL update in the Supabase
-SQL editor. The profile trigger creates every other account as a customer.
+## 1. Admin access and permissions
 
-```sql
-update public.profiles
-set role = 'admin'
-where id = '<the-uuid-of-your-account>';
-```
+### Who can reach the admin area
 
-Find the uuid in **Authentication → Users** by searching for the
-`ADMIN_NOTIFICATION_EMAIL` address, then sign in at `/login`. The
-**Administration** link appears in the header once the role is set.
+Only an account whose profile has the `admin` role. The role is set directly
+in the database and is never assignable from the app — there is no "make me
+an admin" button, on purpose.
 
-## The admin area
+### How the check is enforced
 
-`/admin` is the overview. It has links to every tool below.
+Every admin route, page and action is checked **on the server, on every
+request**. There is no client-side-only guard anywhere in the admin area.
 
-### Overview
+| Layer | What it does |
+|---|---|
+| **Route check** | `requireAdmin()` runs in the admin layout before any page renders. A signed-in non-admin gets a real **403 Forbidden** page, not a redirect. A signed-out visitor is sent to sign in. |
+| **Page check** | Each admin page calls `requireAdmin()` again, so a page cannot be reached directly without the layout. |
+| **Action check** | Every server action starts with `requireAdmin()`. A non-admin calling an action directly gets an error and nothing changes. |
+| **Database rules** | Row level security is the real backstop. Every admin table has policies that only match `is_admin()`. A signed-in customer or provider querying the admin tables directly gets **zero rows**, not a filtered page. |
+| **Export downloads** | `/api/admin/export/*` checks the role itself before building any file. A non-admin gets a `403` JSON response and no data. |
+| **Settings changes** | `updateSiteSetting` requires the admin role, and the change is written to the audit history with the old and new value. |
+| **Audit log** | Only an admin can read it. It is written with the service role so an action is never lost because the writer's own permissions were narrow. |
 
-Counts of providers waiting for review, approved providers, open and closed
-jobs, offers and open reports. Every count is a link to the matching list.
-Further down, the **Public copy and settings** panel edits the pilot notice,
-the review turnaround text, the provider independence notice, the support
-email and whether analytics are on.
+### How to check it yourself
 
-### Providers
+1. Sign out. Open `/admin`. You are sent to the sign-in page.
+2. Sign in as **WT Nina Walker** (a customer). Open `/admin` again. You get
+   the **403 Forbidden** page.
+3. As the same customer, try to open a file directly:
+   `/api/admin/export/providers`. You get `{"error":"Forbidden"}` and no
+   customer data.
+4. Sign in as **WT Pat Provider** (an approved provider) and repeat steps 2
+   and 3. Same result.
+5. Sign in as **WT Ada Admin**. Everything opens.
 
-The provider queue. Filter by status and, at the same time, by service. New
-applications appear here as **pending** immediately after submission. The
-administrator also gets an in-app notification and an email alert, so a new
-application does not depend on someone opening the queue.
+### Your own admin account
 
-Open a provider to see their application, photos, services, areas and review
-history. From there you can:
+You need a named account that you control, not a shared one.
 
-- **Approve.** Makes them visible in search and on their public profile, and
-  emails them. If any of their services is flagged as needing extra checks,
-  you have to confirm you have seen the evidence first.
-- **Ask for more information.** The provider stays pending and gets an email
-  with your note.
-- **Not approve.** Give a reason. It is emailed to the provider and shown on
-  their dashboard so they can fix it and apply again.
-- **Suspend.** Hides them from search and their public profile without
-  deleting anything. Use this for a provider who needs to step away.
-- **Remove.** Deletes the provider profile, their services and their photos.
-  Their account still works, so they can apply again later. Use this for an
-  application that should not be reviewed at all.
+1. **Create it.** Sign up with your own email address on the live site, then
+   ask whoever holds the database password to run:
 
-Every decision records who made it and when. The dates are shown on the
-provider's page.
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id = (select id from auth.users where email = 'your.address@example');
+   ```
 
-### Jobs
+2. **Check it worked.** Sign in with that account and open `/admin`.
 
-Every job request, newest first. Filter by status. **Remove** hides a job from
-providers and the public, emails the customer with your reason, and records who
-removed it.
+3. **Recovery, if you are locked out.** The admin role lives in the
+   `profiles` table, so recovery does not depend on the app working:
 
-### Offers
+   ```sql
+   -- Find the account
+   select id, full_name, role from public.profiles where full_name = 'Your Name';
 
-Every offer sent on the marketplace, with the provider, the job, the price and
-the timeframe. **Withdraw** pulls an offer from the customer.
+   -- Give yourself the role back
+   update public.profiles
+   set role = 'admin'
+   where id = '<the id above>';
+   ```
 
-### Categories
+   If you have forgotten the password as well, use **Forgot password** on
+   the sign-in page. ROS sends a short-lived recovery link; there is no
+   administrator-only password reset.
 
-Add, rename, deactivate and reorder the service list. The order here is the
-order everywhere else on the site. Use **Move up** and **Move down** rather
-than typing a sort number. **Requires extra checks** means an admin has to
-confirm they have seen a provider's evidence before approving them.
+4. **Keep a second admin.** If you are the only admin and lose access, you
+   need the database password to recover. A second named admin account means
+   one of you can always restore the other's role.
 
-Deactivating a category hides it from the search, job and application forms.
-It does not delete any existing jobs or provider records.
+---
 
-### Pilot area
+## 2. The support inbox
 
-Turn postcode districts on and off. A disabled district cannot post jobs, does
-not appear in search and cannot be selected by providers. Existing jobs are
-left alone.
+**Every message sent through the public contact form arrives at
+`/admin/messages`.** You can read it and answer it without leaving the
+dashboard.
 
-### Users
+- The message is **stored and emailed**. If email delivery is broken, the
+  message is still in the inbox.
+- **Write a reply** sends the email to the sender and keeps a copy of your
+  answer on the message, so the history is in one place.
+- **Close without replying** clears it from the waiting list.
+- The panel at the top tells you **which mailbox enquiries are sent to**.
 
-Every registered account with their role and status. Suspending an account
-stops it posting jobs, sending offers and using the admin area. It does not
-delete anything.
+### Setting the address you control
 
-### Reports
+Go to **Settings → Support email address** and put in the mailbox you
+monitor. That address then appears:
 
-Content flagged by customers and providers from a profile or a job page. Mark
-a report reviewed or dismissed once it has been handled.
+- on the public contact page
+- in the site footer
+- as the destination for contact emails, reports, and new provider
+  applications
+- on the support inbox panel, so you can always see where messages go
 
-### Analytics
+Until you change it, the site falls back to the `SUPPORT_EMAIL` environment
+variable, and then to `ADMIN_NOTIFICATION_EMAIL`.
 
-First party, cookie free events from the last 30 days: page views, searches,
-jobs posted and provider applications. No IP address, no user id and no third
-party script are stored. Analytics are off until you set the analytics
-provider to `first-party` on the overview page.
+### The other automated emails
 
-### CSV export
+| Email | Goes to |
+|---|---|
+| Contact form message | The support address above |
+| New content report | The support address above |
+| New provider application | The support address above |
+| Password reset | The person who asked for it |
+| Offer received, offer accepted, job cancelled | The customer or provider it is about |
 
-Use the **Export providers**, **Export jobs** and **Export waitlist** buttons on
-the overview, or the **Export CSV** buttons on the provider, job and offer lists.
-The same files are available at `/api/admin/export/providers`,
-`/api/admin/export/jobs`, `/api/admin/export/offers` and
-`/api/admin/export/waitlist`. The waitlist file lists the email, postcode and
-date of every interest signup.
+All of them are queued before sending, so a temporary mail failure never
+blocks the action that triggered it. The queue is retried by a daily job.
 
-## Making the site public
+---
 
-The pilot runs on a set of enabled postcode districts. Before opening up:
+## 3. The overview, explained
 
-1. Confirm the pilot districts on **Pilot area**.
-2. Confirm the service list on **Categories**.
-3. Replace the pilot copy on `/privacy`, `/terms` and `/cookies` with the
-   approved legal text.
-4. Set the support email on the overview page.
-5. Review every provider waiting for review.
-6. Send a test job end to end with two accounts to check the email flow.
+The overview answers three questions. Every figure says what it counts.
 
-## Troubleshooting
+### What needs my attention today
 
-**A provider says they cannot see their own profile.** Their account may be
-suspended. Check **Users**.
+Two live queues, counted **right now** rather than over a period. They are
+labelled **Open now** so they are never confused with a historical figure.
 
-**A job is not showing for a provider.** Check that the provider covers the
-postcode district and offers that service, and that the provider is approved.
+- **Provider applications awaiting review** — how long each application has
+  waited, and whether it is past the published review target. The target is
+  read from the **review turnaround** setting, so the queue and the promise
+  on the site can never disagree.
+- **Customers waiting for help** — open jobs nobody has offered on, and
+  reports that need a reply. Anything waiting more than a week is flagged.
 
-**An email did not arrive.** Look at the `notification_deliveries` table in
-Supabase. A row with status `failed` and an error explains why. Rows can be
-`queued`, `failed`, `sent` or `skipped`; `skipped` means the recipient's
-preferences suppressed an optional email, while `failed` is retryable. The
-daily cron retries up to 5 failed rows per run. You can also call
-`/api/notifications/retry` from an admin session or with the header
-`Authorization: Bearer $CRON_SECRET`. An attempt cap of five prevents a bad row
-from retrying forever.
+Click any item to open the record. Use **Open the queue** to see the whole
+filtered list.
 
-**Someone cannot reach `/admin`.** They are signed in but their account is not
-an admin. Set `role = 'admin'` on their profile row.
+### Are customers receiving offers?
 
-**A signed-in non-admin sees a 403 page.** That is the intended answer. The
-role is checked in `proxy.ts` before the page renders, so the status code is a
-real 403 rather than a page that loads and then complains.
+| Figure | What it means |
+|---|---|
+| **Jobs posted** | Jobs created inside the chosen period. |
+| **Jobs that got an offer** | How many of those jobs received **at least one** offer, with the percentage and both numbers: *6 of 13 jobs received at least one offer (46%)*. |
+| **Jobs with no offer** | How many received **no offer at all**. |
+| **Median time to first offer** | The middle value of the time between a job being posted and its first offer. Measured per job, so a job with ten offers counts once. |
+
+**Total offers** is shown alongside. It is deliberately a different number
+from the job count: ten offers on one job is ten offers but one job.
+
+**Which jobs are included:** every job created inside the period, whatever its
+status. Test records are excluded. **The period** is chosen with the
+Last 7 days / Last 30 days / Since launch buttons, and it applies to the
+performance figures only. The live queues above always count right now.
+
+### Are customers actually finding help?
+
+What happened to the jobs in the period, split by outcome:
+
+| Outcome | What it means |
+|---|---|
+| **Completed work** | An offer was accepted and the job was marked complete. |
+| **Matched, not marked complete** | An offer was accepted but the job was never marked complete. |
+| **Cancelled** | The customer cancelled the job. |
+| **Closed with no match** | The job was closed without an offer being accepted. |
+| **Removed by an admin** | A moderator removed the job. |
+| **Still open** | The job is still taking offers. |
+
+A closed job with no recorded outcome is shown as **closed with no match**
+rather than hidden, so nothing is quietly missing.
+
+**What changes a job's status:**
+
+| Action | Result |
+|---|---|
+| A provider sends an offer | `open` → `receiving_offers` |
+| The customer accepts an offer | → `closed`, with the accepted offer recorded |
+| The customer or the accepted provider marks it complete | `completed_at` is set |
+| The customer cancels | `cancelled_at` is set |
+| The customer closes the job with nothing accepted | → `closed`, no accepted offer |
+| An admin removes the job | → `removed`, with a reason |
+
+### Where do we need more providers?
+
+Two tables, one by service and one by pilot postcode district.
+
+| Column | What it means |
+|---|---|
+| **Jobs** | Jobs posted in the period for that service or area. |
+| **Open, no offer** | Jobs still open where nobody has offered. These are the ones going unanswered. |
+| **Providers** | Approved providers covering that service or area. |
+| **Active** | Approved providers who **sent an offer in the last 30 days**. |
+
+A child service counts with its parent, so "woodwork" demand sits against
+"furniture repair" supply. A row with **Open, no offer** above zero and
+**no providers** is marked `gap` — that is demand with no supply behind it.
+
+### Where might we expand next?
+
+The waitlist: how many people are waiting, broken down by **area** and by
+**the service they asked for**. Open **Waitlist** in the navigation for the
+full list and to download it.
+
+### Counts at a glance
+
+The live totals. Click any card to open the records behind the number, with
+the filters already applied.
+
+---
+
+## 4. Public copy and settings
+
+Settings live on their own page. Each one says **what it controls** and
+**where a customer sees it**, and every change takes effect immediately.
+
+| Setting | What it controls | Where it appears |
+|---|---|---|
+| **Pilot area notice** | The message when someone searches outside the pilot area | Find help |
+| **Support email address** | The mailbox for enquiries, and where replies go | Contact page, footer, automated emails, support inbox |
+| **Provider independence notice** | The wording about qualifications, insurance and checks | Every public provider profile |
+| **Provider review turnaround** | How long you promise to review an application. Also the threshold the review queue flags as overdue | Provider dashboard, provider application page, review queue |
+| **Re-approve after a material change** | Whether a change of trading name or provider type sends the profile back for review | Applies when a provider edits their profile |
+| **Analytics** | Turns on the first-party, cookie-free usage counter | The Analytics tab reads it |
+
+### Which edits trigger re-approval
+
+With the setting **on**, changing either of these sends an approved profile
+back to pending:
+
+- the **trading name**
+- the **provider type** (individual, sole trader, business)
+
+A **minor edit**, such as rewriting the bio, adding a photo or changing a
+photo caption, does **not** trigger re-approval.
+
+While a profile is back under review:
+
+- it **keeps its public page** and stays visible in search
+- it **cannot send new offers**
+- **existing offers stay exactly as they are** — an offer sent before the
+  change is not withdrawn
+- the provider sees the *Application under review* screen with the reason
+- you get a notification and can see it in the review queue
+
+---
+
+## 5. What "approved provider" means
+
+**ROS reviewed the profile before it went live.** That is the whole of it.
+
+An approval checks that the application is complete and suitable to
+publish: the details are there, the services and pilot areas are listed, and
+a photo of their work is added. The public badge says **Profile reviewed by
+ROS** rather than "approved", because it is not an endorsement.
+
+**ROS does not verify qualifications, insurance or checks.** Anything a
+provider lists about those is **their own declaration**. The public profile
+says so in plain words.
+
+---
+
+## 6. Exports
+
+Exports live in the tab whose data they are, at the bottom of the list.
+
+| Export | Contains | Columns |
+|---|---|---|
+| **All providers** | Every provider, whatever status | id, trading name, account name, status, provider type, pilot areas, services, date joined |
+| **All jobs** | Every job, including removed ones | id, title, customer, status, service, district, postcode, number of offers, date posted, removal reason |
+| **All offers** | Every offer, whatever status | id, job, provider, status, price in pence, timeframe, date sent |
+| **Waitlist** | Everyone on the waitlist | email, postcode, district, service wanted, date joined |
+
+**Every download contains the full list, not the filtered or searched view.**
+The screen says so above the button.
+
+**Who can download:** only an admin. The check runs on the server for each
+download.
+
+**Downloads are logged.** Every download is written to the export log with
+the admin who made it, what was downloaded and how many rows it contained.
+The log is on the **Audit history** page.
+
+---
+
+## 7. The audit history
+
+**/admin/audit** records every admin action: who did it, when, and what the
+value was before and after.
+
+For a settings change it shows the old value and the new value. It covers
+settings changes, provider approvals, rejections, suspensions and
+reinstatements, profile edits, job removals, offer removals, report
+resolutions, category and pilot area changes, reviews, community moderation
+and every data download.
+
+---
+
+## 8. Test records and live figures
+
+A profile can be marked as a **test record**. When it is:
+
+- its jobs, offers and reports are **left out of every pilot figure** on the
+  overview
+- the overview tells you how many were excluded, so the numbers are never
+  silently different from the raw data
+
+Only an admin can set or clear the flag. A member cannot mark their own
+profile as a test record.
+
+The demo data in `supabase/pilot-demo-data.sql` uses the `WT` prefix on
+every record, so test data is always obvious.
+
+**Analytics is counted separately.** The overview counts jobs, offers and
+providers that really happened. The Analytics tab counts how the site is
+being used — page views, searches, jobs posted and applications sent. A
+test visit is still a visit, so test records are **not** excluded from
+Analytics.
+
+---
+
+## 9. What to do if a number looks wrong
+
+The dashboard distinguishes three states, so a broken figure is never
+mistaken for a real one:
+
+| State | What you see |
+|---|---|
+| **A genuine zero** | The figure shows `0`, and the panel says so in words — *"Nothing waiting. Every open job has an offer."* |
+| **Still loading** | The panel shows a grey placeholder while the data arrives. |
+| **A failed request** | A red banner at the top: *"Some figures could not be loaded: jobs, offers. The counts below may be incomplete."* |
+
+If you see the red banner, the counts below it may be incomplete. Refresh,
+and check the database connection if it keeps happening.

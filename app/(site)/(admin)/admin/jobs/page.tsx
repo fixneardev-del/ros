@@ -5,9 +5,10 @@ import { requireAdmin } from "@/lib/permissions";
 import { getAdminJobs } from "@/lib/data/admin";
 import { formatDate } from "@/lib/format";
 import { StatusBadge } from "@/components/mend/status-badge";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { removeJob } from "@/lib/actions/admin";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { ExportLink } from "@/components/dash/export-menu";
 import { SearchBox } from "@/components/dash/search-box";
 import { normaliseQuery } from "@/lib/search";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Admin jobs" };
 type SearchParams = Promise<{
   status?: string;
   q?: string;
+  no_offers?: string;
   ok?: string;
   error?: string;
 }>;
@@ -33,7 +35,8 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin();
   const status = params.status ?? "";
   const query = normaliseQuery(params.q);
-  const jobs = await getAdminJobs(status || undefined, query);
+  const noOffersOnly = params.no_offers === "1";
+  const jobs = await getAdminJobs(status || undefined, query, noOffersOnly);
 
   return (
     <div>
@@ -46,9 +49,6 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
           </p>
         </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">
-          <ButtonLink href="/api/admin/export/jobs" variant="secondary">
-            Export CSV
-          </ButtonLink>
           <SearchBox
             action="/admin/jobs"
             query={query}
@@ -66,7 +66,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
       <nav aria-label="Filter jobs" className="dash-pills mt-6">
         {filters.map((filter) => {
-          const active = status === filter.value;
+          const active = status === filter.value && !noOffersOnly;
           const search = new URLSearchParams();
           if (filter.value) search.set("status", filter.value);
           if (query) search.set("q", query);
@@ -82,7 +82,20 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
             </Link>
           );
         })}
+        <Link
+          href={`/admin/jobs?no_offers=1${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+          aria-current={noOffersOnly ? "page" : undefined}
+        >
+          Open with no offer
+        </Link>
       </nav>
+
+      {noOffersOnly ? (
+        <p className="mt-4 rounded-control border border-line bg-info-bg p-3 text-sm text-info-fg">
+          Showing open jobs that nobody has sent an offer on yet. These are the
+          jobs where a customer is still waiting for help.
+        </p>
+      ) : null}
 
       {jobs.length > 0 ? (
         <div className="mt-6 space-y-4">
@@ -160,6 +173,22 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
           {query ? `No jobs match “${query}”.` : "No jobs match this filter."}
         </p>
       )}
+
+      <section className="mt-8">
+        <h2>Export jobs</h2>
+        <p className="mt-1 text-sm text-muted">
+          The download always contains every job, not just the ones currently
+          filtered or searched. Every download is recorded in the audit history.
+        </p>
+        <div className="mt-4">
+          <ExportLink
+            href="/api/admin/export/jobs"
+            label="All jobs"
+            what="Every job posted on the marketplace, including removed ones."
+            fields="id, title, customer, status, service, district, postcode, number of offers, date posted, removal reason"
+          />
+        </div>
+      </section>
     </div>
   );
 }

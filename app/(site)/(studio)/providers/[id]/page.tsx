@@ -11,6 +11,7 @@ import {
 } from "@/lib/data/reviews";
 import { providerPhotoUrl } from "@/lib/storage";
 import { getSessionContext } from "@/lib/permissions";
+import { getSiteSetting } from "@/lib/data/settings";
 import { providerTypeLabels } from "@/lib/schemas/provider";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { PilotNotice, StitchLine } from "@/components/mend/tag";
@@ -65,6 +66,14 @@ async function ProviderProfileContent({ params }: { params: Params }) {
     getReviewSummaryForUser(provider.user_id),
   ]);
 
+  // The independence wording is public copy the admin controls.
+  const independenceNotice =
+    (await getSiteSetting(
+      "provider_independence_notice",
+      "Providers are independent. We do not guarantee qualifications, insurance or checks unless a profile says so.",
+    )) ||
+    "Providers are independent. We do not guarantee qualifications, insurance or checks unless a profile says so.";
+
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div>
@@ -91,7 +100,7 @@ async function ProviderProfileContent({ params }: { params: Params }) {
               {provider.status === "approved" ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 text-sm font-bold text-success-fg">
                   <BadgeCheck className="size-4" aria-hidden />
-                  Approved provider
+                  Profile reviewed by ROS
                 </span>
               ) : (
                 <StatusBadge kind="provider" status={provider.status} />
@@ -208,7 +217,13 @@ async function ProviderProfileContent({ params }: { params: Params }) {
         </div>
 
         <div className="panel">
-          <h2 className="text-lg font-bold">Checks completed</h2>
+          <h2 className="text-lg font-bold">What ROS checked</h2>
+          <p className="mt-1 text-sm text-muted">
+            ROS reviews a provider&apos;s application before their profile goes
+            live. That review covers whether the profile is complete and
+            suitable to publish. It is not a check on qualifications,
+            insurance or references.
+          </p>
           <ul className="mt-3 space-y-2 text-sm">
             <li className="flex items-start gap-2">
               <Check
@@ -217,7 +232,7 @@ async function ProviderProfileContent({ params }: { params: Params }) {
               />
               <span>
                 {provider.status === "approved"
-                  ? "Application reviewed before going live"
+                  ? "Application reviewed by ROS before going live"
                   : "Application awaiting review"}
               </span>
             </li>
@@ -241,16 +256,15 @@ async function ProviderProfileContent({ params }: { params: Params }) {
           {services.some((service) => service.requires_extra_checks) ? (
             <p className="mt-3 text-xs text-muted">
               Extra evidence was requested for categories marked as needing
-              checks. Providers are independent; we do not guarantee
-              qualifications, insurance or checks unless a profile says so.
+              checks. {independenceNotice}
             </p>
           ) : null}
         </div>
 
         <PilotNotice>
-          Providers are independent. We do not guarantee qualifications,
-          insurance or checks unless a profile says so. Agree the work, price and
-          timing directly.
+          {independenceNotice} Everything a provider tells ROS about their
+          qualifications, insurance or checks is their own declaration. ROS
+          does not verify it. Agree the work, price and timing directly.
         </PilotNotice>
 
         <div className="panel">

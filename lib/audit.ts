@@ -11,6 +11,8 @@ export async function writeAudit(input: {
   entityType: string;
   entityId: string;
   metadata?: Record<string, unknown>;
+  previousValue?: string | null;
+  newValue?: string | null;
 }) {
   const admin = createAdminSupabase();
   if (!admin) return;
@@ -21,5 +23,7 @@ export async function writeAudit(input: {
     entity_type: input.entityType,
     entity_id: input.entityId,
     metadata: input.metadata ?? {},
+    previous_value: input.previousValue ?? null,
+    new_value: input.newValue ?? null,
   });
 }

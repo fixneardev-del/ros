@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ZodError } from "zod";
 import { requireAdmin } from "@/lib/permissions";
@@ -16,6 +17,9 @@ import { emit } from "@/lib/events";
 import { createNotifications } from "@/lib/notifications";
 import { getUserEmail } from "@/lib/auth-admin";
 import { clearAnalyticsCache } from "@/lib/analytics-server";
+import { SETTING_DEFINITIONS } from "@/lib/settings/definitions";
+import { sendEmail } from "@/lib/emails/send";
+import { getSupportEmail } from "@/lib/data/settings";
 
 function messageFor(error: ZodError) {
   return error.issues[0]?.message ?? "Check the form and try again.";
@@ -758,13 +762,23 @@ export async function resolveReport(formData: FormData) {
 
 export async function updateSiteSetting(formData: FormData) {
   const context = await requireAdmin();
-  const path = "/admin";
+  const path = "/admin/settings";
   const parsed = siteSettingSchema.safeParse({
     key: formData.get("key"),
     value: formData.get("value"),
   });
 
   if (!parsed.success) return errorBack(path, messageFor(parsed.error));
+
+  // The previous value is read first so the audit history can show exactly
+  // what moved, not just that something changed.
+  const { data: previous } = await context.supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", parsed.data.key)
+    .maybeSingle();
+
+  const previousValue = (previous as { value: string } | null)?.value ?? "";
 
   const { error } = await context.supabase.from("site_settings").upsert({
     key: parsed.data.key,
@@ -775,14 +789,118 @@ export async function updateSiteSetting(formData: FormData) {
 
   if (parsed.data.key === "analytics_provider") clearAnalyticsCache();
 
+  const label =
+    SETTING_DEFINITIONS.find(
+      (setting: { key: string; label: string }) => setting.key === parsed.data.key,
+    )?.label ?? parsed.data.key;
+
   await writeAudit({
     actorId: context.user.id,
     action: "setting.updated",
     entityType: "site_setting",
     entityId: parsed.data.key,
+    metadata: { label },
+    previousValue,
+    newValue: parsed.data.value,
   });
 
   revalidatePath("/");
   revalidatePath("/admin");
-  return okBack(path, "Setting saved.");
+  revalidatePath("/admin/settings");
+  // The public pages read the support address from a cached value, so the
+  // cache has to be cleared when the address changes.
+  revalidateTag("support-email", "max");
+  return okBack(path, `${label} saved.`);
+}
+
+/**
+ * Answers a message from the support inbox.
+ *
+ * The reply is sent to the sender and kept on the message, so the history is
+ * in one place even if the email later bounces.
+ */
+export async function replyToContactMessage(formData: FormData) {
+  const context = await requireAdmin();
+  const path = "/admin/messages";
+  const id = formData.get("id")?.toString() ?? "";
+
+  if (!id) return errorBack(path, "That message could not be found.");
+
+  const { data: message } = await context.supabase
+    .from("contact_messages")
+    .select("id, name, email, subject, message")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!message) return errorBack(path, "That message could not be found.");
+
+  // Closing without answering.
+  if (formData.get("close") === "1") {
+    const { error } = await context.supabase
+      .from("contact_messages")
+      .update({ status: "closed" })
+      .eq("id", id);
+
+    if (error) return errorBack(path, "We couldn't close that message.");
+
+    await writeAudit({
+      actorId: context.user.id,
+      action: "contact_message.closed",
+      entityType: "contact_message",
+      entityId: id,
+    });
+
+    revalidatePath(path);
+    return okBack(path, "Message closed.");
+  }
+
+  const reply = formData.get("reply")?.toString().trim() ?? "";
+  if (reply.length < 5) {
+    return errorBack(path, "Write a reply before sending it.");
+  }
+
+  const supportEmail = await getSupportEmail();
+  const from = supportEmail || context.profile?.full_name || "ROS support";
+
+  const result = await sendEmail({
+    to: message.email,
+    subject: `Re: ${message.subject}`,
+    html: `<p>${reply.replaceAll("\n", "<br />")}</p><p>— ${from}<br />Repairs and Other Services</p>`,
+    text: `${reply}\n\n— ${from}\nRepairs and Other Services`,
+    template: "contact.reply",
+  });
+
+  const { error } = await context.supabase
+    .from("contact_messages")
+    .update({
+      status: "replied",
+      reply,
+      replied_at: new Date().toISOString(),
+      replied_by: context.user.id,
+    })
+    .eq("id", id);
+
+  if (error) return errorBack(path, "Your reply was sent but could not be saved.");
+
+  await writeAudit({
+    actorId: context.user.id,
+    action: "contact_message.replied",
+    entityType: "contact_message",
+    entityId: id,
+    metadata: { to: message.email },
+    previousValue: null,
+    newValue: reply.slice(0, 500),
+  });
+
+  revalidatePath(path);
+  revalidatePath("/admin");
+
+  if (result.skipped) {
+    return okBack(
+      path,
+      "Your reply is saved on the message. It was not emailed, because email sending is not configured.",
+    );
+  }
+
+  return okBack(path, "Reply sent.");
 }

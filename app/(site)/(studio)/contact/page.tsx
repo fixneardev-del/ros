@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms/contact-form";
-import { getServerEnv } from "@/lib/env";
+import { getSupportEmail } from "@/lib/data/settings";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -9,9 +9,8 @@ export const metadata: Metadata = {
     "Ask Repairs and Other Services a question about the Glasgow pilot, jobs or provider applications.",
 };
 
-export default function ContactPage() {
-  const env = getServerEnv();
-  const email = env.supportEmail || env.adminEmail;
+export default async function ContactPage() {
+  const email = await getSupportEmail();
 
   return (
     <div className="l-container">

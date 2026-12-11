@@ -11,6 +11,7 @@ import {
 import { topLevelCategories } from "@/lib/category-utils";
 import { searchProviders } from "@/lib/data/providers";
 import { getProviderRatingSummaries } from "@/lib/data/reviews";
+import { getSiteSetting } from "@/lib/data/settings";
 import { RANKING_EXPLANATION, rankProviders } from "@/lib/ranking";
 import type { SearchProvider } from "@/lib/types";
 import { SearchForm } from "@/components/mend/search-form";
@@ -98,6 +99,14 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
   const postcodeCheck = await checkPostcode(postcode);
   const category = await getCategoryBySlug(service);
 
+  // The pilot notice is public copy the admin controls, so it is read from
+  // the settings rather than written into the page.
+  const pilotNotice =
+    (await getSiteSetting(
+      "pilot_notice",
+      "We are starting in Glasgow's West End and selected university communities. Leave your email and we will let you know when we arrive.",
+    )) || "We are starting in Glasgow's West End and selected university communities. Leave your email and we will let you know when we arrive.";
+
   if (!postcodeCheck.valid) {
     return (
       <div className="mx-auto max-w-2xl">
@@ -123,9 +132,7 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
         <PilotNotice>
-          We are not in {postcodeCheck.district} yet. We are starting in
-          Glasgow&apos;s West End and selected university communities. Leave your
-          email and we will let you know when we arrive.
+          We are not in {postcodeCheck.district} yet. {pilotNotice}
         </PilotNotice>
         <div className="panel">
           <h2 className="text-xl font-bold">Join the waitlist</h2>
@@ -133,7 +140,10 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
             We will only use this to tell you about the pilot.
           </p>
           <div className="mt-4">
-            <WaitlistForm postcode={postcode} />
+            <WaitlistForm
+              postcode={postcode}
+              services={parents.map((category) => category.name)}
+            />
           </div>
         </div>
         <ButtonLink href="/search" variant="secondary">

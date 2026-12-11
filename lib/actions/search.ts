@@ -38,6 +38,7 @@ export async function joinWaitlist(
   const parsed = waitlistSchema.safeParse({
     email: formData.get("email"),
     postcode: formData.get("postcode"),
+    service: formData.get("service"),
   });
 
   if (!parsed.success) {
@@ -59,6 +60,8 @@ export async function joinWaitlist(
     const { error } = await supabase.from("interest_signups").insert({
       email: parsed.data.email,
       postcode: normalised,
+      district: postcodeDistrict(normalised),
+      service: parsed.data.service?.trim() || null,
     });
 
     if (error) {

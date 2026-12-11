@@ -4,6 +4,12 @@ import { emailSchema } from "@/lib/schemas/common";
 export const waitlistSchema = z.object({
   email: emailSchema,
   postcode: z.string().trim().min(5, "Enter your postcode.").max(10, "Enter your postcode."),
+  service: z
+    .string()
+    .trim()
+    .max(80, "Use 80 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
 });
 
 export const reportSchema = z.object({

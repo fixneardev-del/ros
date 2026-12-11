@@ -85,10 +85,12 @@ export function ProviderStagePanel({
   stage,
   needsMoreInfoNote,
   rejectionReason,
+  reviewTurnaround = "2 working days",
 }: {
   stage: ProviderStage;
   needsMoreInfoNote?: string | null;
   rejectionReason?: string | null;
+  reviewTurnaround?: string;
 }) {
   if (stage === "not_applied") {
     return (
@@ -153,8 +155,8 @@ export function ProviderStagePanel({
         </div>
         <p className="mt-2 text-sm text-muted">
           We have your application and an admin is checking it. We usually
-          reply within 2 working days. You will get an email and a message on
-          this dashboard when there is a decision.
+          reply within {reviewTurnaround}. You will get an email and a message
+          on this dashboard when there is a decision.
         </p>
 
         <div className="mt-5 rounded-control border border-line bg-slate-100 p-4 text-sm">

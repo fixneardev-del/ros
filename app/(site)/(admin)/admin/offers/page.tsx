@@ -5,9 +5,10 @@ import { requireAdmin } from "@/lib/permissions";
 import { getAdminOffers } from "@/lib/data/admin";
 import { formatDate, formatPrice } from "@/lib/format";
 import { StatusBadge } from "@/components/mend/status-badge";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { removeOffer } from "@/lib/actions/admin";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { ExportLink } from "@/components/dash/export-menu";
 import { SearchBox } from "@/components/dash/search-box";
 import { normaliseQuery } from "@/lib/search";
 
@@ -32,9 +33,6 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
           </p>
         </div>
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">
-          <ButtonLink href="/api/admin/export/offers" variant="secondary">
-            Export CSV
-          </ButtonLink>
           <SearchBox
             action="/admin/offers"
             query={query}
@@ -130,6 +128,22 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
             : "No offers have been sent yet."}
         </p>
       )}
+
+      <section className="mt-8">
+        <h2>Export offers</h2>
+        <p className="mt-1 text-sm text-muted">
+          The download always contains every offer, not just the ones
+          currently searched. Every download is recorded in the audit history.
+        </p>
+        <div className="mt-4">
+          <ExportLink
+            href="/api/admin/export/offers"
+            label="All offers"
+            what="Every offer sent on the marketplace, whatever its status."
+            fields="id, job, provider, status, price in pence, timeframe, date sent"
+          />
+        </div>
+      </section>
     </div>
   );
 }

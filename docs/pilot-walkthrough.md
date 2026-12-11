@@ -23,6 +23,75 @@ The password for all four is `password123`.
 Every job and offer in the walkthrough is prefixed `WT`, so you can search for
 `WT` in the admin job list to find them quickly.
 
+To populate a realistic history — jobs that got offers, jobs that did not,
+matched, cancelled, closed with no match and removed jobs, reports and a
+waitlist — run `supabase/pilot-demo-data.sql` after the records file.
+
+---
+
+## 1a. The admin dashboard
+
+Sign in as **WT Ada Admin**. You land on the overview.
+
+### What needs my attention today
+
+Two live queues, labelled **Open now**:
+
+- **Provider applications awaiting review** — WT Pete Pending is there, with
+  how long it has waited and whether it is past the review target.
+- **Customers waiting for help** — the open jobs nobody has offered on, with
+  their age. Anything waiting more than a week is flagged *Waiting a while*.
+
+Click any row to open the record. **Open the queue** opens the filtered list.
+
+### Pilot performance
+
+Use the **Last 7 days / Last 30 days / Since launch** buttons.
+
+- **Jobs posted** — how many jobs were created in that period.
+- **Jobs that got an offer** — *6 of 13 jobs received at least one offer
+  (46%)*. Both numbers are always shown.
+- **Jobs with no offer** — click it to open the jobs list filtered to the
+  open jobs nobody has offered on.
+- **Median time to first offer** — measured from the job being posted to its
+  first offer. The total number of offers is shown beside it, so you can see
+  when many offers went to one job.
+
+### Are customers finding help?
+
+The outcome panel splits the jobs in the period into *completed work*,
+*matched but not marked complete*, *cancelled*, *closed with no match*,
+*removed by an admin* and *still open*. The line underneath says how many
+jobs closed and how many closed with no recorded outcome.
+
+### Where do we need more providers?
+
+Two tables: by service and by pilot postcode district. Each shows the jobs
+posted, the open jobs with no offer, the approved providers and the providers
+who have sent an offer in the last 30 days. A row with demand and no
+providers is marked **gap**.
+
+### Where might we expand next?
+
+The waitlist count, broken down by area and by the service people asked for.
+**Open the waitlist** for the full list and the download.
+
+### The support inbox
+
+1. Sign out and send a message from the public **Contact** page.
+2. Sign back in as the admin and open **Support inbox**. The message is
+   there, marked *Waiting for a reply*.
+3. Open **Write a reply**, type an answer and send it. The reply is emailed
+   to the sender and kept on the message.
+4. The panel at the top shows the mailbox enquiries go to. Change it on
+   **Settings** and it changes everywhere at once.
+
+### The audit history
+
+Open **Audit history**. It shows every admin action with who did it, when,
+and the old and new value for a setting. Every data download is recorded
+there too.
+
 ---
 
 ## 2. Sign in and navigation

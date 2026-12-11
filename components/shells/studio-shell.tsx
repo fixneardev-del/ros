@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getServerEnv } from "@/lib/env";
+import { getSupportEmail } from "@/lib/data/settings";
 import { getSessionContext } from "@/lib/permissions";
 import { studioSans, studioSerif } from "@/lib/fonts";
 import { LandingHeader } from "@/components/landing/landing-header";
@@ -40,15 +40,14 @@ function HeaderFallback() {
  * the auth pages and the post-a-job flow. The dashboards use DashShell
  * instead.
  */
-export function StudioShell({
+export async function StudioShell({
   children,
   hideAuthLinks,
 }: {
   children: React.ReactNode;
   hideAuthLinks?: boolean;
 }) {
-  const env = getServerEnv();
-  const supportEmail = env.supportEmail || env.adminEmail;
+  const supportEmail = await getSupportEmail();
 
   return (
     <div

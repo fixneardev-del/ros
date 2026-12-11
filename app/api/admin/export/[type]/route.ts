@@ -6,6 +6,7 @@ import {
   getAdminProviders,
   getInterestSignups,
 } from "@/lib/data/admin";
+import { recordExportDownload } from "@/lib/data/audit";
 
 type Params = Promise<{ type: string }>;
 
@@ -31,6 +32,8 @@ function csvResponse(filename: string, csv: string) {
 export async function GET(_request: Request, { params }: { params: Params }) {
   const context = await getSessionContext();
 
+  // The check runs on the server for every download, not just for the page
+  // that links to it. A signed-in non-admin gets a 403 and no data.
   if (!context.user || context.profile?.role !== "admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
@@ -65,6 +68,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
         provider.created_at,
       ]),
     ];
+    await recordExportDownload(context.user.id, "providers", providers.length);
     return csvResponse(`providers-${stamp}.csv`, toCsv(rows));
   }
 
@@ -96,6 +100,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
         job.removed_reason ?? "",
       ]),
     ];
+    await recordExportDownload(context.user.id, "jobs", jobs.length);
     return csvResponse(`jobs-${stamp}.csv`, toCsv(rows));
   }
 
@@ -121,19 +126,23 @@ export async function GET(_request: Request, { params }: { params: Params }) {
         offer.created_at,
       ]),
     ];
+    await recordExportDownload(context.user.id, "offers", offers.length);
     return csvResponse(`offers-${stamp}.csv`, toCsv(rows));
   }
 
   if (type === "waitlist") {
     const signups = await getInterestSignups();
     const rows: Array<Array<unknown>> = [
-      ["email", "postcode", "created_at"],
+      ["email", "postcode", "district", "service_wanted", "created_at"],
       ...signups.map((signup) => [
         signup.email,
         signup.postcode,
+        signup.district ?? "",
+        signup.service ?? "",
         signup.created_at,
       ]),
     ];
+    await recordExportDownload(context.user.id, "waitlist", signups.length);
     return csvResponse(`waitlist-${stamp}.csv`, toCsv(rows));
   }
 

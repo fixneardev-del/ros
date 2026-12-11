@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Inter, Instrument_Serif } from "next/font/google";
 import { getSessionContext } from "@/lib/permissions";
-import { getServerEnv } from "@/lib/env";
+import { getSupportEmail } from "@/lib/data/settings";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { AnalyticsPageViews } from "@/components/mend/analytics";
@@ -47,13 +47,12 @@ async function Header() {
   );
 }
 
-export default function LandingLayout({
+export default async function LandingLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const env = getServerEnv();
-  const supportEmail = env.supportEmail || env.adminEmail;
+  const supportEmail = await getSupportEmail();
 
   return (
     <div className={`landing ${inter.variable} ${serif.variable}`}>

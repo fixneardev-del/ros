@@ -1,9 +1,10 @@
 "use server";
 
 import { emit } from "@/lib/events";
-import { getServerEnv } from "@/lib/env";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { contactSchema } from "@/lib/schemas/contact";
+import { getAdminNotificationEmail } from "@/lib/data/settings";
+import { storeContactMessage } from "@/lib/data/contact-messages";
 
 export async function sendContactMessage(
   _previous: unknown,
@@ -38,13 +39,26 @@ export async function sendContactMessage(
     return { ok: false, error: "You have already sent a few messages. We will reply soon." };
   }
 
+  // The message is stored as well as emailed, so it reaches the admin inbox
+  // on the dashboard even if email delivery is failing.
+  const supportEmail = await getAdminNotificationEmail();
+  const stored = await storeContactMessage({ name, email, subject, message });
+
   await emit("contact.submitted", {
-    adminEmail: getServerEnv().adminEmail,
+    adminEmail: supportEmail,
     senderName: name,
     senderEmail: email,
     subject,
     message,
   });
+
+  if (!stored) {
+    return {
+      ok: false,
+      error:
+        "We couldn't deliver that message. Please email us directly and we will help.",
+    };
+  }
 
   return { ok: true };
 }
