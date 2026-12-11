@@ -120,6 +120,12 @@ async function moderate(
       .eq("id", id);
 
     if (error) {
+      if (/column|does not exist|schema cache/i.test(error.message)) {
+        return fail(
+          "NOT_READY",
+          "This moderation action needs the latest database update. Please ask the ROS team to apply it.",
+        );
+      }
       return fail("SAVE_FAILED", "We couldn't update that post. Try again.");
     }
   }

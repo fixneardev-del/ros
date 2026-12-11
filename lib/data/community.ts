@@ -111,27 +111,47 @@ export async function getCommunityPosts(
   if (!isSupabaseConfigured()) return [];
 
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase
-    .from("community_posts")
-    .select(
-      "*, author:profiles!community_posts_author_id_fkey(full_name)",
-    )
-    .eq("is_hidden", false)
-    .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(limit);
 
-  if (error) return [];
+  // The pinned flag arrives with migration 0008. Until that migration has
+  // been applied the column does not exist, so the read falls back to the
+  // columns that are always there rather than failing.
+  let rows = await readPosts(supabase, limit, true);
+  if (!rows) rows = (await readPosts(supabase, limit, false)) ?? [];
 
-  const rows = (data ?? []) as unknown as Array<
-    CommunityPost & { author: { full_name: string | null } | null }
-  >;
   const reports = await getReportsForPosts(rows.map((row) => row.id));
 
   return rows.map((row) => ({
     ...row,
     report_count: reports.get(row.id)?.length ?? 0,
   }));
+}
+
+type SupabaseClient = Awaited<ReturnType<typeof createServerSupabase>>;
+
+async function readPosts(
+  supabase: SupabaseClient,
+  limit: number,
+  withPinning: boolean,
+): Promise<
+  Array<CommunityPost & { author: { full_name: string | null } | null }> | null
+> {
+  const columns = withPinning
+    ? "*, author:profiles!community_posts_author_id_fkey(full_name)"
+    : "id, author_id, title, body, kind, postcode_district, is_hidden, created_at, updated_at, author:profiles!community_posts_author_id_fkey(full_name)";
+
+  const { data, error } = await supabase
+    .from("community_posts")
+    .select(columns)
+    .eq("is_hidden", false)
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) return null;
+
+  return (data ?? []) as unknown as Array<
+    CommunityPost & { author: { full_name: string | null } | null }
+  >;
 }
 
 /**
@@ -153,7 +173,12 @@ export async function getAllCommunityPosts(
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (error) return [];
+  if (error) {
+    // The pinned flag and the district column arrive with migration 0008.
+    const fallback = await readAllPosts(supabase, limit);
+    if (!fallback) return [];
+    return fallback;
+  }
 
   const rows = (data ?? []) as unknown as Array<
     CommunityPost & { author: { full_name: string | null } | null }
@@ -165,6 +190,90 @@ export async function getAllCommunityPosts(
     report_count: reports.get(row.id)?.length ?? 0,
     reports: reports.get(row.id) ?? [],
   }));
+}
+
+async function readAllPosts(
+  supabase: SupabaseClient,
+  limit: number,
+): Promise<CommunityPostWithAuthor[] | null> {
+  const { data, error } = await supabase
+    .from("community_posts")
+    .select(
+      "id, author_id, title, body, kind, postcode_district, is_hidden, created_at, updated_at, author:profiles!community_posts_author_id_fkey(full_name)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) return null;
+
+  return ((data ?? []) as unknown as Array<
+    CommunityPost & { author: { full_name: string | null } | null }
+  >).map((row) => ({
+    ...row,
+    is_pinned: false,
+    district: row.postcode_district,
+    report_count: 0,
+    reports: [],
+  }));
+}
+
+type MonitoringPost = {
+  id: string;
+  author_id: string;
+  kind: string;
+  district: string | null;
+  is_hidden: boolean;
+  is_pinned: boolean;
+  created_at: string;
+  author: { full_name: string | null } | null;
+};
+
+/**
+ * The rows the monitoring figures are built from.
+ *
+ * The pinned flag and the district column arrive with migration 0008, so the
+ * read falls back to the columns that are always there.
+ */
+async function readMonitoringPosts(supabase: SupabaseClient) {
+  const full = await supabase
+    .from("community_posts")
+    .select(
+      "id, author_id, kind, district, is_hidden, is_pinned, created_at, author:profiles!community_posts_author_id_fkey(full_name)",
+    )
+    .limit(5000);
+
+  if (!full.error) {
+    return {
+      data: (full.data ?? []) as unknown as MonitoringPost[],
+      error: null,
+    };
+  }
+
+  const fallback = await supabase
+    .from("community_posts")
+    .select(
+      "id, author_id, kind, postcode_district, is_hidden, created_at, author:profiles!community_posts_author_id_fkey(full_name)",
+    )
+    .limit(5000);
+
+  if (fallback.error) {
+    return { data: [] as MonitoringPost[], error: fallback.error };
+  }
+
+  return {
+    data: (
+      (fallback.data ?? []) as unknown as Array<
+        Omit<MonitoringPost, "district" | "is_pinned"> & {
+          postcode_district: string | null;
+        }
+      >
+    ).map((row) => ({
+      ...row,
+      district: row.postcode_district,
+      is_pinned: false,
+    })),
+    error: null,
+  };
 }
 
 /**
@@ -191,12 +300,7 @@ export async function getCommunityMonitoring(): Promise<CommunityMonitoring> {
   const now = Date.now();
 
   const [postsResult, reportsResult] = await Promise.all([
-    supabase
-      .from("community_posts")
-      .select(
-        "id, author_id, kind, district, is_hidden, is_pinned, created_at, author:profiles!community_posts_author_id_fkey(full_name)",
-      )
-      .limit(5000),
+    readMonitoringPosts(supabase),
     supabase
       .from("reports")
       .select("id, target_type")
@@ -206,16 +310,7 @@ export async function getCommunityMonitoring(): Promise<CommunityMonitoring> {
 
   if (postsResult.error) return empty;
 
-  const posts = (postsResult.data ?? []) as unknown as Array<{
-    id: string;
-    author_id: string;
-    kind: string;
-    district: string | null;
-    is_hidden: boolean;
-    is_pinned: boolean;
-    created_at: string;
-    author: { full_name: string | null } | null;
-  }>;
+  const posts = postsResult.data;
 
   const kindCounts = new Map<string, number>();
   const districtCounts = new Map<string, number>();
