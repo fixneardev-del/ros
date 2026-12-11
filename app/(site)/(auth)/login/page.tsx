@@ -59,6 +59,31 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
         </p>
       ) : null}
       <LoginForm next={next} />
+
+      <div className="mt-6 rounded-control border border-line bg-slate-100 p-4 text-sm">
+        <p className="font-bold text-foreground">
+          You do not need an account to look around
+        </p>
+        <p className="mt-1 text-muted">
+          Anyone can browse local providers, read the community and read our
+          guidance. An account is only needed to post a job, send an offer or
+          use your dashboard.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Link
+            href="/search"
+            className="font-bold text-primary underline underline-offset-4"
+          >
+            Find local help
+          </Link>
+          <Link
+            href="/community"
+            className="font-bold text-primary underline underline-offset-4"
+          >
+            Visit the community
+          </Link>
+        </div>
+      </div>
     </AuthShell>
   );
 }

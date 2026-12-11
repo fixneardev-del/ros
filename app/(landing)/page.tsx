@@ -105,7 +105,7 @@ const faqs = [
   { q: "Which areas do you cover?", a: "The pilot covers Glasgow’s West End and selected nearby areas. We work by postcode district and will expand after the pilot." },
   { q: "What happens after I post a job?", a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider." },
   { q: "Can I leave a review or make a complaint?", a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up." },
-  { q: "Do I need an account?", a: "You can browse the site as a guest, but you’ll need an account to post a job, send offers, message through the platform, or manage your dashboard." },
+  { q: "Do I need an account?", a: "You can browse the site as a guest. Find local help, read provider profiles and join the conversation in the community all work without an account. You’ll need one to post a job, send an offer, message through the platform, or manage your dashboard." },
   { q: "How do I become a provider?", a: "Create an account and complete the provider application with your services, areas, and details. Once approved, you can browse matching jobs and send offers." },
 ];
 
