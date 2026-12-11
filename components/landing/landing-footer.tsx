@@ -33,6 +33,9 @@ export function LandingFooter({ supportEmail }: { supportEmail: string }) {
               <li>
                 <Link href="/provide/jobs">Matching jobs</Link>
               </li>
+              <li>
+                <Link href="/community">Community</Link>
+              </li>
             </ul>
           </div>
 

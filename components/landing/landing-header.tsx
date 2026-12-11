@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, Menu, Search, Wrench, X } from "lucide-react";
+import { Briefcase, Menu, MessageCircle, Search, Wrench, X } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { RosLogo } from "@/components/landing/ros-logo";
 
@@ -21,6 +21,7 @@ export function LandingHeader({
     { href: "/search", label: "Find help", Icon: Search },
     { href: "/post-job", label: "Post a job", Icon: Briefcase },
     { href: "/provide/apply", label: "Offer your services", Icon: Wrench },
+    { href: "/community", label: "Community", Icon: MessageCircle },
   ];
 
   const accountLinks = user
