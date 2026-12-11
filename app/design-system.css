@@ -105,9 +105,9 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgb(255 255 255 / 0.92);
+  background: rgb(255 252 247 / 0.94);
   backdrop-filter: blur(14px);
-  border-bottom: 1.5px solid var(--l-ink);
+  border-bottom: 1px solid #e7e0d5;
 }
 
 .l-header-row {
@@ -802,9 +802,10 @@
 /* Footer --------------------------------------------------------------- */
 
 .l-footer {
-  margin-top: 70px;
-  border-top: 1.5px solid var(--l-ink);
+  margin-top: 0;
+  border-top: 1px solid #e7e0d5;
   padding: 34px 0 22px;
+  background: #fffcf7;
 }
 
 .l-footer-grid {

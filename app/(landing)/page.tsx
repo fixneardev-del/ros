@@ -232,7 +232,7 @@ export default function LandingPage() {
               <div className="relative w-[266px] min-[360px]:w-[280px] min-[400px]:w-[292px] sm:w-[304px] lg:w-[312px]">
                 <PhoneFrame className="h-[440px] min-[360px]:h-[458px] min-[400px]:h-[478px] sm:h-[505px] lg:h-[548px]">
                   <StatusBar time="9:41" />
-                  <PhoneUrl>repairsandotherservices.co.uk</PhoneUrl>
+                  <PhoneUrl>hireros.com</PhoneUrl>
                   <JobCardMock />
                 </PhoneFrame>
 
@@ -403,7 +403,7 @@ export default function LandingPage() {
                     <div className="absolute inset-x-4 top-6 bottom-0 overflow-hidden rounded-t-[14px] border border-[#e7e0d5] bg-[#fffcf7] shadow-[0_18px_40px_-26px_rgba(28,30,29,0.5)] sm:inset-x-8">
                       <div className="flex items-center gap-2 border-b border-[#e7e0d5] bg-[#f4efe6]/70 px-3 py-2">
                         <span className="flex gap-1"><i className="h-1.5 w-1.5 rounded-full bg-[#1c1e1d]/20" /><i className="h-1.5 w-1.5 rounded-full bg-[#1c1e1d]/20" /><i className="h-1.5 w-1.5 rounded-full bg-[#1c1e1d]/20" /></span>
-                        <span className="mx-auto rounded-full bg-white px-3 py-1 text-[9px] text-[#565b58] ring-1 ring-[#e7e0d5]">repairsandotherservices.co.uk</span>
+                        <span className="mx-auto rounded-full bg-white px-3 py-1 text-[9px] text-[#565b58] ring-1 ring-[#e7e0d5]">hireros.com</span>
                         <span className="w-4" />
                       </div>
                       <div className="p-4 sm:p-5">
