@@ -696,7 +696,29 @@ export default function LandingPage() {
                   title: "Post the job once",
                   description: "Describe what needs doing, add photos and your postcode. Local providers who match can respond.",
                   icon: <Wrench className="h-4 w-4" />,
-                  image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=80",
+                  content: (
+                    <div className="flex h-full flex-col">
+                      <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><Wrench className="h-4 w-4" /> Post once</div>
+                      <div className="mt-4 flex-1 rounded-2xl bg-[#f3fbfa] border border-[#d8e7e3] p-4">
+                        <svg viewBox="0 0 320 170" className="w-full h-auto" aria-hidden="true">
+                          <rect x="18" y="16" width="284" height="138" rx="18" fill="#fff"/>
+                          <rect x="36" y="36" width="120" height="10" rx="5" fill="#dcefeb"/>
+                          <rect x="36" y="54" width="180" height="12" rx="6" fill="#22524c" fillOpacity=".12"/>
+                          <rect x="36" y="74" width="150" height="12" rx="6" fill="#22524c" fillOpacity=".08"/>
+                          <rect x="36" y="100" width="72" height="28" rx="10" fill="#22524c"/>
+                          <text x="52" y="118" fontSize="11" fill="#fff" fontFamily="Inter, sans-serif" fontWeight="700">Post job</text>
+                          <circle cx="246" cy="90" r="38" fill="#8ddbd2" fillOpacity=".35"/>
+                          <path d="M232 90l10 10 20-24" fill="none" stroke="#22524c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+                          <rect x="206" y="38" width="74" height="18" rx="9" fill="#fff1df"/>
+                          <text x="220" y="51" fontSize="9" fill="#a24a18" fontFamily="Inter, sans-serif" fontWeight="700">G12 · WEST END</text>
+                        </svg>
+                      </div>
+                      <div className="mt-5">
+                        <h3 className="text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Post the job once</h3>
+                        <p className="mt-2 text-[14px] leading-relaxed text-[#565b58]">Describe what needs doing, add photos and your postcode. Local providers who match can respond.</p>
+                      </div>
+                    </div>
+                  ),
                   colSpan: 2,
                   rowSpan: 2,
                 },
@@ -705,7 +727,24 @@ export default function LandingPage() {
                   title: "Verified local providers",
                   description: "Providers apply and are reviewed before they can send offers, so customers start from a safer place.",
                   icon: <BadgeCheck className="h-4 w-4" />,
-                  image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80",
+                  content: (
+                    <div className="flex h-full flex-col justify-between">
+                      <div className="flex items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><BadgeCheck className="h-4 w-4" /> Verified</div>
+                          <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Verified local providers</h3>
+                          <p className="mt-2 max-w-[320px] text-[14px] leading-relaxed text-[#565b58]">Providers apply and are reviewed before they can send offers, so customers start from a safer place.</p>
+                        </div>
+                        <svg viewBox="0 0 120 120" className="hidden sm:block h-28 w-28 shrink-0" aria-hidden="true">
+                          <circle cx="60" cy="60" r="52" fill="#dcf4f1"/>
+                          <circle cx="60" cy="48" r="16" fill="#22524c" fillOpacity=".18"/>
+                          <path d="M34 92c4-14 16-22 26-22s22 8 26 22" fill="#22524c" fillOpacity=".18"/>
+                          <circle cx="86" cy="78" r="18" fill="#22524c"/>
+                          <path d="M79 78l5 5 10-12" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </div>
+                    </div>
+                  ),
                   colSpan: 2,
                   rowSpan: 1,
                 },
@@ -714,7 +753,23 @@ export default function LandingPage() {
                   title: "Compare clear offers",
                   description: "See messages and prices in your dashboard instead of chasing quotes across chats and calls.",
                   icon: <MessageSquare className="h-4 w-4" />,
-                  image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80",
+                  content: (
+                    <div className="flex h-full flex-col">
+                      <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><MessageSquare className="h-4 w-4" /> Clear offers</div>
+                      <div className="mt-4 space-y-2 flex-1">
+                        {[["A. Khan", "£45"], ["West End Handyman", "£55"]].map(([n,p],i)=>(
+                          <div key={n} className={`flex items-center justify-between rounded-xl border px-3 py-2 ${i===0?"border-[#8ddbd2] bg-[#f3fbfa]":"border-[#e7e0d5] bg-white"}`}>
+                            <span className="text-[11px] font-semibold text-[#1c1e1d]">{n}</span>
+                            <span className="text-[11px] font-extrabold text-[#22524c]">{p}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-4">
+                        <h3 className="text-[20px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Compare clear offers</h3>
+                        <p className="mt-2 text-[13px] leading-relaxed text-[#565b58]">See messages and prices in your dashboard.</p>
+                      </div>
+                    </div>
+                  ),
                   colSpan: 1,
                   rowSpan: 1,
                 },
@@ -723,7 +778,21 @@ export default function LandingPage() {
                   title: "Make a complaint",
                   description: "If something goes wrong, report it from the job page or contact the ROS team directly.",
                   icon: <ShieldCheck className="h-4 w-4" />,
-                  image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80",
+                  content: (
+                    <div className="flex h-full flex-col">
+                      <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><ShieldCheck className="h-4 w-4" /> Support</div>
+                      <div className="mt-4 flex flex-1 items-center justify-center rounded-2xl bg-[#fffaf2] border border-[#efe4cf]">
+                        <svg viewBox="0 0 120 120" className="h-24 w-24" aria-hidden="true">
+                          <path d="M60 18l28 10v24c0 20-12 34-28 42-16-8-28-22-28-42V28l28-10z" fill="#22524c" fillOpacity=".12" stroke="#22524c" strokeWidth="2.5"/>
+                          <path d="M50 60l7 7 14-18" fill="none" stroke="#22524c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </div>
+                      <div className="mt-4">
+                        <h3 className="text-[20px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Make a complaint</h3>
+                        <p className="mt-2 text-[13px] leading-relaxed text-[#565b58]">Report an issue from the job page or contact ROS.</p>
+                      </div>
+                    </div>
+                  ),
                   colSpan: 1,
                   rowSpan: 1,
                 },
@@ -732,7 +801,19 @@ export default function LandingPage() {
                   title: "Reviews after completion",
                   description: "After a completed job, both sides can leave feedback. No fake testimonials — real jobs only.",
                   icon: <Star className="h-4 w-4" />,
-                  image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80",
+                  content: (
+                    <div className="flex h-full flex-col justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><Star className="h-4 w-4" /> After completion</div>
+                        <h3 className="mt-4 text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Reviews after completion</h3>
+                        <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-[#565b58]">After a completed job, both sides can leave feedback. No fake testimonials — real jobs only.</p>
+                      </div>
+                      <div className="mt-4 rounded-2xl bg-[#f9f5ef] border border-[#e7e0d5] p-4">
+                        <div className="flex gap-1 text-[#22524c]">{[1,2,3,4,5].map(i => <Star key={i} className="h-4 w-4 fill-[#f6d46a] text-[#f6d46a]" />)}</div>
+                        <p className="mt-2 text-[13px] text-[#565b58]">“Clear, quick and professional.”</p>
+                      </div>
+                    </div>
+                  ),
                   colSpan: 2,
                   rowSpan: 1,
                 },
@@ -741,7 +822,21 @@ export default function LandingPage() {
                   title: "Built for the West End",
                   description: "A local pilot by postcode district — focused on nearby help that actually serves Glasgow’s West End.",
                   icon: <MapPin className="h-4 w-4" />,
-                  image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+                  content: (
+                    <div className="flex h-full items-end justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><MapPin className="h-4 w-4" /> Local pilot</div>
+                        <h3 className="mt-4 text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Built for the West End</h3>
+                        <p className="mt-2 max-w-[300px] text-[14px] leading-relaxed text-[#565b58]">A local pilot by postcode district — focused on nearby help that actually serves Glasgow’s West End.</p>
+                      </div>
+                      <svg viewBox="0 0 140 140" className="hidden sm:block h-28 w-28 shrink-0" aria-hidden="true">
+                        <circle cx="70" cy="70" r="54" fill="#dcf4f1"/>
+                        <path d="M70 28c-16 0-28 12-28 28 0 21 28 52 28 52s28-31 28-52c0-16-12-28-28-28z" fill="#22524c" fillOpacity=".18" stroke="#22524c" strokeWidth="2.5"/>
+                        <circle cx="70" cy="56" r="10" fill="#22524c"/>
+                        <text x="52" y="126" fontSize="10" fill="#22524c" fontFamily="Inter, sans-serif" fontWeight="700">G11 G12 G3</text>
+                      </svg>
+                    </div>
+                  ),
                   colSpan: 2,
                   rowSpan: 1,
                 },
