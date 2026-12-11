@@ -702,7 +702,7 @@ export default function LandingPage() {
 
           <div className="mt-10">
             <MagicBento
-              theme="light"
+              theme="warm"
               glowColor="#22524c"
               columns={4}
               rowHeight={220}

@@ -32,9 +32,29 @@ const THEMES = {
     '--mb-glow-alpha': 0.55,
     '--mb-spot-alpha': 0.04,
   },
+  /**
+   * The warm palette used by the ROS landing page. The values read the
+   * landing's own custom properties, so the cards stay in step with the
+   * page they sit on. The fallbacks keep the theme usable on its own.
+   */
+  warm: {
+    '--mb-surface':
+      'linear-gradient(180deg, var(--color-surface, #fffcf7) 0%, var(--color-warm, #f4efe6) 100%)',
+    '--mb-edge': 'var(--color-line, #e7e0d5)',
+    '--mb-highlight': 'rgba(255, 255, 255, 0.85)',
+    '--mb-shadow':
+      '0 24px 48px -30px rgba(28, 30, 29, 0.16), 0 8px 18px -14px rgba(28, 30, 29, 0.10)',
+    '--mb-ink': 'var(--color-ink, #1c1e1d)',
+    '--mb-muted': 'rgba(86, 91, 88, 0.78)',
+    '--mb-faint': 'rgba(86, 91, 88, 0.38)',
+    '--mb-line': 'var(--color-line, #e7e0d5)',
+    '--mb-focus': 'var(--color-forest, #22524c)',
+    '--mb-glow-alpha': 0.5,
+    '--mb-spot-alpha': 0.05,
+  },
 } as const;
 
-const INK = { dark: [244, 244, 245], light: [24, 24, 27] } as const;
+const INK = { dark: [244, 244, 245], light: [24, 24, 27], warm: [34, 82, 76] } as const;
 const MIN_CELL = 150;
 const MIN_PAIR = 200;
 const STAGGER = 80;
@@ -63,7 +83,7 @@ type Props = {
   rowHeight?: number;
   gap?: number;
   radius?: number;
-  theme?: 'dark' | 'light';
+  theme?: 'dark' | 'light' | 'warm';
   glowColor?: string;
   textAutoHide?: boolean;
   enableBorderGlow?: boolean;
@@ -128,7 +148,7 @@ export default function MagicBento({
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [cols, setCols] = useState(Math.max(1, Math.round(columns)));
 
-  const palette = theme === 'light' ? 'light' : 'dark';
+  const palette = theme === 'light' || theme === 'warm' ? theme : 'dark';
   const glow = parseRgb(glowColor) ?? [...INK[palette]];
   const settingsRef = useRef({
     columns: Math.max(1, Math.round(columns)),
