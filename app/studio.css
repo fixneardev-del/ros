@@ -12,82 +12,10 @@
  */
 
 .studio {
-  /* Landing tokens, repeated here so the shared .l-* classes work in this
-     scope as well as on the landing page. */
-  --l-bg: #ffffff;
-  --l-ink: #111111;
-  --l-mut: #666666;
-  --l-ros-green: #2fae6b;
-  --l-ros-green-fg: #111111;
-  --l-teal: var(--l-ros-green);
-  --l-line: #e7e7e0;
-  --l-yellow: #facc15;
-  --l-brown: #bc7f4a;
-
-  --l-blue: #1e2a9c;
-  --l-orange: #e94e1b;
-  --l-green: #2fae6b;
-  --l-red: #e91e4d;
-  --l-purple: #5b21b6;
-
-  --l-radius-pill: 999px;
-  --l-radius-card: 18px;
-  --l-radius-panel: 14px;
-
-  /* Application tokens used by Tailwind utilities and the shared components. */
-  --color-paper: #ffffff;
-  --color-ink: #111111;
-  --color-surface: #ffffff;
-
-  --color-line: #e7e7e0;
-  --color-line-strong: #111111;
-  --color-muted: #666666;
-
-  --color-primary: #2fae6b;
-  --color-primary-hover: #238b52;
-  --color-primary-fg: #111111;
-  --color-accent: #facc15;
-  --color-accent-fg: #111111;
-
-  --color-success: #2fae6b;
-  --color-success-bg: #eaf8f0;
-  --color-success-fg: #14643c;
-  --color-danger: #e91e4d;
-  --color-danger-bg: #fdecef;
-  --color-danger-fg: #8f0f30;
-  --color-warning-bg: #fef6d8;
-  --color-warning-fg: #7a5a00;
-  --color-info-bg: #eaf8f0;
-  --color-info-fg: #14643c;
-
-  --color-slate-100: #f2f2ec;
-  --color-slate-200: #e7e7e0;
-  --color-slate-400: #a3a39b;
-  --color-slate-500: #7a7a73;
-  --color-slate-600: #666666;
-
-  /* Older aliases still referenced by a few components. */
-  --color-denim-700: #2fae6b;
-  --color-denim-800: #238b52;
-  --color-thread-100: #fef6d8;
-  --color-thread-400: #facc15;
-  --color-thread-700: #7a5a00;
-  --color-mend-100: #eaf8f0;
-  --color-mend-600: #2fae6b;
-  --color-mend-800: #14643c;
-  --color-patch-100: #fdecef;
-  --color-patch-600: #e91e4d;
-  --color-patch-800: #8f0f30;
-  --color-info-100: #eaf8f0;
+  /* The colours come from app/theme.css, which every scope shares. */
 
   --font-display: var(--font-studio-sans), system-ui, sans-serif;
   --font-sans: var(--font-studio-sans), system-ui, sans-serif;
-
-  --radius-control: 999px;
-  --radius-surface: 18px;
-  --radius-photo: 12px;
-
-  --shadow-overlay: 0 12px 32px rgb(17 17 17 / 0.14);
 
   display: flex;
   flex: 1;
@@ -160,20 +88,22 @@
 .studio .panel,
 .studio .s-panel {
   background: var(--color-surface);
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-surface);
-  padding: 18px;
+  padding: 20px;
+  box-shadow: 0 10px 30px -22px rgb(28 30 29 / 0.35);
 }
 
 .studio .tag {
   background: var(--color-surface);
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-surface);
   padding: 18px;
-  box-shadow: 5px 5px 0 var(--color-ink);
+  box-shadow: 0 10px 30px -22px rgb(28 30 29 / 0.35);
   transition:
     transform 180ms ease,
-    box-shadow 180ms ease;
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 /* The punched hole belongs to the old tag motif, not this system. */
@@ -182,8 +112,9 @@
 }
 
 .studio a.tag:hover {
-  transform: translateY(-4px);
-  box-shadow: 7px 9px 0 var(--color-ink);
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  box-shadow: 0 18px 38px -24px rgb(28 30 29 / 0.45);
 }
 
 .studio .tag:focus-within {
@@ -198,13 +129,13 @@
 
 .studio .s-media {
   overflow: hidden;
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-surface);
   background: var(--color-surface);
 }
 
 .studio .s-thumb {
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-photo);
 }
 
@@ -224,105 +155,12 @@
   border-color: var(--color-primary);
 }
 
-/* Buttons -------------------------------------------------------------- */
-
-.studio .btn {
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-control);
-  box-shadow: 0 3px 0 var(--color-primary);
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.studio .btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--color-primary);
-}
-
-.studio .btn:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--color-primary);
-}
-
-.studio .btn[data-variant="primary"] {
-  background: var(--color-primary);
-  color: var(--color-primary-fg);
-  box-shadow: 0 3px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="primary"]:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="primary"]:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="accent"] {
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  box-shadow: 0 3px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="accent"]:hover:not(:disabled) {
-  background: #f5c000;
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="secondary"] {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-primary);
-}
-
-.studio .btn[data-variant="secondary"]:hover:not(:disabled) {
-  background: var(--color-info-bg);
-  color: var(--color-ink);
-}
-
-.studio .btn[data-variant="destructive"] {
-  background: var(--color-danger-fg);
-  color: #ffffff;
-  box-shadow: 0 3px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="destructive"]:hover:not(:disabled) {
-  background: #720c26;
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-
-.studio .btn[data-variant="quiet"] {
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-primary);
-  box-shadow: none;
-}
-
-.studio .btn[data-variant="quiet"]:hover:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-  color: var(--color-primary-hover);
-}
-
-.studio .btn:disabled {
-  border-color: var(--color-slate-400);
-  background: var(--color-slate-200);
-  color: var(--color-slate-500);
-  box-shadow: none;
-  transform: none;
-  cursor: not-allowed;
-}
-
 /* Form controls -------------------------------------------------------- */
 
 .studio input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .studio select,
 .studio textarea {
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line-strong);
   border-radius: 10px;
   background-color: var(--color-surface);
   color: var(--color-ink);
@@ -448,10 +286,10 @@
 
 .studio .l-auth-card {
   background: var(--color-surface);
-  border: 2px solid var(--color-ink);
-  border-radius: 22px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
   padding: 22px;
-  box-shadow: 6px 6px 0 var(--color-ink);
+  box-shadow: 0 20px 44px -34px rgb(28 30 29 / 0.35);
 }
 
 .studio .l-auth-footer {
@@ -546,7 +384,7 @@
 
 .studio th {
   padding: 10px 12px;
-  border-bottom: 2px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-line-strong);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -567,6 +405,6 @@
 
   .studio .l-auth-card {
     padding: 18px;
-    box-shadow: 4px 4px 0 var(--color-ink);
+    box-shadow: 0 16px 36px -28px rgb(28 30 29 / 0.4);
   }
 }

@@ -1,62 +1,67 @@
 @import "tailwindcss";
+@import "./theme.css";
 
 /*
  * The theme is intentionally not "inline": utilities compile to
  * `var(--color-*)`, which lets the `.studio` scope in app/studio.css and the
  * `.dash` scope in app/dash.css remap the palette for their route groups
  * without touching the other surfaces.
+ *
+ * The colours come from app/theme.css, which every scope shares, so the
+ * landing page, the public pages, the sign-in pages and the dashboards all
+ * use one palette.
  */
 @theme {
-  --color-paper: #f3f6f8;
-  --color-ink: #14253f;
-  --color-surface: #ffffff;
+  --color-paper: var(--ros-cream);
+  --color-ink: var(--ros-ink);
+  --color-surface: var(--ros-surface);
 
-  --color-denim-700: #1f3a5f;
-  --color-denim-800: #172d4b;
-  --color-thread-100: #fdf1d3;
-  --color-thread-400: #f2b01e;
-  --color-thread-700: #7a4e00;
-  --color-mend-100: #e1f2ec;
-  --color-mend-600: #1b6f5a;
-  --color-mend-800: #14503f;
-  --color-patch-100: #fbe6e4;
-  --color-patch-600: #b8322a;
-  --color-patch-800: #8f241e;
-  --color-info-100: #e3ecf8;
+  --color-denim-700: var(--ros-forest);
+  --color-denim-800: var(--ros-forest-deep);
+  --color-thread-100: var(--ros-sun-soft);
+  --color-thread-400: var(--ros-sun);
+  --color-thread-700: var(--ros-warning-fg);
+  --color-mend-100: var(--ros-mint-soft);
+  --color-mend-600: var(--ros-forest);
+  --color-mend-800: var(--ros-forest-deep);
+  --color-patch-100: var(--ros-danger-bg);
+  --color-patch-600: var(--ros-danger);
+  --color-patch-800: var(--ros-danger-fg);
+  --color-info-100: var(--ros-mint-soft);
 
-  --color-slate-100: #e4eaef;
-  --color-slate-200: #cbd5dd;
-  --color-slate-400: #7f90a0;
-  --color-slate-500: #5e7081;
-  --color-slate-600: #475666;
+  --color-slate-100: var(--ros-warm);
+  --color-slate-200: var(--ros-line);
+  --color-slate-400: var(--ros-line-strong);
+  --color-slate-500: var(--ros-muted);
+  --color-slate-600: var(--ros-ink);
 
-  --color-line: #cbd5dd;
-  --color-line-strong: #7f90a0;
-  --color-muted: #475666;
+  --color-line: var(--ros-line);
+  --color-line-strong: var(--ros-line-strong);
+  --color-muted: var(--ros-muted);
 
-  --color-primary: #1f3a5f;
-  --color-primary-hover: #172d4b;
-  --color-primary-fg: #ffffff;
-  --color-accent: #f2b01e;
-  --color-accent-fg: #14253f;
+  --color-primary: var(--ros-forest);
+  --color-primary-hover: var(--ros-forest-deep);
+  --color-primary-fg: var(--ros-surface);
+  --color-accent: var(--ros-sun);
+  --color-accent-fg: var(--ros-ink);
 
-  --color-success: #1b6f5a;
-  --color-success-bg: #e1f2ec;
-  --color-success-fg: #14503f;
-  --color-danger: #b8322a;
-  --color-danger-bg: #fbe6e4;
-  --color-danger-fg: #8f241e;
-  --color-warning-bg: #fdf1d3;
-  --color-warning-fg: #7a4e00;
-  --color-info-bg: #e3ecf8;
-  --color-info-fg: #1f3a5f;
+  --color-success: var(--ros-forest);
+  --color-success-bg: var(--ros-success-bg);
+  --color-success-fg: var(--ros-success-fg);
+  --color-danger: var(--ros-danger);
+  --color-danger-bg: var(--ros-danger-bg);
+  --color-danger-fg: var(--ros-danger-fg);
+  --color-warning-bg: var(--ros-warning-bg);
+  --color-warning-fg: var(--ros-warning-fg);
+  --color-info-bg: var(--ros-info-bg);
+  --color-info-fg: var(--ros-info-fg);
 
-  --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
-  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: var(--font-studio-sans), system-ui, sans-serif;
+  --font-sans: var(--font-studio-sans), system-ui, sans-serif;
 
-  --radius-control: 6px;
-  --radius-surface: 14px;
-  --radius-photo: 4px;
+  --radius-control: 999px;
+  --radius-surface: 18px;
+  --radius-photo: 12px;
 
   --shadow-overlay: 0 8px 24px rgba(20, 37, 63, 0.18);
 }

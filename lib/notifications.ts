@@ -20,7 +20,8 @@ export type NotificationType =
   | "provider.more_info_requested"
   | "provider.suspended"
   | "provider.reinstated"
-  | "provider.removed";
+  | "provider.removed"
+  | "community.post.hidden";
 
 export type EmailCategory = "job" | "offer";
 

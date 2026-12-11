@@ -1,0 +1,232 @@
+/*
+ * The ROS theme.
+ *
+ * One palette for the whole site: the landing page, the public pages, the
+ * sign-in pages and the dashboards. Every scope — `.landing`, `.studio`,
+ * `.dash` and `.ros-landing` — reads these tokens, so a colour can never
+ * mean two different things on two different pages.
+ *
+ * The palette is the ROS landing design: a warm cream page, a deep forest
+ * green for actions and links, mint for highlights and warm sand for the
+ * lines between things.
+ */
+
+:root {
+  /* The core palette. */
+  --ros-cream: #f9f5ef;
+  --ros-surface: #fffcf7;
+  --ros-ink: #1c1e1d;
+  --ros-muted: #565b58;
+  --ros-forest: #22524c;
+  --ros-forest-deep: #173b36;
+  --ros-mint: #8ddbd2;
+  --ros-mint-soft: #dcf4f1;
+  --ros-sun: #ffdf6e;
+  --ros-sun-soft: #fff2c4;
+  --ros-line: #e7e0d5;
+  --ros-line-strong: #cfcaba;
+  --ros-warm: #f4efe6;
+
+  /* The state colours, tuned to sit beside the warm palette. */
+  --ros-danger: #b8322a;
+  --ros-danger-bg: #fbe6e4;
+  --ros-danger-fg: #8f241e;
+  --ros-warning-bg: #fff2c4;
+  --ros-warning-fg: #7a5a00;
+  --ros-info-bg: #dcf4f1;
+  --ros-info-fg: #173b36;
+  --ros-success-bg: #dcf4f1;
+  --ros-success-fg: #173b36;
+
+  /* The accent colours used by the feature and provider cards. */
+  --ros-blue: #1e2a9c;
+  --ros-orange: #e94e1b;
+  --ros-purple: #5b21b6;
+  --ros-brown: #bc7f4a;
+
+  /* Shape language. The landing page uses 10px buttons, 18px cards and
+     rounded photo frames. Only real pills use the full round. */
+  --ros-radius-control: 10px;
+  --ros-radius-surface: 18px;
+  --ros-radius-photo: 12px;
+}
+
+/*
+ * The shared landing design tokens.
+ *
+ * These are the names the shared `.l-*` classes and the scope files use, so
+ * a single change here reaches every page.
+ */
+.landing,
+.studio,
+.dash,
+.ros-landing {
+  /* The alias the landing markup uses, pointing at the one site font. */
+  --font-landing: var(--font-studio-sans);
+  --font-landing-serif: var(--font-studio-serif);
+
+  --l-bg: var(--ros-cream);
+  --l-surface: var(--ros-surface);
+  --l-ink: var(--ros-ink);
+  --l-mut: var(--ros-muted);
+  --l-muted: var(--ros-muted);
+  --l-ros-green: var(--ros-forest);
+  --l-ros-green-fg: var(--ros-surface);
+  --l-forest-deep: var(--ros-forest-deep);
+  --l-teal: var(--ros-mint);
+  --l-line: var(--ros-line);
+  --l-yellow: var(--ros-sun);
+  --l-brown: var(--ros-brown);
+
+  --l-blue: var(--ros-blue);
+  --l-orange: var(--ros-orange);
+  --l-green: var(--ros-forest);
+  --l-red: var(--ros-danger);
+  --l-purple: var(--ros-purple);
+
+  --l-radius-pill: 999px;
+  --l-radius-card: 18px;
+  --l-radius-panel: 14px;
+
+  /* The application tokens, used by the Tailwind utilities and the shared
+     components. */
+  --color-paper: var(--ros-cream);
+  --color-ink: var(--ros-ink);
+  --color-surface: var(--ros-surface);
+
+  --color-line: var(--ros-line);
+  --color-line-strong: var(--ros-line-strong);
+  --color-muted: var(--ros-muted);
+
+  --color-primary: var(--ros-forest);
+  --color-primary-hover: var(--ros-forest-deep);
+  --color-primary-fg: var(--ros-surface);
+  --color-accent: var(--ros-sun);
+  --color-accent-fg: var(--ros-ink);
+
+  --color-success: var(--ros-forest);
+  --color-success-bg: var(--ros-success-bg);
+  --color-success-fg: var(--ros-success-fg);
+  --color-danger: var(--ros-danger);
+  --color-danger-bg: var(--ros-danger-bg);
+  --color-danger-fg: var(--ros-danger-fg);
+  --color-warning-bg: var(--ros-warning-bg);
+  --color-warning-fg: var(--ros-warning-fg);
+  --color-info-bg: var(--ros-info-bg);
+  --color-info-fg: var(--ros-info-fg);
+
+  --color-slate-100: var(--ros-warm);
+  --color-slate-200: var(--ros-line);
+  --color-slate-400: var(--ros-line-strong);
+  --color-slate-500: var(--ros-muted);
+  --color-slate-600: var(--ros-ink);
+
+  /* Older aliases, still referenced by a few components. */
+  --color-denim-700: var(--ros-forest);
+  --color-denim-800: var(--ros-forest-deep);
+  --color-thread-100: var(--ros-sun-soft);
+  --color-thread-400: var(--ros-sun);
+  --color-thread-700: var(--ros-warning-fg);
+  --color-mend-100: var(--ros-mint-soft);
+  --color-mend-600: var(--ros-forest);
+  --color-mend-800: var(--ros-forest-deep);
+  --color-patch-100: var(--ros-danger-bg);
+  --color-patch-600: var(--ros-danger);
+  --color-patch-800: var(--ros-danger-fg);
+  --color-info-100: var(--ros-mint-soft);
+
+  --radius-control: var(--ros-radius-control);
+  --radius-surface: var(--ros-radius-surface);
+  --radius-photo: var(--ros-radius-photo);
+
+  --shadow-overlay: 0 12px 32px rgb(28 30 29 / 0.14);
+}
+
+/*
+ * The shared buttons.
+ *
+ * One definition for every scope, in the landing page's style: a flat forest
+ * green action, a warm outlined secondary, and a quiet text button. The
+ * offset-shadow buttons belong to the previous design, so they are gone.
+ */
+:is(.landing, .studio, .dash, .ros-landing) .btn {
+  border: 1px solid transparent;
+  border-radius: var(--ros-radius-control);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="primary"] {
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.14);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: 0 6px 16px -8px rgb(34 82 76 / 0.55);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="accent"] {
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.12);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="accent"]:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="secondary"] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="secondary"]:hover:not(:disabled) {
+  background: var(--color-info-bg);
+  color: var(--color-ink);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="destructive"] {
+  background: var(--color-danger);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.12);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="destructive"]:hover:not(:disabled) {
+  background: var(--color-danger-fg);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="quiet"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn[data-variant="quiet"]:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  color: var(--color-primary-hover);
+}
+
+:is(.landing, .studio, .dash, .ros-landing) .btn:disabled {
+  border-color: var(--color-slate-200);
+  background: var(--color-slate-100);
+  color: var(--color-slate-500);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}

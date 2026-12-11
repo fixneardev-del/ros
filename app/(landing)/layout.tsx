@@ -1,26 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Inter, Instrument_Serif } from "next/font/google";
 import { getSessionContext } from "@/lib/permissions";
+import { siteFontClasses } from "@/lib/fonts";
 import { getSupportEmail } from "@/lib/data/settings";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { AnalyticsPageViews } from "@/components/mend/analytics";
 import "@/app/design-system.css";
 import "@/app/ros-landing.css";
-
-const inter = Inter({
-  variable: "--font-landing",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const serif = Instrument_Serif({
-  variable: "--font-landing-serif",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -55,7 +42,7 @@ export default async function LandingLayout({
   const supportEmail = await getSupportEmail();
 
   return (
-    <div className={`landing ${inter.variable} ${serif.variable}`}>
+    <div className={`landing ${siteFontClasses}`}>
       <Suspense fallback={null}>
         <AnalyticsPageViews />
       </Suspense>

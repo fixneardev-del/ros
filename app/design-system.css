@@ -7,27 +7,7 @@
  */
 
 .landing {
-  --l-bg: #ffffff;
-  --l-ink: #111111;
-  --l-mut: #666666;
-  /* Interim ROS green. Replace this token when the client supplies the exact
-     brand colour from the official logo. */
-  --l-ros-green: #2fae6b;
-  --l-ros-green-fg: #111111;
-  --l-teal: var(--l-ros-green);
-  --l-line: #e7e7e0;
-  --l-yellow: #facc15;
-  --l-brown: #bc7f4a;
-
-  --l-blue: #1e2a9c;
-  --l-orange: #e94e1b;
-  --l-green: #2fae6b;
-  --l-red: #e91e4d;
-  --l-purple: #5b21b6;
-
-  --l-radius-pill: 999px;
-  --l-radius-card: 18px;
-  --l-radius-panel: 14px;
+  /* The colours come from app/theme.css, which every scope shares. */
 
   background: var(--l-bg);
   color: var(--l-ink);
@@ -273,62 +253,56 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 8px 16px;
-  border-radius: var(--l-radius-pill);
-  border: 2px solid var(--l-ink);
-  background: #ffffff;
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--l-line-strong);
+  background: var(--l-surface);
   color: var(--l-ink);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--l-teal);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
 }
 
 .l-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--l-teal);
+  transform: translateY(-1px);
+  background: var(--l-teal);
 }
 
 .l-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--l-teal);
+  transform: translateY(0);
 }
 
 .l-btn:focus-visible {
-  outline: 3px solid var(--l-ink);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--l-yellow);
+  outline: 2px solid var(--l-ros-green);
+  outline-offset: 3px;
 }
 
 .l-btn-dark {
-  background: var(--l-ink);
-  color: #ffffff;
-  box-shadow: 0 3px 0 var(--l-teal);
+  background: var(--l-ros-green);
+  border-color: var(--l-ros-green);
+  color: var(--l-ros-green-fg);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.14);
 }
 
 .l-btn-dark:hover {
-  box-shadow: 0 5px 0 var(--l-teal);
-}
-
-.l-btn-dark:active {
-  box-shadow: 0 1px 0 var(--l-teal);
+  background: var(--l-forest-deep, #173b36);
 }
 
 .l-btn-teal {
   background: var(--l-ros-green);
+  border-color: var(--l-ros-green);
   color: var(--l-ros-green-fg);
-  box-shadow: 0 3px 0 var(--l-ink);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.14);
 }
 
 .l-btn-teal:hover {
-  box-shadow: 0 5px 0 var(--l-ink);
-}
-
-.l-btn-teal:active {
-  box-shadow: 0 1px 0 var(--l-ink);
+  background: var(--l-forest-deep, #173b36);
 }
 
 .l-btn-lg {

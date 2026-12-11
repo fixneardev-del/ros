@@ -136,7 +136,11 @@ export interface CommunityPost {
   body: string;
   kind: "question" | "tip" | "experience";
   postcode_district: string | null;
+  /** The pilot district the post came from. */
+  district: string | null;
   is_hidden: boolean;
+  /** A pinned post stays at the top of the community feed. */
+  is_pinned: boolean;
   created_at: string;
   updated_at: string;
 }

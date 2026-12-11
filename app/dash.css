@@ -13,84 +13,10 @@
  */
 
 .dash {
-  /* Landing design tokens, repeated here so the shared `.l-*` classes work in
-     this scope as well as on the landing page. */
-  --l-bg: #ffffff;
-  --l-ink: #111111;
-  --l-mut: #666666;
-  /* Interim ROS green. Replace this token when the client supplies the exact
-     brand colour from the official logo. */
-  --l-ros-green: #2fae6b;
-  --l-ros-green-fg: #111111;
-  --l-teal: var(--l-ros-green);
-  --l-line: #e7e7e0;
-  --l-yellow: #facc15;
-  --l-brown: #bc7f4a;
-
-  --l-blue: #1e2a9c;
-  --l-orange: #e94e1b;
-  --l-green: #2fae6b;
-  --l-red: #e91e4d;
-  --l-purple: #5b21b6;
-
-  --l-radius-pill: 999px;
-  --l-radius-card: 18px;
-  --l-radius-panel: 14px;
-
-  /* Application tokens used by Tailwind utilities and shared components. */
-  --color-paper: #ffffff;
-  --color-ink: #111111;
-  --color-surface: #ffffff;
-
-  --color-line: #e7e7e0;
-  --color-line-strong: #111111;
-  --color-muted: #666666;
-
-  --color-primary: #2fae6b;
-  --color-primary-hover: #238b52;
-  --color-primary-fg: #111111;
-  --color-accent: #facc15;
-  --color-accent-fg: #111111;
-
-  --color-success: #2fae6b;
-  --color-success-bg: #eaf8f0;
-  --color-success-fg: #14643c;
-  --color-danger: #e91e4d;
-  --color-danger-bg: #fdecef;
-  --color-danger-fg: #8f0f30;
-  --color-warning-bg: #fef6d8;
-  --color-warning-fg: #7a5a00;
-  --color-info-bg: #eaf8f0;
-  --color-info-fg: #14643c;
-
-  --color-slate-100: #f2f2ec;
-  --color-slate-200: #e7e7e0;
-  --color-slate-400: #a3a39b;
-  --color-slate-500: #7a7a73;
-  --color-slate-600: #666666;
-
-  /* Older aliases still referenced by a few shared components. */
-  --color-denim-700: #2fae6b;
-  --color-denim-800: #238b52;
-  --color-thread-100: #fef6d8;
-  --color-thread-400: #facc15;
-  --color-thread-700: #7a5a00;
-  --color-mend-100: #eaf8f0;
-  --color-mend-600: #2fae6b;
-  --color-mend-800: #14643c;
-  --color-patch-100: #fdecef;
-  --color-patch-600: #e91e4d;
-  --color-patch-800: #8f0f30;
-  --color-info-100: #eaf8f0;
+  /* The colours come from app/theme.css, which every scope shares. */
 
   --font-display: var(--font-studio-sans), Inter, system-ui, sans-serif;
   --font-sans: var(--font-studio-sans), Inter, system-ui, sans-serif;
-
-  --radius-control: 999px;
-  --radius-surface: 18px;
-  --radius-photo: 12px;
-
-  --shadow-overlay: 0 12px 32px rgb(17 17 17 / 0.14);
 
   display: flex;
   flex-direction: column;
@@ -329,7 +255,7 @@
   align-items: center;
   margin-left: 2px;
   padding: 3px 8px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-ink);
   color: #ffffff;
@@ -402,7 +328,7 @@
   gap: 2px;
   margin-left: 4px;
   padding: 3px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-slate-100);
 }
@@ -437,7 +363,7 @@
   gap: 7px;
   min-height: 40px;
   padding: 0 16px;
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   font-size: 13px;
   font-weight: 700;
@@ -453,29 +379,29 @@
 .dash-action-primary {
   background: var(--color-primary);
   color: var(--color-primary-fg);
-  box-shadow: 0 3px 0 var(--color-ink);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.14);
 }
 
 .dash-action-primary:hover {
   transform: translateY(-2px);
   background: var(--color-primary-hover);
-  box-shadow: 0 5px 0 var(--color-ink);
+  box-shadow: 0 6px 16px -8px rgb(34 82 76 / 0.55);
 }
 
 .dash-action-primary:active {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--color-ink);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.14);
 }
 
 .dash-action-light {
   background: #ffffff;
   color: var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-primary);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.12);
 }
 
 .dash-action-light:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--color-primary);
+  box-shadow: 0 6px 16px -8px rgb(34 82 76 / 0.55);
 }
 
 .dash-action-light:active {
@@ -489,7 +415,7 @@
   width: 36px;
   height: 36px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
   background: var(--color-success-bg);
   color: var(--color-success-fg);
@@ -513,7 +439,7 @@
   width: 38px;
   height: 38px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
   background: #ffffff;
   color: var(--color-ink);
@@ -539,7 +465,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-accent);
   box-shadow: 2px 2px 0 var(--color-ink);
@@ -571,7 +497,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
   background: #ffffff;
   color: var(--color-ink);
@@ -595,7 +521,7 @@
   z-index: 60;
   min-width: 240px;
   padding: 10px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--l-radius-panel);
   background: #ffffff;
   box-shadow: 5px 5px 0 var(--color-ink);
@@ -673,7 +599,7 @@
 .dash .tag,
 .dash .rounded-surface.bg-surface {
   background: var(--color-surface);
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-surface);
 }
 
@@ -816,10 +742,10 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 14px 16px;
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-surface);
-  box-shadow: 4px 4px 0 var(--color-ink);
+  box-shadow: 0 10px 30px -22px rgb(28 30 29 / 0.35);
   color: var(--color-ink);
   text-decoration: none;
   transition:
@@ -829,7 +755,7 @@
 
 a.dash-kpi:hover {
   transform: translateY(-4px);
-  box-shadow: 6px 6px 0 var(--color-ink);
+  box-shadow: 0 14px 36px -26px rgb(28 30 29 / 0.4);
 }
 
 .dash-kpi-top {
@@ -853,7 +779,7 @@ a.dash-kpi:hover {
   width: 30px;
   height: 30px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
 }
 
@@ -928,7 +854,7 @@ a.dash-kpi:hover {
   align-items: center;
   gap: 6px;
   padding: 0 14px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   color: var(--color-ink);
   font-size: 13px;
@@ -951,13 +877,13 @@ a.dash-kpi:hover {
 .dash-tabs a:hover {
   background: var(--color-slate-100);
   color: var(--color-success-fg);
-  box-shadow: 0 3px 0 var(--color-primary);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.12);
 }
 
 .dash-tabs a[aria-current="page"] {
   background: var(--color-ink);
   color: #ffffff;
-  box-shadow: 0 3px 0 var(--color-primary);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.12);
 }
 
 .dash-tabs svg {
@@ -972,7 +898,7 @@ a.dash-kpi:hover {
   flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-slate-100);
 }
@@ -1029,7 +955,7 @@ a.dash-kpi:hover {
   align-items: center;
   gap: 8px;
   padding: 4px 4px 4px 14px;
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   transition:
@@ -1121,10 +1047,10 @@ a.dash-kpi:hover {
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
-  border: 2px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-surface);
   background: var(--color-surface);
-  box-shadow: 4px 4px 0 var(--color-ink);
+  box-shadow: 0 10px 30px -22px rgb(28 30 29 / 0.35);
 }
 
 .dash-avatar-lg {
@@ -1133,7 +1059,7 @@ a.dash-kpi:hover {
   width: 48px;
   height: 48px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
   background: var(--color-success-bg);
   color: var(--color-success-fg);
@@ -1164,7 +1090,7 @@ a.dash-kpi:hover {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-slate-100);
   color: var(--color-ink);
@@ -1310,108 +1236,12 @@ a.dash-kpi:hover {
 
 /* The landing button: a pill with a 2px ink outline and a hard offset
    shadow that deepens on hover. */
-.dash .btn {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-control);
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 3px 0 var(--color-primary);
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-
-.dash .btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--color-primary);
-}
-
-.dash .btn:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--color-primary);
-}
-
-.dash .btn[data-variant="primary"] {
-  background: var(--color-primary);
-  color: var(--color-primary-fg);
-  box-shadow: 0 3px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="primary"]:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="primary"]:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="secondary"] {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: 0 3px 0 var(--color-primary);
-}
-
-.dash .btn[data-variant="secondary"]:hover:not(:disabled) {
-  background: var(--color-info-bg);
-  box-shadow: 0 5px 0 var(--color-primary);
-}
-
-.dash .btn[data-variant="accent"] {
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  box-shadow: 0 3px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="accent"]:hover:not(:disabled) {
-  background: #f5c000;
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="destructive"] {
-  background: var(--color-danger-fg);
-  color: #ffffff;
-  box-shadow: 0 3px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="destructive"]:hover:not(:disabled) {
-  background: #720c26;
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-
-.dash .btn[data-variant="quiet"] {
-  border-color: transparent;
-  background: transparent;
-  /* Quiet buttons are text, so they use the deep green that clears AA. */
-  color: var(--color-success-fg);
-  box-shadow: none;
-}
-
-.dash .btn[data-variant="quiet"]:hover:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-  color: #0f4d2e;
-}
-
-.dash .btn:disabled {
-  border-color: var(--color-slate-400);
-  background: var(--color-slate-200);
-  color: var(--color-slate-500);
-  box-shadow: none;
-  transform: none;
-  cursor: not-allowed;
-}
-
 /* Badges --------------------------------------------------------------- */
 
 .dash .badge {
   gap: 5px;
   padding: 4px 10px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   font-size: 11px;
@@ -1431,7 +1261,7 @@ a.dash-kpi:hover {
 .dash select,
 .dash textarea {
   min-height: 40px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background-color: var(--color-surface);
   color: var(--color-ink);
@@ -1658,7 +1488,7 @@ a.dash-kpi:hover {
 }
 a.dash-admin-stat:hover {
   border-color: var(--color-primary);
-  box-shadow: 0 3px 0 var(--color-primary);
+  box-shadow: 0 1px 2px rgb(23 17 79 / 0.12);
 }
 .dash-admin-stat-label {
   font-size: 12px;

@@ -169,15 +169,20 @@ export function AdminTable({
   headers,
   rows,
   emptyMessage,
+  minWidth = 520,
 }: {
   caption: string;
   headers: string[];
   rows: Array<Array<{ value: string | number; emphasis?: boolean }>>;
   emptyMessage: string;
+  minWidth?: number;
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] border-collapse text-sm">
+      <table
+        className="w-full border-collapse text-sm"
+        style={{ minWidth }}
+      >
         <caption className="pb-3 text-left text-sm font-bold">{caption}</caption>
         <thead>
           <tr className="border-b border-line text-left">

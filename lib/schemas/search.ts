@@ -13,7 +13,7 @@ export const waitlistSchema = z.object({
 });
 
 export const reportSchema = z.object({
-  targetType: z.enum(["provider", "job"]),
+  targetType: z.enum(["provider", "job", "community_post"]),
   targetId: z.uuid("Choose something to report."),
   reason: z
     .string()

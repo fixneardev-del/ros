@@ -1,20 +1,22 @@
 /* ProIntro-inspired landing design, adapted for ROS content/brand. */
 .ros-landing {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-hand: "Caveat", ui-serif, cursive;
-  --color-cream: #f9f5ef;
-  --color-surface: #fffcf7;
-  --color-ink: #1c1e1d;
-  --color-muted: #565b58;
-  --color-forest: #22524c;
-  --color-forest-deep: #173b36;
-  --color-mint: #8ddbd2;
-  --color-mint-soft: #dcf4f1;
-  --color-sun: #ffdf6e;
-  --color-sun-soft: #fff2c4;
-  --color-line: #e7e0d5;
-  --color-line-strong: #cfcaba;
-  --color-warm: #f4efe6;
+  /* The palette comes from app/theme.css. The names here are kept because
+     the landing markup reads them. */
+  --font-sans: var(--font-studio-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-studio-serif), ui-serif, cursive;
+  --color-cream: var(--ros-cream);
+  --color-surface: var(--ros-surface);
+  --color-ink: var(--ros-ink);
+  --color-muted: var(--ros-muted);
+  --color-forest: var(--ros-forest);
+  --color-forest-deep: var(--ros-forest-deep);
+  --color-mint: var(--ros-mint);
+  --color-mint-soft: var(--ros-mint-soft);
+  --color-sun: var(--ros-sun);
+  --color-sun-soft: var(--ros-sun-soft);
+  --color-line: var(--ros-line);
+  --color-line-strong: var(--ros-line-strong);
+  --color-warm: var(--ros-warm);
   --color-navy: #17114f;
   background-color: var(--color-cream);
   color: var(--color-ink);
@@ -25,26 +27,26 @@
 .ros-landing ::selection { background: var(--color-mint); color: var(--color-ink); }
 .ros-landing h1,.ros-landing h2,.ros-landing h3,.ros-landing h4 { font-weight: 800; letter-spacing: -0.028em; line-height: 1.08; text-wrap: balance; }
 .ros-landing :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
-.ros-landing .wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 22px; }
-@media (min-width: 768px) { .ros-landing .wrap { padding-inline: 40px; } }
-.ros-landing .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; font-size:15px; font-weight:600; line-height:1.2; cursor:pointer; transition: background-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease,border-color .18s ease; white-space:nowrap; text-decoration:none; }
-.ros-landing .btn:active { transform: translateY(1px); }
-.ros-landing .btn-primary { background: var(--color-forest); color: var(--color-surface); min-height:50px; padding:15px 22px; box-shadow:0 1px 2px rgba(23,17,79,.14); }
-.ros-landing .btn-primary:hover { background: var(--color-forest-deep); box-shadow:0 6px 18px -8px rgba(34,82,76,.6); }
-.ros-landing .btn-outline { border:1px solid var(--color-ink); color:var(--color-ink); background:transparent; min-height:42px; padding:9px 16px; font-size:14px; }
-.ros-landing .btn-outline:hover { background: var(--color-ink); color: var(--color-surface); }
-.ros-landing .btn-link { color: var(--color-ink); font-weight:600; text-decoration: underline; text-underline-offset:4px; text-decoration-thickness:1.5px; min-height:44px; display:inline-flex; align-items:center; }
-.ros-landing .btn-link:hover { text-decoration-thickness:2.5px; }
-.ros-landing .pill { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--color-line); background: var(--color-surface); border-radius:999px; padding:5px 11px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--color-muted); }
-.ros-landing .hairline { border-color: var(--color-line); }
+:is(.ros-landing, .studio, .dash) .wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 22px; }
+@media (min-width: 768px) { :is(.ros-landing, .studio, .dash) .wrap { padding-inline: 40px; } }
+:is(.ros-landing, .studio, .dash) .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; font-size:15px; font-weight:600; line-height:1.2; cursor:pointer; transition: background-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease,border-color .18s ease; white-space:nowrap; text-decoration:none; }
+:is(.ros-landing, .studio, .dash) .btn:active { transform: translateY(1px); }
+:is(.ros-landing, .studio, .dash) .btn-primary { background: var(--color-forest); color: var(--color-surface); min-height:50px; padding:15px 22px; box-shadow:0 1px 2px rgba(23,17,79,.14); }
+:is(.ros-landing, .studio, .dash) .btn-primary:hover { background: var(--color-forest-deep); box-shadow:0 6px 18px -8px rgba(34,82,76,.6); }
+:is(.ros-landing, .studio, .dash) .btn-outline { border:1px solid var(--color-ink); color:var(--color-ink); background:transparent; min-height:42px; padding:9px 16px; font-size:14px; }
+:is(.ros-landing, .studio, .dash) .btn-outline:hover { background: var(--color-ink); color: var(--color-surface); }
+:is(.ros-landing, .studio, .dash) .btn-link { color: var(--color-ink); font-weight:600; text-decoration: underline; text-underline-offset:4px; text-decoration-thickness:1.5px; min-height:44px; display:inline-flex; align-items:center; }
+:is(.ros-landing, .studio, .dash) .btn-link:hover { text-decoration-thickness:2.5px; }
+:is(.ros-landing, .studio, .dash) .pill { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--color-line); background: var(--color-surface); border-radius:999px; padding:5px 11px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--color-muted); }
+:is(.ros-landing, .studio, .dash) .hairline { border-color: var(--color-line); }
 
 /* marker underline */
-.ros-landing .mark { position:relative; display:inline-block; white-space:nowrap; z-index:0; }
-.ros-landing .mark::after { content:""; position:absolute; z-index:-1; left:-0.07em; right:-0.05em; bottom:0.01em; height:.34em; background: var(--color-mint); border-radius: .55em .2em .6em .3em / .35em .6em .3em .5em; transform: rotate(-1.4deg); transform-origin:left center; }
-.ros-landing .mark-sun::after { background: var(--color-sun); }
+:is(.ros-landing, .studio, .dash) .mark { position:relative; display:inline-block; white-space:nowrap; z-index:0; }
+:is(.ros-landing, .studio, .dash) .mark::after { content:""; position:absolute; z-index:-1; left:-0.07em; right:-0.05em; bottom:0.01em; height:.34em; background: var(--color-mint); border-radius: .55em .2em .6em .3em / .35em .6em .3em .5em; transform: rotate(-1.4deg); transform-origin:left center; }
+:is(.ros-landing, .studio, .dash) .mark-sun::after { background: var(--color-sun); }
 
 /* reveal */
-.ros-landing .reveal { opacity:1; transform:none; } /* keep visible by default (no JS observer needed) */
+:is(.ros-landing, .studio, .dash) .reveal { opacity:1; transform:none; } /* keep visible by default (no JS observer needed) */
 
 /* phone chrome */
 .ros-landing .phone { background: var(--color-ink); border-radius: 46px 46px 0 0; padding: 8px 8px 0; box-shadow: 0 40px 70px -40px rgba(28,30,29,.45), 0 2px 8px rgba(28,30,29,.12); position:relative; }
@@ -64,15 +66,15 @@
 .ros-landing .battery::after { content:""; position:absolute; right:-3px; top:2px; width:2px; height:3px; background:currentColor; border-radius:0 1px 1px 0; }
 
 /* FAQ accordion */
-.ros-landing .acc-panel { display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s ease; }
-.ros-landing .acc-panel[data-open="true"] { grid-template-rows:1fr; }
-.ros-landing .acc-panel > div { overflow:hidden; }
+:is(.ros-landing, .studio, .dash) .acc-panel { display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s ease; }
+:is(.ros-landing, .studio, .dash) .acc-panel[data-open="true"] { grid-template-rows:1fr; }
+:is(.ros-landing, .studio, .dash) .acc-panel > div { overflow:hidden; }
 
 /* small utility */
-.ros-landing .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
-.ros-landing .no-scrollbar::-webkit-scrollbar { display:none; }
+:is(.ros-landing, .studio, .dash) .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+:is(.ros-landing, .studio, .dash) .no-scrollbar::-webkit-scrollbar { display:none; }
 
 /* Trustpilot widget: the TrustBox script replaces the markup inside this
    container, so it needs a width and a little room to breathe. */
-.ros-landing .trustpilot-widget { width:100%; min-height:160px; }
-.ros-landing .trustpilot-widget a { color: var(--color-ink); font-weight:600; }
+:is(.ros-landing, .studio, .dash) .trustpilot-widget { width:100%; min-height:160px; }
+:is(.ros-landing, .studio, .dash) .trustpilot-widget a { color: var(--color-ink); font-weight:600; }

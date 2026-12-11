@@ -9,9 +9,12 @@ import { SubmitButton } from "@/components/mend/submit-button";
 export function ReportForm({
   targetType,
   targetId,
+  label,
 }: {
-  targetType: "provider" | "job";
+  targetType: "provider" | "job" | "community_post";
   targetId: string;
+  /** What the reader is reporting, when the default wording does not fit. */
+  label?: string;
 }) {
   const [state, action] = useActionState(reportContent, null);
   const reasonId = useId();
@@ -19,7 +22,7 @@ export function ReportForm({
   return (
     <details className="s-panel rounded-surface border border-line bg-surface p-4">
       <summary className="cursor-pointer text-sm font-bold text-muted">
-        Report this {targetType}
+        {label ? `Report this ${label}` : `Report this ${targetType.replace("_", " ")}`}
       </summary>
       <form action={action} className="mt-4 space-y-4">
         <FormMessage
