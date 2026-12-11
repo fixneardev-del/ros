@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import type { RatingSummary } from "@/lib/ranking";
 import type { Review } from "@/lib/types";
 
 export type ReviewWithAuthor = Review & {
@@ -64,4 +65,51 @@ export async function getReviewsForJob(jobId: string): Promise<Review[]> {
   if (error) return [];
 
   return (data ?? []) as Review[];
+}
+
+/**
+ * The rating summary for several providers at once, so the search results can
+ * be ordered without one query per provider.
+ */
+export async function getProviderRatingSummaries(
+  providerIds: string[],
+): Promise<Map<string, RatingSummary>> {
+  const summaries = new Map<string, RatingSummary>();
+
+  if (providerIds.length === 0) return summaries;
+
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("reviewee_id, rating")
+    .in("reviewee_id", providerIds);
+
+  if (error) return summaries;
+
+  const totals = new Map<string, { sum: number; count: number }>();
+
+  for (const row of (data ?? []) as { reviewee_id: string; rating: number }[]) {
+    const rating = Number(row.rating);
+    if (!Number.isFinite(rating)) continue;
+
+    const current = totals.get(row.reviewee_id) ?? { sum: 0, count: 0 };
+    current.sum += rating;
+    current.count += 1;
+    totals.set(row.reviewee_id, current);
+  }
+
+  for (const providerId of providerIds) {
+    const total = totals.get(providerId);
+    if (!total) {
+      summaries.set(providerId, { average: null, count: 0 });
+      continue;
+    }
+
+    summaries.set(providerId, {
+      average: Math.round((total.sum / total.count) * 10) / 10,
+      count: total.count,
+    });
+  }
+
+  return summaries;
 }

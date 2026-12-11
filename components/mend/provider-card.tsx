@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { MapPin, Star } from "lucide-react";
 import type { SearchProvider } from "@/lib/types";
 import { providerPhotoUrl } from "@/lib/storage";
 import { formatPrice } from "@/lib/format";
+import type { RatingSummary } from "@/lib/ranking";
 
 function initials(name: string) {
   return name
@@ -16,11 +17,14 @@ function initials(name: string) {
 export function ProviderCard({
   provider,
   categoryName,
+  rating,
 }: {
   provider: SearchProvider;
   categoryName: string;
+  rating?: RatingSummary;
 }) {
   const photo = providerPhotoUrl(provider.photo_path);
+  const hasRating = Boolean(rating && rating.count > 0 && rating.average !== null);
 
   return (
     <Link
@@ -48,6 +52,21 @@ export function ProviderCard({
       <div>
         <h3 className="text-lg font-bold">{provider.display_name}</h3>
         <p className="mt-1 text-sm text-muted">{categoryName}</p>
+
+        {hasRating ? (
+          <p className="mt-2 flex items-center gap-1.5 text-sm">
+            <Star className="size-4 shrink-0 fill-primary text-primary" aria-hidden />
+            <span className="font-bold tabular-nums text-foreground">
+              {rating?.average?.toFixed(1)}
+            </span>
+            <span className="text-muted">
+              ({rating?.count} review{rating?.count === 1 ? "" : "s"})
+            </span>
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">No reviews yet</p>
+        )}
+
         <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
           <MapPin className="size-4 shrink-0" aria-hidden />
           {provider.service_districts.join(", ")}

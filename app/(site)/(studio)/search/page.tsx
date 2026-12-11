@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Search, Star } from "lucide-react";
 import { checkPostcode } from "@/lib/actions/search";
 import {
   getCategories,
@@ -10,6 +10,8 @@ import {
 } from "@/lib/data/categories";
 import { topLevelCategories } from "@/lib/category-utils";
 import { searchProviders } from "@/lib/data/providers";
+import { getProviderRatingSummaries } from "@/lib/data/reviews";
+import { RANKING_EXPLANATION, rankProviders } from "@/lib/ranking";
 import type { SearchProvider } from "@/lib/types";
 import { SearchForm } from "@/components/mend/search-form";
 import { ProviderCard } from "@/components/mend/provider-card";
@@ -163,12 +165,19 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const children = await getCategoryAndChildren(category.id);
-  const providers = (await searchProviders(
+  const matched = (await searchProviders(
     category.id,
     children?.ids.filter((id) => id !== category.id) ?? [],
     postcodeCheck.district ?? "",
     query,
   )) as unknown as SearchProvider[];
+
+  // The results are ordered by the review score, so the best reviewed
+  // provider in the area is the first one a customer reads.
+  const ratings = await getProviderRatingSummaries(
+    matched.map((provider) => provider.user_id),
+  );
+  const providers = rankProviders(matched, ratings);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
@@ -215,15 +224,22 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
         <StitchLine className="mt-4 w-24" />
 
         {providers.length > 0 ? (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            {providers.map((provider) => (
-              <ProviderCard
-                key={provider.user_id}
-                provider={provider}
-                categoryName={category.name}
-              />
-            ))}
-          </div>
+          <>
+            <p className="mt-4 flex items-start gap-2 text-sm text-muted">
+              <Star className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              {RANKING_EXPLANATION}
+            </p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              {providers.map((provider) => (
+                <ProviderCard
+                  key={provider.user_id}
+                  provider={provider}
+                  categoryName={category.name}
+                  rating={ratings.get(provider.user_id)}
+                />
+              ))}
+            </div>
+          </>
         ) : (
           <EmptyState
             title={
