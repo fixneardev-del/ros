@@ -17,10 +17,33 @@ import {
   Wrench,
 } from "lucide-react";
 import { RosFaq } from "@/components/landing/ros-faq";
+import { TrustpilotCard } from "@/components/landing/trustpilot";
 import MagicBento from "@/components/ui/magic-bento";
 
 const trustpilotUrl = process.env.NEXT_PUBLIC_TRUSTPILOT_URL ?? "https://uk.trustpilot.com/";
 const trustpilotScore = process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE;
+// The TrustBox widget needs a business unit id. Without it the page falls back
+// to a plain link so we never show an empty box or an invented score.
+const trustpilotBusinessUnitId = process.env.NEXT_PUBLIC_TRUSTPILOT_BUSINESS_UNIT_ID ?? null;
+const trustpilotTemplateId = process.env.NEXT_PUBLIC_TRUSTPILOT_TEMPLATE_ID ?? null;
+
+const trustPoints = [
+  {
+    Icon: BadgeCheck,
+    title: "Providers are approved before they can send offers",
+    body: "Every provider applies with their details, services and areas. An admin reviews the application first.",
+  },
+  {
+    Icon: Star,
+    title: "Ratings and reviews after every completed job",
+    body: "Customers and providers rate each other, so a rating always belongs to real work on ROS.",
+  },
+  {
+    Icon: ShieldCheck,
+    title: "Report anything that goes wrong",
+    body: "A job, an offer or a provider can be reported from the page, and the ROS team reviews every report.",
+  },
+];
 
 const checks = [
   "Verified local providers in Glasgow’s West End",
@@ -295,7 +318,7 @@ export default function LandingPage() {
             {trustpilotScore ? <>Rated <b className="font-bold text-[#1c1e1d]">{trustpilotScore}</b> on Trustpilot</> : <>Building trust in <b className="font-bold text-[#1c1e1d]">Glasgow’s West End</b></>}
           </span>
           <span className="text-[#cfcaba]" aria-hidden="true">|</span>
-          <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1c1e1d] underline underline-offset-4">See Trustpilot</a>
+          <a href="#trust" className="font-semibold text-[#1c1e1d] underline underline-offset-4">How we keep trust</a>
         </div>
       </div>
       {/* Problem */}
@@ -841,6 +864,46 @@ export default function LandingPage() {
                   rowSpan: 1,
                 },
               ]}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Trust */}
+      <section id="trust" className="border-b border-[#e7e0d5] bg-[#fffcf7] py-16 md:py-24">
+        <div className="wrap">
+          <div className="grid items-start gap-10 lg:grid-cols-[52%_48%] lg:gap-12">
+            <div>
+              <span className="pill">Trust</span>
+              <h2 className="mt-4 text-[30px] leading-[1.08] sm:text-[38px] lg:text-[44px]">
+                You can see what people say before you hire
+              </h2>
+              <p className="mt-4 max-w-[460px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
+                ROS is built so nobody has to hire blind. Providers are approved
+                before they can send offers, every completed job can be rated,
+                and anything that goes wrong can be reported.
+              </p>
+
+              <div className="mt-8 space-y-4">
+                {trustPoints.map((point) => (
+                  <div key={point.title} className="flex items-start gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#dcf4f1] text-[#22524c]">
+                      <point.Icon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[15px] font-bold text-[#1c1e1d]">{point.title}</p>
+                      <p className="mt-1 text-[14.5px] leading-relaxed text-[#565b58]">{point.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <TrustpilotCard
+              businessUnitId={trustpilotBusinessUnitId}
+              templateId={trustpilotTemplateId}
+              profileUrl={trustpilotUrl}
+              score={trustpilotScore ?? null}
             />
           </div>
         </div>

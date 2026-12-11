@@ -71,3 +71,8 @@
 /* small utility */
 .ros-landing .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
 .ros-landing .no-scrollbar::-webkit-scrollbar { display:none; }
+
+/* Trustpilot widget: the TrustBox script replaces the markup inside this
+   container, so it needs a width and a little room to breathe. */
+.ros-landing .trustpilot-widget { width:100%; min-height:160px; }
+.ros-landing .trustpilot-widget a { color: var(--color-ink); font-weight:600; }
