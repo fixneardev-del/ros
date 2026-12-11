@@ -22,7 +22,7 @@ const trustpilotUrl = process.env.NEXT_PUBLIC_TRUSTPILOT_URL ?? "https://uk.trus
 const trustpilotScore = process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE;
 
 const checks = [
-  "Verified local providers in Great Barr",
+  "Verified local providers in Glasgow’s West End",
   "Clear offers, no hidden fees",
   "Free for customers to post jobs",
 ];
@@ -49,7 +49,7 @@ const steps = [
   {
     pill: "Step 1",
     title: "Post your job",
-    body: "Tell us what you need, where you are in Great Barr (B42–B44), and when it suits you. It takes a couple of minutes.",
+    body: "Tell us what you need, your West End postcode, and when it suits you. It takes a couple of minutes.",
     kind: "post",
   },
   {
@@ -68,17 +68,17 @@ const steps = [
 
 const promises = [
   { icon: ShieldCheck, label: "Providers checked before approval" },
-  { icon: MapPin, label: "Local-first: Great Barr B42–B44" },
+  { icon: MapPin, label: "Local-first: Glasgow’s West End postcodes" },
   { icon: MessageSquare, label: "Clear offers in one dashboard" },
   { icon: BadgeCheck, label: "Reviews & complaints when needed" },
 ];
 
 
 const faqs = [
-  { q: "What is Repairs & Other Services (ROS)?", a: "ROS is a local service for Great Barr (B42–B44) that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent." },
+  { q: "What is Repairs & Other Services (ROS)?", a: "ROS is a local service for Glasgow’s West End that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent." },
   { q: "Is it free to post a job?", a: "Yes. Customers can post jobs for free and compare offers from local providers before choosing who to hire." },
   { q: "How are providers verified?", a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs." },
-  { q: "Which areas do you cover?", a: "The pilot covers Great Barr, Birmingham — postcodes B42, B43 and B44. We plan to expand after the pilot." },
+  { q: "Which areas do you cover?", a: "The pilot covers Glasgow’s West End and selected nearby areas. We work by postcode district and will expand after the pilot." },
   { q: "What happens after I post a job?", a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider." },
   { q: "Can I leave a review or make a complaint?", a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up." },
   { q: "Do I need an account?", a: "You can browse the site as a guest, but you’ll need an account to post a job, send offers, message through the platform, or manage your dashboard." },
@@ -126,7 +126,7 @@ function JobCardMock() {
           <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2 py-1 text-[7px] font-extrabold tracking-[0.14em] text-[#22524c]">ROS JOB</span>
           <div className="absolute bottom-3 left-3 right-3 text-white">
             <p className="text-[18px] leading-tight font-extrabold">Kitchen tap repair</p>
-            <p className="mt-1 text-[9px] text-white/80">Plumbing · Great Barr, B43</p>
+            <p className="mt-1 text-[9px] text-white/80">Plumbing · West End, G12</p>
           </div>
         </div>
         <div className="p-3">
@@ -136,7 +136,7 @@ function JobCardMock() {
           </div>
           <div className="mt-2 space-y-1.5">
             {[
-              { icon: MapPin, value: "B43 · Great Barr" },
+              { icon: MapPin, value: "G12 · West End" },
               { icon: Clock3, value: "This week" },
               { icon: MessageSquare, value: "Clear offers from verified providers" },
             ].map(({ icon: Icon, value }) => (
@@ -165,11 +165,11 @@ function MiniVisual({ kind }: { kind: "trust" | "quotes" | "record" }) {
       </div>
       <div className="flex items-center gap-2 border-b border-[#e7e0d5] px-3 py-2">
         <span className="grid h-5 w-5 place-items-center rounded-full bg-[#f4efe6] text-[8px] font-bold">R</span>
-        <span className="min-w-0"><b className="block truncate text-[10px] leading-tight font-bold">{kind === "trust" ? "Local search" : kind === "quotes" ? "Messages" : "Job history"}</b><small className="block truncate text-[8px] leading-tight text-[#565b58]">Great Barr</small></span>
+        <span className="min-w-0"><b className="block truncate text-[10px] leading-tight font-bold">{kind === "trust" ? "Local search" : kind === "quotes" ? "Messages" : "Job history"}</b><small className="block truncate text-[8px] leading-tight text-[#565b58]">West End</small></span>
       </div>
       <div className="space-y-2 p-3">
         {kind === "trust" && (<>
-          <p className="w-[82%] rounded-[10px] rounded-tl-[3px] bg-[#f4efe6] px-2.5 py-2 text-[9px] leading-snug">Need a plumber in B43 today. Any recommendations?</p>
+          <p className="w-[82%] rounded-[10px] rounded-tl-[3px] bg-[#f4efe6] px-2.5 py-2 text-[9px] leading-snug">Need a plumber in G12 today. Any recommendations?</p>
           <p className="ml-auto w-[84%] rounded-[10px] rounded-tr-[3px] bg-[#22524c] px-2.5 py-2 text-[9px] leading-snug text-white">Try this number… not sure if they&apos;re available.</p>
           <p className="flex items-center gap-1 pl-1 text-[8px] text-[#565b58]"><Search className="h-2.5 w-2.5" /> Still guessing who to trust</p>
         </>)}
@@ -202,13 +202,13 @@ export default function LandingPage() {
             <div className="relative z-10 pt-10 pb-3 md:border-r md:py-12 md:pr-10 lg:py-14" style={{ borderColor: "var(--color-line)" }}>
               <p className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-[#e7e0d5] bg-[#fffcf7]/80 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#565b58]">
                 <MapPin className="h-3.5 w-3.5 text-[#22524c]" />
-                Great Barr · B42–B44
+                Glasgow’s West End
               </p>
               <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[52px] xl:text-[58px]">
                 Local home help, <span className="mark">sorted properly</span>
               </h1>
               <p className="mt-5 max-w-[30em] text-[16.5px] leading-[1.55] text-[#565b58] md:text-[18px]">
-                Post a job in Great Barr and get offers from verified local providers. Compare, choose, and get it done — without the chasing.
+                Post a job in Glasgow’s West End and get offers from verified local providers. Compare, choose, and get it done — without the chasing.
               </p>
               <ul className="mt-6 grid gap-2.5 text-[15px] font-medium">
                 {checks.map((check) => (
@@ -245,14 +245,14 @@ export default function LandingPage() {
                     </span>
                     <span className="min-w-0">
                       <b className="block text-[12px] leading-tight font-bold text-[#1c1e1d]">Offer received</b>
-                      <small className="block truncate text-[10px] leading-tight text-[#565b58]">Verified provider · B42–B44</small>
+                      <small className="block truncate text-[10px] leading-tight text-[#565b58]">Verified provider · West End postcodes</small>
                     </span>
                   </div>
                 </div>
 
                 <div className="absolute top-[168px] -left-[104px] z-20 hidden w-[190px] flex-col gap-2 sm:flex">
                   {[
-                    { icon: MapPin, value: "Great Barr, B43" },
+                    { icon: MapPin, value: "West End, G12" },
                     { icon: Wrench, value: "Plumbing repair" },
                     { icon: MessageSquare, value: "3 offers received" },
                   ].map(({ icon: Icon, value }) => (
@@ -291,7 +291,7 @@ export default function LandingPage() {
           <span className="text-[#cfcaba]" aria-hidden="true">|</span>
           <span className="inline-flex items-center gap-2">
             <Star className="h-3.5 w-3.5 fill-[#22524c] text-[#22524c]" />
-            {trustpilotScore ? <>Rated <b className="font-bold text-[#1c1e1d]">{trustpilotScore}</b> on Trustpilot</> : <>Building trust in <b className="font-bold text-[#1c1e1d]">Great Barr</b></>}
+            {trustpilotScore ? <>Rated <b className="font-bold text-[#1c1e1d]">{trustpilotScore}</b> on Trustpilot</> : <>Building trust in <b className="font-bold text-[#1c1e1d]">Glasgow’s West End</b></>}
           </span>
           <span className="text-[#cfcaba]" aria-hidden="true">|</span>
           <a href={trustpilotUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1c1e1d] underline underline-offset-4">See Trustpilot</a>
@@ -343,7 +343,7 @@ export default function LandingPage() {
 
           <div className="mx-auto mt-10 grid max-w-[1020px] gap-4 pb-10 md:grid-cols-3 md:gap-6 md:pb-16">
             {[
-              { title: "Post it", label: "Your job", img: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=900&q=80", text: "Describe the job and your B42–B44 postcode." },
+              { title: "Post it", label: "Your job", img: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=900&q=80", text: "Describe the job and your West End postcodes postcode." },
               { title: "Compare it", label: "Offers", img: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80", text: "Get clear offers from verified local providers." },
               { title: "Choose it", label: "Done", img: "https://images.unsplash.com/photo-1521207418485-99c705420785?auto=format&fit=crop&w=900&q=80", text: "Pick the right person and keep a clear record." },
             ].map((card) => (
@@ -413,7 +413,7 @@ export default function LandingPage() {
                               <p className="mt-1 text-[10px] text-[#565b58]">Tell local providers what you need.</p>
                               <div className="mt-3 space-y-2">
                                 <div><span className="mb-1 block text-[8px] font-semibold tracking-wide text-[#565b58] uppercase">Job title</span><div className="rounded-md border border-[#22524c] bg-white px-2 py-1.5 text-[9.5px] shadow-[0_0_0_3px_rgba(141,219,210,0.28)]">Kitchen tap repair</div></div>
-                                <div><span className="mb-1 block text-[8px] font-semibold tracking-wide text-[#565b58] uppercase">Postcode</span><div className="rounded-md border border-[#e7e0d5] bg-white px-2 py-1.5 text-[9.5px] text-[#1c1e1d]/70">B43</div></div>
+                                <div><span className="mb-1 block text-[8px] font-semibold tracking-wide text-[#565b58] uppercase">Postcode</span><div className="rounded-md border border-[#e7e0d5] bg-white px-2 py-1.5 text-[9.5px] text-[#1c1e1d]/70">G12</div></div>
                                 <div className="flex gap-1.5 pt-1"><span className="rounded-full bg-[#22524c] px-2 py-1 text-[8px] font-semibold text-white">Plumbing</span><span className="rounded-full border border-[#e7e0d5] px-2 py-1 text-[8px] font-semibold">This week</span></div>
                               </div>
                             </div>
@@ -427,11 +427,11 @@ export default function LandingPage() {
                         {step.kind === "offers" && (
                           <div className="space-y-3">
                             <div className="flex items-center justify-between"><b className="text-[12px] font-bold">Offers received</b><span className="rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]">3 new</span></div>
-                            {["J. Brown Plumbing", "Great Barr Handyman", "HomeFix Local"].map((name, i) => (
+                            {["J. Brown Plumbing", "West End Handyman", "HomeFix Local"].map((name, i) => (
                               <div key={name} className="flex items-center justify-between gap-3 rounded-xl border border-[#e7e0d5] bg-white px-3 py-2.5">
                                 <div className="flex items-center gap-2.5">
                                   <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcf4f1] text-[9px] font-bold text-[#22524c]">{name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
-                                  <div><p className="text-[10px] font-bold">{name}</p><p className="text-[8px] text-[#565b58]">Verified · B42–B44</p></div>
+                                  <div><p className="text-[10px] font-bold">{name}</p><p className="text-[8px] text-[#565b58]">Verified · West End postcodes</p></div>
                                 </div>
                                 <span className="text-[10px] font-bold text-[#22524c]">{["£45","£50","£48"][i]}</span>
                               </div>
@@ -495,13 +495,13 @@ export default function LandingPage() {
                 <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[8px] font-extrabold tracking-[0.12em] text-[#22524c]">VERIFIED PROVIDER</span>
                 <div className="absolute bottom-3 left-3 right-3 text-white">
                   <p className="text-[24px] leading-none font-extrabold tracking-[-0.03em]">Jamal Brown</p>
-                  <p className="mt-1 text-[10px] text-white/85">Plumber · Great Barr, B43</p>
+                  <p className="mt-1 text-[10px] text-white/85">Plumber · West End, G12</p>
                 </div>
               </div>
               <div className="p-4">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]"><BadgeCheck className="h-2.5 w-2.5" /> Approved</span>
-                  <span className="text-[9px] text-[#565b58]">B42–B44</span>
+                  <span className="text-[9px] text-[#565b58]">West End postcodes</span>
                 </div>
                 <div className="mt-3 space-y-2 text-[10px] text-[#565b58]">
                   <div className="flex items-center gap-2"><Wrench className="h-3 w-3 text-[#22524c]" /> Taps, leaks, radiators</div>
@@ -523,7 +523,7 @@ export default function LandingPage() {
                 <div>
                   <span className="inline-flex rounded-full bg-[#fff1df] px-2 py-1 text-[8px] font-bold text-[#a24a18]">NEW JOB</span>
                   <h3 className="mt-2 text-[20px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Fence panel replacement</h3>
-                  <p className="mt-1 text-[10px] text-[#565b58]">Gardening / outdoor · B44</p>
+                  <p className="mt-1 text-[10px] text-[#565b58]">Gardening / outdoor · G11</p>
                 </div>
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#dcf4f1] text-[#22524c]"><MapPin className="h-4 w-4" /></span>
               </div>
@@ -547,7 +547,7 @@ export default function LandingPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-[18px] font-extrabold tracking-[-0.02em]">Kitchen tap repair</h3>
-                  <p className="text-[9px] text-[#565b58]">You posted this job · B43</p>
+                  <p className="text-[9px] text-[#565b58]">You posted this job · G12</p>
                 </div>
                 <span className="rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]">3 offers</span>
               </div>
@@ -587,7 +587,7 @@ export default function LandingPage() {
               <div className="mt-5 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
                 <div className="flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className="h-4 w-4 fill-[#f6d46a] text-[#f6d46a]" />)}</div>
                 <p className="mt-3 text-[12px] leading-relaxed text-white/90">“Arrived on time, explained the issue clearly, and left everything tidy. Would use again.”</p>
-                <p className="mt-3 text-[9px] font-semibold text-[#cfe9e5]">— Customer in B42 · Great Barr</p>
+                <p className="mt-3 text-[9px] font-semibold text-[#cfe9e5]">— Customer in G12 · West End</p>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <span className="rounded-lg bg-white py-2.5 text-center text-[9px] font-bold text-[#22524c]">Leave a review</span>
@@ -614,12 +614,12 @@ export default function LandingPage() {
                   <h3 className="text-[18px] font-extrabold tracking-[-0.02em]">Sparkle &amp; Sort</h3>
                   <span className="rounded-full bg-[#f4efe6] px-2 py-1 text-[8px] font-bold text-[#565b58]">CLEANING</span>
                 </div>
-                <p className="mt-1 text-[10px] text-[#565b58]">End-of-tenancy &amp; regular cleans · B42</p>
+                <p className="mt-1 text-[10px] text-[#565b58]">End-of-tenancy &amp; regular cleans · G12</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {["Deep clean", "Kitchen", "Bathrooms"].map(t => <span key={t} className="rounded-full border border-[#e7e0d5] px-2 py-1 text-[8px] font-medium text-[#565b58]">{t}</span>)}
                 </div>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="flex items-center gap-1 text-[9px] text-[#565b58]"><MapPin className="h-3 w-3 text-[#22524c]" /> Great Barr</span>
+                  <span className="flex items-center gap-1 text-[9px] text-[#565b58]"><MapPin className="h-3 w-3 text-[#22524c]" /> Glasgow West End</span>
                   <span className="inline-flex items-center gap-1 rounded-lg bg-[#22524c] px-3 py-2 text-[9px] font-bold text-white">Request a quote <ArrowUpRight className="h-3 w-3" /></span>
                 </div>
               </div>
@@ -635,14 +635,14 @@ export default function LandingPage() {
                   <div>
                     <p className="text-[9px] font-bold tracking-[0.16em] text-[#8ddbd2] uppercase">BELL FIX ELECTRICAL</p>
                     <h3 className="mt-2 text-[26px] leading-none font-extrabold tracking-[-0.03em]">Marcus Bell</h3>
-                    <p className="mt-2 text-[10px] text-white/70">Electrician · Great Barr &amp; nearby</p>
+                    <p className="mt-2 text-[10px] text-white/70">Electrician · Glasgow West End &amp; nearby</p>
                   </div>
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#8ddbd2] text-[#1c1e1d] font-extrabold text-[14px]">M</span>
                 </div>
                 <div className="mt-5 space-y-3 text-[10px]">
                   <div className="flex items-center gap-3 text-white/85"><Phone className="h-3.5 w-3.5 text-[#8ddbd2]" /> Quick response for urgent jobs</div>
                   <div className="flex items-center gap-3 text-white/85"><Mail className="h-3.5 w-3.5 text-[#8ddbd2]" /> Clear written offers</div>
-                  <div className="flex items-center gap-3 text-white/85"><MapPin className="h-3.5 w-3.5 text-[#8ddbd2]" /> B42, B43, B44</div>
+                  <div className="flex items-center gap-3 text-white/85"><MapPin className="h-3.5 w-3.5 text-[#8ddbd2]" /> West End postcode districts</div>
                 </div>
                 <div className="mt-5 rounded-xl bg-white/8 p-3 ring-1 ring-white/10">
                   <p className="text-[8px] font-bold tracking-[0.12em] text-[#8ddbd2] uppercase">Services</p>
@@ -659,7 +659,7 @@ export default function LandingPage() {
 
         <div className="wrap mt-6 flex items-center justify-center gap-2 text-[12px] text-[#565b58]">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#22524c]" />
-          <span>Scroll to see more examples — real local services, your neighbourhood.</span>
+          <span>Scroll to see more examples — real local services in Glasgow’s West End.</span>
         </div>
       </section>
 
@@ -737,14 +737,14 @@ export default function LandingPage() {
               <p className="mt-2 text-[14px] leading-relaxed text-[#565b58]">If something goes wrong, report it from the job page or contact the ROS team directly.</p>
             </article>
 
-            {/* Great Barr */}
+            {/* West End */}
             <article className="group relative overflow-hidden rounded-[28px] border border-[#e7e0d5] bg-[#f9f5ef] md:col-span-2 md:row-span-1 min-h-[180px]">
               <Image src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80" alt="Local homes" fill className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" sizes="(max-width: 768px) 100vw, 33vw" />
               <div className="absolute inset-0 bg-gradient-to-r from-[#fffcf7]/95 via-[#fffcf7]/80 to-[#fffcf7]/30" />
               <div className="relative p-6">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#dcf4f1] text-[#22524c]"><MapPin className="h-5 w-5" /></span>
-                <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Built for Great Barr</h3>
-                <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-[#565b58]">A local pilot covering B42, B43 and B44 — focused on nearby help that actually serves your area.</p>
+                <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Built for the West End</h3>
+                <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-[#565b58]">A local pilot by postcode district — focused on nearby help that actually serves Glasgow’s West End.</p>
               </div>
             </article>
           </div>
@@ -761,7 +761,7 @@ export default function LandingPage() {
                 Questions people ask before getting started
               </h2>
               <p className="mt-4 max-w-[420px] text-[15.5px] leading-relaxed text-[#565b58]">
-                Everything you need to know about posting jobs, getting offers, and using ROS in Great Barr.
+                Everything you need to know about posting jobs, getting offers, and using ROS in Glasgow’s West End.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/post-job" className="btn btn-primary">Post a job</Link>
@@ -784,13 +784,13 @@ export default function LandingPage() {
             <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
               <div>
                 <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#cfe9e5] ring-1 ring-white/15">
-                  <MapPin className="h-3.5 w-3.5" /> Great Barr · B42–B44
+                  <MapPin className="h-3.5 w-3.5" /> Glasgow’s West End
                 </p>
                 <h2 className="mt-4 max-w-[720px] text-[32px] leading-[1.04] font-extrabold tracking-[-0.04em] sm:text-[42px] lg:text-[50px]">
                   Need something fixed? <span className="text-[#8ddbd2]">Find local help.</span>
                 </h2>
                 <p className="mt-4 max-w-[560px] text-[15.5px] leading-relaxed text-white/80 md:text-[17px]">
-                  Post your job for free and get offers from verified local providers in Great Barr. Or apply as a provider and find work nearby.
+                  Post your job for free and get offers from verified local providers in Glasgow’s West End. Or apply as a provider and find work nearby.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Link href="/post-job" className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-[14px] font-bold text-[#22524c] hover:bg-[#f4efe6] transition-colors">
