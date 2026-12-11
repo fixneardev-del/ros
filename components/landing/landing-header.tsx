@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Briefcase, Menu, Search, Wrench, X } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { RosLogo } from "@/components/landing/ros-logo";
-import { LandingGlowNav } from "@/components/landing/landing-glow-nav";
 
 /**
  * The mobile menu uses a details element rather than state, so it opens
@@ -19,9 +18,9 @@ export function LandingHeader({
 }) {
   // The admin area has its own navigation. It is not part of the public menu.
   const links = [
-    { href: "/search", label: "Find help" },
-    { href: "/post-job", label: "Post a job" },
-    { href: "/provide/apply", label: "Offer your services" },
+    { href: "/search", label: "Find help", Icon: Search },
+    { href: "/post-job", label: "Post a job", Icon: Briefcase },
+    { href: "/provide/apply", label: "Offer your services", Icon: Wrench },
   ];
 
   const accountLinks = user
@@ -40,16 +39,21 @@ export function LandingHeader({
         ];
 
   return (
-    <header className="l-header">
+    <header className="l-header" style={{ fontFamily: "var(--font-landing), ui-sans-serif, system-ui, sans-serif" }}>
       <div className="l-container l-header-row">
         <Link href="/" className="l-brand">
           <RosLogo />
           Repairs &amp; Other Services
         </Link>
 
-        <div className="hidden lg:block">
-          <LandingGlowNav />
-        </div>
+        <nav className="l-nav" aria-label="Main">
+          {links.map(({ href, label, Icon }) => (
+            <Link key={href} href={href} className="inline-flex items-center gap-2">
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
 
         <div className="l-header-actions">
           {user ? (
@@ -84,7 +88,13 @@ export function LandingHeader({
           </summary>
           <div className="l-menu-panel">
             <nav aria-label="Mobile">
-              {[...links, ...accountLinks].map((link) => (
+              {links.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} className="inline-flex items-center gap-2">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+              {accountLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   {link.label}
                 </Link>
