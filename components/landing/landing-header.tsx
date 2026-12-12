@@ -2,9 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   Briefcase,
+  ClipboardList,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
   Menu,
   MessageCircle,
   Search,
+  User,
+  UserPlus,
   Wrench,
   X,
 } from "lucide-react";
@@ -83,17 +89,17 @@ export function LandingHeader({
       nav
     );
 
-  const accountLinks = user
+  const accountLinks: HeaderNavLink[] = user
     ? [
-        { href: "/account", label: "Account" },
-        { href: "/jobs", label: "My jobs" },
-        ...(isProvider ? [{ href: "/provide", label: "Provider dashboard" }] : []),
+        { href: "/account", label: "Account", Icon: <User className="h-4 w-4" /> },
+        { href: "/jobs", label: "My jobs", Icon: <ClipboardList className="h-4 w-4" /> },
+        ...(isProvider ? [{ href: "/provide", label: "Provider dashboard", Icon: <LayoutDashboard className="h-4 w-4" /> }] : []),
       ]
     : hideAuthLinks
       ? []
       : [
-          { href: "/login", label: "Log in" },
-          { href: "/register", label: "Create account" },
+          { href: "/login", label: "Log in", Icon: <LogIn className="h-4 w-4" /> },
+          { href: "/register", label: "Create account", Icon: <UserPlus className="h-4 w-4" /> },
         ];
 
   return (
@@ -116,24 +122,36 @@ export function LandingHeader({
             <>
               {user ? (
                 <>
-                  <Link href="/account">Account</Link>
-                  <Link href="/jobs">My jobs</Link>
+                  <Link href="/account" className="inline-flex items-center gap-2">
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    <span>Account</span>
+                  </Link>
+                  <Link href="/jobs" className="inline-flex items-center gap-2">
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                    <span>My jobs</span>
+                  </Link>
                   {isProvider ? (
-                    <Link href="/provide" className="l-btn l-btn-sm">
-                      Provider dashboard
+                    <Link href="/provide" className="l-btn l-btn-sm inline-flex items-center gap-2">
+                      <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                      <span>Provider dashboard</span>
                     </Link>
                   ) : null}
                   <form action={signOut}>
-                    <button type="submit" className="l-signout" aria-label="Sign out">
-                      Sign out
+                    <button type="submit" className="l-signout inline-flex items-center gap-2" aria-label="Sign out">
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <span>Sign out</span>
                     </button>
                   </form>
                 </>
               ) : hideAuthLinks ? null : (
                 <>
-                  <Link href="/login">Log in</Link>
-                  <Link href="/register" className="l-btn l-btn-sm">
-                    Create account
+                  <Link href="/login" className="inline-flex items-center gap-2">
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    <span>Log in</span>
+                  </Link>
+                  <Link href="/register" className="l-btn l-btn-sm inline-flex items-center gap-2">
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    <span>Create account</span>
                   </Link>
                 </>
               )}
@@ -149,16 +167,18 @@ export function LandingHeader({
           <div className="l-menu-panel">
             <nav aria-label="Mobile">
               {navigation}
-              {accountLinks.map((link) => (
-                <Link key={link.href} href={link.href}>
-                  {link.label}
+              {accountLinks.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} className="inline-flex items-center gap-2">
+                  {Icon}
+                  <span>{label}</span>
                 </Link>
               ))}
               {mobileActions}
               {user ? (
                 <form action={signOut}>
-                  <button type="submit" className="l-signout" aria-label="Sign out">
-                    Sign out
+                  <button type="submit" className="l-signout inline-flex items-center gap-2" aria-label="Sign out">
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign out</span>
                   </button>
                 </form>
               ) : null}
