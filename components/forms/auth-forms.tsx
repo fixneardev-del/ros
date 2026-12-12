@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { KeyRound, LogIn, Mail, UserPlus } from "lucide-react";
 import {
   signIn,
   registerUser,
@@ -87,7 +88,7 @@ export function RegisterForm({ next }: { next: string }) {
         acceptedTerms={acceptedTerms}
       />
       <AuthDivider />
-      <SubmitButton label="Create account" pendingLabel="Creating account" />
+      <SubmitButton label="Create account" pendingLabel="Creating account" icon={<UserPlus className="size-4" />} />
     </form>
   );
 }
@@ -125,9 +126,10 @@ export function LoginForm({ next }: { next: string }) {
           required
         />
       </Field>
-      <SubmitButton label="Log in" pendingLabel="Logging in" />
+      <SubmitButton label="Log in" pendingLabel="Logging in" icon={<LogIn className="size-4" />} />
       <div className="flex flex-wrap gap-2 text-sm">
-        <Link href="/forgot-password" className="font-bold text-primary underline">
+        <Link href="/forgot-password" className="inline-flex items-center gap-1.5 font-bold text-primary underline">
+          <KeyRound className="size-3.5" aria-hidden="true" />
           Forgot your password?
         </Link>
       </div>
@@ -152,7 +154,7 @@ export function ForgotPasswordForm() {
       <Field label="Email" htmlFor="email">
         <Input id="email" name="email" type="email" autoComplete="email" required />
       </Field>
-      <SubmitButton label="Send reset link" pendingLabel="Sending link" />
+      <SubmitButton label="Send reset link" pendingLabel="Sending link" icon={<Mail className="size-4" />} />
     </form>
   );
 }
@@ -192,7 +194,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
           required
         />
       </Field>
-      <SubmitButton label="Update password" pendingLabel="Updating password" />
+      <SubmitButton label="Update password" pendingLabel="Updating password" icon={<KeyRound className="size-4" />} />
     </form>
   );
 }
@@ -235,7 +237,7 @@ export function ResetCodeForm() {
           required
         />
       </Field>
-      <SubmitButton label="Use this code" pendingLabel="Checking code" />
+      <SubmitButton label="Use this code" pendingLabel="Checking code" icon={<KeyRound className="size-4" />} />
     </form>
   );
 }

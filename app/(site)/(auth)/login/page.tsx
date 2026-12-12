@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight, MessageSquare } from "lucide-react";
 import { AuthShell } from "@/components/mend/auth-shell";
 import { AuthErrorCleaner } from "@/components/forms/auth-error-cleaner";
 import { LoginForm } from "@/components/forms/auth-forms";
@@ -72,14 +73,16 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
         <div className="mt-3 flex flex-wrap gap-3">
           <Link
             href="/search"
-            className="font-bold text-primary underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 font-bold text-primary underline underline-offset-4"
           >
+            <ArrowRight className="size-4" aria-hidden="true" />
             Find local help
           </Link>
           <Link
             href="/community"
-            className="font-bold text-primary underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 font-bold text-primary underline underline-offset-4"
           >
+            <MessageSquare className="size-4" aria-hidden="true" />
             Visit the community
           </Link>
         </div>
