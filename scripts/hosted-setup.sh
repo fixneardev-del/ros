@@ -10,8 +10,8 @@
 #   scripts/hosted-setup.sh <database-password>
 #   ALLOW_DEMO_ACCOUNTS=1 scripts/hosted-setup.sh <database-password> --with-demo-accounts
 #
-# The database password is not stored. The project ref is read from .env.local
-# first, matching Next.js's environment-file precedence, and then .env.
+# The database password is not stored. The project ref is read from .env,
+# which points at the hosted project.
 
 set -euo pipefail
 
@@ -30,9 +30,12 @@ if [ "$WITH_DEMO_ACCOUNTS" = "--with-demo-accounts" ] && [ "${ALLOW_DEMO_ACCOUNT
   exit 1
 fi
 
-ENV_FILE="$ROOT/.env.local"
+# The project ref is read from .env, which holds the hosted project's URL, and
+# then from .env.local. The hosted URL is the one that matters here: the local
+# stack is not a hosted project.
+ENV_FILE="$ROOT/.env"
 if [ ! -f "$ENV_FILE" ]; then
-  ENV_FILE="$ROOT/.env"
+  ENV_FILE="$ROOT/.env.local"
 fi
 
 if [ ! -f "$ENV_FILE" ]; then
@@ -48,13 +51,27 @@ if [ -z "$PROJECT_REF" ]; then
   exit 1
 fi
 
+case "$SUPABASE_URL" in
+  http://127.0.0.1*|http://localhost*)
+    echo "$ENV_FILE points at a local stack, not a hosted project." >&2
+    echo "Point NEXT_PUBLIC_SUPABASE_URL at the hosted project first." >&2
+    exit 1
+    ;;
+esac
+
 DB_URL="postgresql://postgres:${DB_PASSWORD}@db.${PROJECT_REF}.supabase.co:5432/postgres"
 
-# The migration is idempotent. Applying it to a project that already has the
-# schema upgrades it in place and is safe to run again.
-echo "Applying the migration to project ${PROJECT_REF}..."
-"$PSQL" "$DB_URL" -v ON_ERROR_STOP=1 -q \
-  -f "$ROOT/supabase/migrations/0001_init.sql"
+# The migrations are idempotent. Applying them to a project that already has
+# the schema upgrades it in place and is safe to run again.
+#
+# Every migration is applied, in order, not only the first one. A hosted
+# project that was set up before a later migration was written needs the
+# later ones too, and the admin area reads the columns they add.
+echo "Applying the migrations to project ${PROJECT_REF}..."
+for migration in "$ROOT"/supabase/migrations/*.sql; do
+  echo "  $(basename "$migration")"
+  "$PSQL" "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$migration"
+done
 
 echo "Applying the seed..."
 "$PSQL" "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/supabase/seed.sql"

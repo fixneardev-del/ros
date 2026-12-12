@@ -387,7 +387,13 @@ Recommended additions:
 5. Promote the client's admin account; remove or secure demo accounts.
 6. Replace the interim logo/favicon and legal pilot copy.
 7. Re-run lint, typecheck, unit tests, RLS tests, build and browser tests.
-8. Apply migration `0003_active_dashboard.sql`, then verify all three roles live: customer → `/jobs`, approved provider → `/provide` (or `/jobs` after an explicit switch to “Find help”), admin → `/admin`.
+8. Apply the outstanding hosted migrations. The hosted project was set up from `0001_init.sql`, so it is missing `0004_audit_entity_text.sql`, `0007_pilot_reporting.sql` and `0008_community_moderation.sql`. Until they are applied, the admin overview shows “Some figures could not be loaded: jobs, offers, providers, reports, waitlist”, the CSV exports and the contact form fail, and the community moderation columns are absent. Run the one command, from the project root, with the project’s database password (never paste it into chat or a file):
+
+   ```bash
+   scripts/hosted-setup.sh <database-password>
+   ```
+
+   It applies every migration in `supabase/migrations/` in order (they are idempotent), then the seed. Verify all three roles live afterwards: customer → `/jobs`, approved provider → `/provide` (or `/jobs` after an explicit switch to “Find help”), admin → `/admin`.
 9. Seed or clean hosted data deliberately; ensure provider profiles, jobs and offers are what the client wants shown. Re-run `npm run hosted:accounts -- --yes` with `ALLOW_DEMO_ACCOUNTS=1` if the approved demo provider must be restored.
 10. Establish backup/PITR verification and monitoring expectations.
 11. Confirm an approved provider can switch to “Find help” and back to “Provide services” from `/account` without signing out, and that the provider dashboard shows no “Find help” switch.
