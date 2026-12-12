@@ -30,6 +30,10 @@ additional_redirect_urls = [
   "http://localhost:3001/reset-password",
   "http://127.0.0.1:3005/auth/callback",
   "http://127.0.0.1:3005/reset-password",
+  "https://hireros.com/auth/callback",
+  "https://hireros.com/reset-password",
+  "https://www.hireros.com/auth/callback",
+  "https://www.hireros.com/reset-password",
 ]
 jwt_expiry = 3600
 enable_signup = true
