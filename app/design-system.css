@@ -226,6 +226,17 @@
   color: var(--l-teal);
 }
 
+.l-header-actions .l-btn,
+.l-header-actions .l-btn-sm,
+.l-menu-panel .l-btn,
+.l-menu-panel .l-btn-sm {
+  font-size: 13px;
+}
+
+.l-header-actions .l-signout {
+  font-size: 13px;
+}
+
 .l-menu {
   display: none;
   position: relative;
