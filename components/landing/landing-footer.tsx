@@ -1,7 +1,48 @@
 import Link from "next/link";
 import { RosLogo } from "@/components/landing/ros-logo";
 
-export function LandingFooter({ supportEmail }: { supportEmail: string }) {
+/**
+ * The site footer.
+ *
+ * The same footer serves the landing page, the public pages and the
+ * dashboards, because it is part of the one design. The dashboards pass the
+ * account's role, so the links never point at a page the account cannot
+ * open: an admin cannot post a job or offer services, and a customer who is
+ * not an approved provider has no matching jobs to look at.
+ */
+export function LandingFooter({
+  supportEmail,
+  variant = "public",
+}: {
+  supportEmail: string;
+  variant?: "public" | "customer" | "provider" | "admin";
+}) {
+  const workLinks = {
+    public: [
+      { href: "/search", label: "Find local help" },
+      { href: "/post-job", label: "Post a job" },
+      { href: "/provide/apply", label: "Offer your services" },
+      { href: "/provide/jobs", label: "Matching jobs" },
+      { href: "/community", label: "Community" },
+    ],
+    customer: [
+      { href: "/search", label: "Find local help" },
+      { href: "/post-job", label: "Post a job" },
+      { href: "/provide/apply", label: "Offer your services" },
+      { href: "/community", label: "Community" },
+    ],
+    provider: [
+      { href: "/search", label: "Find local help" },
+      { href: "/post-job", label: "Post a job" },
+      { href: "/provide/jobs", label: "Matching jobs" },
+      { href: "/community", label: "Community" },
+    ],
+    admin: [
+      { href: "/search", label: "Find local help" },
+      { href: "/community", label: "Community" },
+    ],
+  }[variant];
+
   return (
     <footer className="l-footer">
       <div className="l-container">
@@ -21,21 +62,11 @@ export function LandingFooter({ supportEmail }: { supportEmail: string }) {
           <div>
             <h2>Find work</h2>
             <ul>
-              <li>
-                <Link href="/search">Find local help</Link>
-              </li>
-              <li>
-                <Link href="/post-job">Post a job</Link>
-              </li>
-              <li>
-                <Link href="/provide/apply">Offer your services</Link>
-              </li>
-              <li>
-                <Link href="/provide/jobs">Matching jobs</Link>
-              </li>
-              <li>
-                <Link href="/community">Community</Link>
-              </li>
+              {workLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href}>{link.label}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 

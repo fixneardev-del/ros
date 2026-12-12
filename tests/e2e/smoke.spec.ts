@@ -5,11 +5,11 @@ test.describe("public pages", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { name: "Repairs and Other Services", exact: true }),
+      page.getByRole("heading", { name: "Local home help, sorted properly" }),
     ).toBeVisible();
     await expect(
       page.getByText(
-        "One place to find local help with repairs and everyday services.",
+        "Post a job in Glasgow’s West End and get offers from verified local providers.",
       ),
     ).toBeVisible();
     await expect(
@@ -18,20 +18,18 @@ test.describe("public pages", () => {
     await expect(page.getByRole("link", { name: "Offer your services" }).first()).toBeVisible();
   });
 
-  test("home page hero search passes the service and postcode on", async ({
+  test("the search form passes the service and postcode on", async ({
     page,
   }) => {
-    await page.goto("/");
-
-    const ticket = page.locator(".l-ticket");
+    await page.goto("/search");
 
     // The service is chosen by slug. The label changes once the database is
     // seeded, but the slug does not.
-    await ticket
+    await page
       .getByLabel("What do you need help with?")
       .selectOption("furniture-repair");
-    await ticket.getByLabel("Postcode").fill("G12 8QQ");
-    await ticket.getByRole("button", { name: "Find local help" }).click();
+    await page.getByLabel("Postcode").fill("G12 8QQ");
+    await page.getByRole("button", { name: "Find local help" }).click();
 
     await expect(page).toHaveURL(/service=furniture-repair/);
     await expect(page).toHaveURL(/postcode=G12\+8QQ/);
@@ -111,7 +109,7 @@ test.describe("authentication", () => {
     await page.goto("/register");
 
     await expect(
-      page.getByRole("heading", { name: "Create an account" }),
+      page.getByRole("heading", { name: "Create your ROS account" }),
     ).toBeVisible();
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await expect(page.getByText("terms", { exact: true })).toBeVisible();

@@ -226,7 +226,7 @@ Operational notes:
 - The first real admin is promoted by SQL as described in `docs/admin-guide.md`.
 - `docs/client-login-details.md` lists the review accounts and their intended roles.
 - Provider onboarding is public at `/provide/apply`, outside the authenticated dashboard.
-- An approved provider can switch between “Find help” and “Provide services” from the dashboard account menu without signing out. The saved choice is held in `profiles.active_dashboard`; admins remain admin-only, and pending/rejected/suspended applicants stay customer-only until approval.
+- An approved provider can switch between “Find help” and “Provide services” from `/account` without signing out. The provider dashboard keeps provider links only; the customer dashboard carries the “Provide services” switch, and “Switch to Find help” lives on the account page. The saved choice is held in `profiles.active_dashboard`; admins remain admin-only, and pending/rejected/suspended applicants stay customer-only until approval.
 
 ### Scheduled jobs, cron, edge functions, webhooks and background services
 
@@ -390,7 +390,7 @@ Recommended additions:
 8. Apply migration `0003_active_dashboard.sql`, then verify all three roles live: customer → `/jobs`, approved provider → `/provide` (or `/jobs` after an explicit switch to “Find help”), admin → `/admin`.
 9. Seed or clean hosted data deliberately; ensure provider profiles, jobs and offers are what the client wants shown. Re-run `npm run hosted:accounts -- --yes` with `ALLOW_DEMO_ACCOUNTS=1` if the approved demo provider must be restored.
 10. Establish backup/PITR verification and monitoring expectations.
-11. Confirm an approved provider can switch to “Find help” and back to “Provide services” from the dashboard account menu without signing out.
+11. Confirm an approved provider can switch to “Find help” and back to “Provide services” from `/account` without signing out, and that the provider dashboard shows no “Find help” switch.
 12. Hold a short handover meeting and close the checklist in section 3.8.
 
 ## 3.7 Intellectual property

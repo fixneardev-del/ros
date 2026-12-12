@@ -465,20 +465,20 @@ test.describe("search", () => {
       });
 
       await page.goto("/jobs");
-      const postJobLink = page.getByRole("link", {
-        name: "Post a job",
-        exact: true,
-      });
+      const postJobLink = page
+        .getByRole("banner")
+        .getByRole("link", { name: "Post a job", exact: true });
       // The header action proves the dashboard theme is applied: the green
       // primary pill with the 2px ink outline from the frontend design system.
+      // The green is the brand forest from app/theme.css.
       await expect(postJobLink).toHaveCSS(
         "background-color",
-        "rgb(47, 174, 107)",
+        "rgb(34, 82, 76)",
       );
       await expect(postJobLink).toHaveCSS("border-top-width", "2px");
       await expect(postJobLink).toHaveCSS(
         "border-top-color",
-        "rgb(17, 17, 17)",
+        "rgb(28, 30, 29)",
       );
       await expect(postJobLink).toHaveCSS("border-top-left-radius", "999px");
 
@@ -550,10 +550,15 @@ test.describe("profiles and posting a job", () => {
       });
       await expect(dashboardNav).toBeVisible();
       await expect(
-        dashboardNav.getByRole("link", { name: "My jobs" }),
+        dashboardNav.getByRole("link", { name: "Jobs I've posted" }),
+      ).toBeVisible();
+      // A plain customer is invited to apply, but cannot switch into the
+      // provider dashboard until they have applied and the admin approves.
+      await expect(
+        dashboardNav.getByRole("link", { name: "Offer your services" }),
       ).toBeVisible();
       await expect(
-        dashboardNav.getByRole("link", { name: "Become a provider" }),
+        dashboardNav.getByRole("button", { name: "Provide services" }),
       ).toHaveCount(0);
       await expect(
         dashboardNav.getByRole("link", { name: "Matching jobs" }),
@@ -562,11 +567,12 @@ test.describe("profiles and posting a job", () => {
       await page.goto("/post-job");
 
       // Posting a job is part of the customer dashboard now, not the landing
-      // site. The dashboard navigation and the shared form are both present.
+      // site. The dashboard navigation and the shared form are both present,
+      // and the header is the one the whole site uses.
       await expect(
         page.getByRole("navigation", { name: "Dashboard", exact: true }),
       ).toBeVisible();
-      await expect(page.locator(".l-header")).toHaveCount(0);
+      await expect(page.locator(".l-header")).toHaveCount(1);
       await expect(
         page.getByRole("heading", { name: "Post a job" }),
       ).toBeVisible();
@@ -599,11 +605,19 @@ test.describe("profiles and posting a job", () => {
         name: "Dashboard",
         exact: true,
       });
-      await expect(providerNav.getByRole("link", { name: "Matching jobs" })).toBeVisible();
+      await expect(providerNav.getByRole("link", { name: "Find work" })).toBeVisible();
       await expect(providerNav.getByRole("link", { name: "My offers" })).toBeVisible();
-      await expect(providerNav.getByRole("link", { name: "My profile" })).toBeVisible();
+      await expect(providerNav.getByRole("link", { name: "My provider profile" })).toBeVisible();
       await expect(
         providerNav.getByRole("link", { name: "My jobs", exact: true }),
+      ).toHaveCount(0);
+      // The provider dashboard is provider-only. Switching back to the
+      // customer side happens on /account, which only approved providers see.
+      await expect(
+        providerNav.getByRole("button", { name: /Find help/ }),
+      ).toHaveCount(0);
+      await expect(
+        providerNav.getByRole("link", { name: "Find help", exact: true }),
       ).toHaveCount(0);
 
       // An approved provider is a customer too, so the customer dashboard is
@@ -615,7 +629,7 @@ test.describe("profiles and posting a job", () => {
         name: "Dashboard",
         exact: true,
       });
-      await expect(customerNav.getByRole("link", { name: "My jobs" })).toBeVisible();
+      await expect(customerNav.getByRole("link", { name: "Jobs I've posted" })).toBeVisible();
       await expect(
         customerNav.getByRole("link", { name: "Matching jobs" }),
       ).toHaveCount(0);
@@ -694,7 +708,7 @@ test.describe("profiles and posting a job", () => {
       await customerNav.getByRole("link", { name: "Provider application" }).click();
       await expect(page).toHaveURL(/\/provide$/);
       await expect(
-        page.getByText("Your application is with the admin."),
+        page.getByText("We have your application and an admin is checking it."),
       ).toBeVisible();
 
       // The provider tools need approval, so they are not offered.
@@ -709,8 +723,16 @@ test.describe("profiles and posting a job", () => {
         providerNav.getByRole("link", { name: "My offers" }),
       ).toHaveCount(0);
       await expect(
-        providerNav.getByRole("link", { name: "My profile" }),
+        providerNav.getByRole("link", { name: "My provider profile" }),
       ).toBeVisible();
+      // An applicant is not an approved provider, so the provider dashboard
+      // does not offer a customer link or a dashboard switch.
+      await expect(
+        providerNav.getByRole("link", { name: "My jobs", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        providerNav.getByRole("button", { name: /Find help/ }),
+      ).toHaveCount(0);
 
       // The provider tools redirect to the application page instead of
       // opening a page the applicant cannot use.

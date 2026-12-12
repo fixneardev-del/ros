@@ -122,9 +122,11 @@ account, not by the URL you type.
    matching jobs and offers — stay locked until the admin approves them.
 3. When an admin approves the application, the account becomes an **approved
    provider**. It can now hold both roles.
-4. An approved provider can be in either dashboard. Use **Switch to Find help**
-   / **Switch to Provide services** in the header or on `/account`. The switch
-   decides where sign-in lands and which navigation a shared page shows.
+4. An approved provider can be in either dashboard. The provider dashboard
+   shows provider links only; switch back to **Find help** from `/account`.
+   From the customer dashboard, **Provide services** switches to the provider
+   view. The saved choice decides where sign-in lands and which navigation a
+   shared page shows. Only an approved provider is offered either switch.
 5. One account is promoted to **admin** by the site owner. Admins have their own
    area and never see the customer/provider dashboard switcher.
 
@@ -918,11 +920,13 @@ was not chosen"** — "The customer chose another offer for '{title}'." with a
 
 ### 6.7 Switching dashboards
 
-Once approved, your header and `/account` show **Switch to Find help** /
-**Switch to Provide services**. The switch is remembered. It decides where
-sign-in lands you and which navigation the shared pages show — a job page or
-your account page. It is not a permission: approval is what opens the
-provider dashboard in the first place.
+Once approved, `/account` shows **Switch to Find help**, and the customer
+dashboard shows **Provide services**. The provider dashboard keeps provider
+links only, with no customer switch in its header. The switch is remembered.
+It decides where sign-in lands you and which navigation the shared pages show —
+a job page or your account page. It is not a permission: approval is what opens
+the provider dashboard in the first place, and only an approved provider is
+offered either switch.
 
 If you try to switch before approval you get: "That switch is not available" —
 "You can switch once your provider application is approved."

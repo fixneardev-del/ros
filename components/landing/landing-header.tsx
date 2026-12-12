@@ -1,9 +1,29 @@
 import Link from "next/link";
-import { Briefcase, Menu, MessageCircle, Search, Wrench, X } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  Briefcase,
+  Menu,
+  MessageCircle,
+  Search,
+  Wrench,
+  X,
+} from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { RosLogo } from "@/components/landing/ros-logo";
 
+type HeaderNavLink = {
+  href: string;
+  label: string;
+  Icon?: ReactNode;
+};
+
 /**
+ * The site header.
+ *
+ * One header for the whole site: the landing page, the public pages and the
+ * three dashboards. It is the landing page's design, so a dashboard never
+ * looks like a different product.
+ *
  * The mobile menu uses a details element rather than state, so it opens
  * before the page hydrates and still works if the script never loads.
  */
@@ -11,26 +31,63 @@ export function LandingHeader({
   user,
   isProvider,
   hideAuthLinks,
+  nav,
+  navLabel,
+  actions,
+  mobileActions,
+  badge,
 }: {
   user: { email?: string | null } | null;
   isProvider?: boolean;
   hideAuthLinks?: boolean;
+  /**
+   * Replaces the navigation. Used by the dashboards.
+   *
+   * `undefined` keeps the public menu, `null` removes the navigation
+   * altogether, which is what the admin area does: it has its own section
+   * navigation below the header.
+   */
+  nav?: ReactNode | null;
+  /** The name of the navigation landmark, for the dashboards. */
+  navLabel?: string;
+  /** Replaces the account links on the right. */
+  actions?: ReactNode;
+  /** Extra entries for the mobile menu. */
+  mobileActions?: ReactNode;
+  /** A small label beside the brand, such as "Admin". */
+  badge?: string;
 }) {
   // The admin area has its own navigation. It is not part of the public menu.
-  const links = [
-    { href: "/search", label: "Find help", Icon: Search },
-    { href: "/post-job", label: "Post a job", Icon: Briefcase },
-    { href: "/provide/apply", label: "Offer your services", Icon: Wrench },
-    { href: "/community", label: "Community", Icon: MessageCircle },
+  const links: HeaderNavLink[] = [
+    { href: "/search", label: "Find help", Icon: <Search className="h-4 w-4" /> },
+    { href: "/post-job", label: "Post a job", Icon: <Briefcase className="h-4 w-4" /> },
+    {
+      href: "/provide/apply",
+      label: "Offer your services",
+      Icon: <Wrench className="h-4 w-4" />,
+    },
+    { href: "/community", label: "Community", Icon: <MessageCircle className="h-4 w-4" /> },
   ];
+
+  // The same navigation serves the header row and the mobile menu, so the two
+  // never drift apart.
+  const navigation =
+    nav === undefined ? (
+      links.map(({ href, label, Icon }) => (
+        <Link key={href} href={href} className="inline-flex items-center gap-2">
+          {Icon}
+          <span>{label}</span>
+        </Link>
+      ))
+    ) : (
+      nav
+    );
 
   const accountLinks = user
     ? [
         { href: "/account", label: "Account" },
         { href: "/jobs", label: "My jobs" },
-        ...(isProvider
-          ? [{ href: "/provide", label: "Provider dashboard" }]
-          : []),
+        ...(isProvider ? [{ href: "/provide", label: "Provider dashboard" }] : []),
       ]
     : hideAuthLinks
       ? []
@@ -45,39 +102,41 @@ export function LandingHeader({
         <Link href="/" className="l-brand">
           <RosLogo />
           Repairs &amp; Other Services
+          {badge ? <span className="l-brand-badge">{badge}</span> : null}
         </Link>
 
-        <nav className="l-nav" aria-label="Main">
-          {links.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} className="inline-flex items-center gap-2">
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{label}</span>
-            </Link>
-          ))}
-        </nav>
+        {navigation ? (
+          <nav className="l-nav" aria-label={navLabel ?? "Main"}>
+            {navigation}
+          </nav>
+        ) : null}
 
         <div className="l-header-actions">
-          {user ? (
+          {actions ?? (
             <>
-              <Link href="/account">Account</Link>
-              <Link href="/jobs">My jobs</Link>
-              {isProvider ? (
-                <Link href="/provide" className="l-btn l-btn-sm">
-                  Provider dashboard
-                </Link>
-              ) : null}
-              <form action={signOut}>
-                <button type="submit" className="l-signout">
-                  Sign out
-                </button>
-              </form>
-            </>
-          ) : hideAuthLinks ? null : (
-            <>
-              <Link href="/login">Log in</Link>
-              <Link href="/register" className="l-btn l-btn-sm">
-                Create account
-              </Link>
+              {user ? (
+                <>
+                  <Link href="/account">Account</Link>
+                  <Link href="/jobs">My jobs</Link>
+                  {isProvider ? (
+                    <Link href="/provide" className="l-btn l-btn-sm">
+                      Provider dashboard
+                    </Link>
+                  ) : null}
+                  <form action={signOut}>
+                    <button type="submit" className="l-signout" aria-label="Sign out">
+                      Sign out
+                    </button>
+                  </form>
+                </>
+              ) : hideAuthLinks ? null : (
+                <>
+                  <Link href="/login">Log in</Link>
+                  <Link href="/register" className="l-btn l-btn-sm">
+                    Create account
+                  </Link>
+                </>
+              )}
             </>
           )}
         </div>
@@ -89,20 +148,16 @@ export function LandingHeader({
           </summary>
           <div className="l-menu-panel">
             <nav aria-label="Mobile">
-              {links.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className="inline-flex items-center gap-2">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span>{label}</span>
-                </Link>
-              ))}
+              {navigation}
               {accountLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   {link.label}
                 </Link>
               ))}
+              {mobileActions}
               {user ? (
                 <form action={signOut}>
-                  <button type="submit" className="l-signout">
+                  <button type="submit" className="l-signout" aria-label="Sign out">
                     Sign out
                   </button>
                 </form>

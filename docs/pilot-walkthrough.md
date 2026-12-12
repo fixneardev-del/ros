@@ -134,10 +134,10 @@ there too.
 
 1. Sign in as **WT Pat Provider**.
 2. The header shows *Find work*, *My offers* and *My provider profile*.
-3. Press **Switch to customer view** (top right). You are now on **Jobs I've
-   posted** with customer navigation.
-4. Press **Switch to provider view** to go back. No second sign-in, no second
-   account.
+3. Open **My account** (the round avatar, top right) and press **Switch to Find
+   help**. You are now on **Jobs I've posted** with customer navigation.
+4. Press **Provide services** in that header to go back to the provider view.
+   No second sign-in, no second account.
 
 **The admin area has its own navigation** and is not part of the public menu.
 It is reached from the account page.
@@ -254,12 +254,12 @@ one normal and one private window) so you can hold both sessions.
 
 **5. One account on both sides**
 
-11. As Pat: **Switch to customer view**, then **Post a job**. Post a job in
-    G12 and Woodwork and joinery.
-12. Switch back to **Find work**. Pat's own job is not listed, and Pat cannot
-    send an offer on it. The customer jobs and the provider offers are always
-    in separate places: *Jobs I've posted* on one side, *My offers* on the
-    other.
+11. As Pat: **Switch to Find help** on the account page, then **Post a job**.
+    Post a job in G12 and Woodwork and joinery.
+12. Press **Provide services** to go back to **Find work**. Pat's own job is
+    not listed, and Pat cannot send an offer on it. The customer jobs and the
+    provider offers are always in separate places: *Jobs I've posted* on one
+    side, *My offers* on the other.
 
 **6. Pending approval and re-approval**
 

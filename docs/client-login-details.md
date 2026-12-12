@@ -20,7 +20,7 @@ The first three accounts are created by the setup scripts. `pending@example.com`
 
 ## Good to know
 
-- An approved provider opens their saved dashboard after sign-in. Use the account menu, or the buttons on `/account`, to switch between “Find help” and “Provide services” without signing out.
+- An approved provider opens their saved dashboard after sign-in. Use the buttons on `/account` to switch between “Find help” and “Provide services” without signing out. The provider dashboard itself keeps provider links only and has no “Find help” switch; the customer dashboard offers “Provide services”.
 - Running the demo setup again restores all three main accounts to `password123`, even if the password was changed earlier.
 - Real user passwords are never stored in readable form. For any real account, use **Forgot password** on the sign-in page.
 - The demo accounts must be removed or changed before the site goes live. The demo setup command must never be run against production.

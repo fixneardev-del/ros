@@ -454,7 +454,8 @@ test.describe("admin exports", () => {
       },
       {
         type: "waitlist",
-        header: '"email","postcode","created_at"',
+        header:
+          '"email","postcode","district","service_wanted","created_at"',
       },
     ];
 
@@ -646,15 +647,13 @@ test.describe("admin analytics", () => {
         .delete()
         .neq("id", "00000000-0000-0000-0000-000000000000");
 
-      await page.goto("/admin");
+      await page.goto("/admin/settings");
       const analyticsForm = page.locator("form", {
         has: page.locator("#setting-analytics_provider"),
       });
-      await page
-        .getByLabel("Analytics provider")
-        .selectOption("first-party");
-      await analyticsForm.getByRole("button", { name: "Save" }).click();
-      await expect(dashAlert(page, "Setting saved.")).toBeVisible();
+      await page.getByLabel("Analytics").selectOption("first-party");
+      await analyticsForm.getByRole("button", { name: "Save analytics" }).click();
+      await expect(dashAlert(page, "Analytics saved.")).toBeVisible();
 
       // Settings use their text key as the audit entity id.
       expect(await auditActions("analytics_provider")).toContain(

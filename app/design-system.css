@@ -131,6 +131,75 @@
   font-weight: 600;
 }
 
+/* The small label beside the brand, such as "Admin". */
+.l-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--l-ink);
+  color: #ffffff;
+  padding: 2px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A round icon button, used for the bell and the account avatar. */
+.l-icon-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--l-line-strong);
+  border-radius: 999px;
+  background: var(--l-surface);
+  color: var(--l-ink);
+  text-decoration: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.l-icon-button:hover {
+  background: var(--l-teal);
+  border-color: var(--l-teal);
+}
+
+.l-icon-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--l-teal);
+  color: var(--l-surface);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+/* The unread count on the bell. */
+.l-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--l-ink);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
 .l-nav a {
   color: var(--l-ink);
   text-decoration: none;

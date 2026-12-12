@@ -183,7 +183,7 @@ test.describe("acceptance matrix", () => {
     await expect(page.getByRole("heading", { name: displayName })).toBeVisible();
   });
 
-  test("T05b an approved provider switches dashboards from the account menu", async ({
+  test("T05b an approved provider switches dashboards from the account page", async ({
     browser,
   }) => {
     const context = await browser.newContext();

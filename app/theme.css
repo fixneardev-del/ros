@@ -73,7 +73,11 @@
   --l-ros-green: var(--ros-forest);
   --l-ros-green-fg: var(--ros-surface);
   --l-forest-deep: var(--ros-forest-deep);
-  --l-teal: var(--ros-mint);
+  /* The accent used for text and small fills. It is the forest green, because
+     the mint is too pale to read on the cream page. */
+  --l-teal: var(--ros-forest);
+  --l-mint: var(--ros-mint);
+  --l-mint-soft: var(--ros-mint-soft);
   --l-line: var(--ros-line);
   --l-yellow: var(--ros-sun);
   --l-brown: var(--ros-brown);

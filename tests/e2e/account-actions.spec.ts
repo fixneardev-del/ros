@@ -99,7 +99,10 @@ test.describe("account details", () => {
       await expect(page.getByText("Your password is updated.")).toBeVisible();
 
       // The header sign-out button, not the one on the account page.
-      await page.locator('button[aria-label="Sign out"]').click();
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: "Sign out" })
+        .click();
       await expect(page).toHaveURL(/\/$/);
 
       await page.goto("/login");
@@ -509,7 +512,7 @@ test.describe("provider application", () => {
       // change what they sent while the admin reviews it.
       await expect(page).toHaveURL(/\/provide/);
       await expect(
-        page.getByText("Your application is with the admin."),
+        page.getByText("We have your application and an admin is checking it."),
       ).toBeVisible();
 
       await page.goto("/account");
