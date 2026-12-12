@@ -14,7 +14,13 @@ export type EmailTemplateSettingRow = {
   updated_at: string;
 };
 
-const MANAGED_KEYS = ["auth.welcome", "auth.signed_in"] as const;
+const MANAGED_KEYS = [
+  "auth.welcome",
+  "auth.onboarding",
+  "auth.signed_in",
+  "auth.password_reset",
+  "marketing.newsletter",
+] as const;
 export type ManagedTemplateKey = (typeof MANAGED_KEYS)[number];
 
 export function isManagedTemplateKey(value: string): value is ManagedTemplateKey {

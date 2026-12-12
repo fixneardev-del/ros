@@ -25,7 +25,13 @@ function err(path: string, message: string): never {
 }
 
 const templateSchema = z.object({
-  key: z.enum(["auth.welcome", "auth.signed_in"]),
+  key: z.enum([
+    "auth.welcome",
+    "auth.onboarding",
+    "auth.signed_in",
+    "auth.password_reset",
+    "marketing.newsletter",
+  ]),
   enabled: z.enum(["on", "off"]).default("on"),
   senderEmail: z.string().trim().email("Choose a sender address."),
   subject: z.string().trim().max(200).default(""),

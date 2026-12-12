@@ -75,15 +75,25 @@ function TextArea({
   );
 }
 
-const templateMeta: Record<string, { title: string; description: string; defaults: { subject: string; heading: string; body: string; ctaLabel: string } }> = {
+const templateMeta: Record<string, { title: string; description: string; defaults: { subject: string; heading: string; body: string; ctaLabel: string }; hideEnabled?: boolean }> = {
   "auth.welcome": {
-    title: "Welcome email (after sign-up)",
+    title: "Welcome / onboarding email (after sign-up)",
     description: "Sent when a customer creates an account. Leave fields blank to use the built-in message.",
     defaults: {
       subject: "Welcome to Repairs and Other Services",
-      heading: "Welcome",
-      body: "You can post a repair or service job, or apply to offer your services as a provider.\n\nYou can log in now and get started.",
-      ctaLabel: "Open your account",
+      heading: "Welcome to Repairs and Other Services",
+      body: "ROS connects people who need repairs and everyday services with trusted local people who have the skills to help.\n\nYour account is ready. Sign in to post a job, find local services, or offer your skills in your community.",
+      ctaLabel: "Sign in to your account",
+    },
+  },
+  "auth.onboarding": {
+    title: "Onboarding email (getting started)",
+    description: "Optional follow-up onboarding email template. Enable if you want to use it as a managed onboarding message.",
+    defaults: {
+      subject: "Getting started with Repairs and Other Services",
+      heading: "Getting started with Repairs and Other Services",
+      body: "Here’s how to get started on ROS: post a job if you need help, or set up your provider profile if you offer services.",
+      ctaLabel: "Go to your account",
     },
   },
   "auth.signed_in": {
@@ -94,6 +104,27 @@ const templateMeta: Record<string, { title: string; description: string; default
       heading: "New sign-in to your account",
       body: "If this was you, there is nothing to do. If you do not recognise this, reset your password now.",
       ctaLabel: "Reset your password",
+    },
+  },
+  "auth.password_reset": {
+    title: "Forgot password email",
+    description: "Sent when someone requests a password reset. The reset link and code are always included automatically.",
+    defaults: {
+      subject: "Reset your password for Repairs and Other Services",
+      heading: "Reset your password",
+      body: "Choose a new password using the button below. The link and the code expire in 1 hour.",
+      ctaLabel: "Choose a new password",
+    },
+    hideEnabled: true,
+  },
+  "marketing.newsletter": {
+    title: "Newsletter / marketing template",
+    description: "Saved newsletter template settings (subject/heading/body/CTA) you can reuse when sending marketing emails.",
+    defaults: {
+      subject: "News from Repairs and Other Services",
+      heading: "What’s new at ROS",
+      body: "Write your newsletter message here.",
+      ctaLabel: "Visit Repairs and Other Services",
     },
   },
 };
@@ -108,6 +139,7 @@ async function EmailAdminContent({
   const ok = typeof params.ok === "string" ? params.ok : null;
   const error = typeof params.error === "string" ? params.error : null;
   const { settings, campaigns, recentDeliveries, senders } = await getEmailAdminData();
+  const newsletter = settings.find((setting) => setting.key === "marketing.newsletter");
 
   return (
     <div>
@@ -149,10 +181,10 @@ async function EmailAdminContent({
       <section className="mt-6 rounded-surface border border-line bg-surface p-5">
         <div className="flex items-center gap-2">
           <Settings2 className="size-5 text-primary" aria-hidden />
-          <h2 className="text-lg font-bold">Sign-up and sign-in messages</h2>
+          <h2 className="text-lg font-bold">Email templates</h2>
         </div>
         <p className="mt-2 text-sm text-muted">
-          Customise the automatic emails customers receive. Use <code>{"{{name}}"}</code> for the customer&apos;s name. Leave a field blank to use the built-in default.
+          Customise automatic and marketing email templates. Use <code>{"{{name}}"}</code> for the customer&apos;s name. Leave a field blank to use the built-in default.
         </p>
 
         <div className="mt-5 space-y-6">
@@ -166,10 +198,14 @@ async function EmailAdminContent({
                     <h3 className="text-base font-bold">{meta.title}</h3>
                     <p className="mt-1 text-sm text-muted">{meta.description}</p>
                   </div>
-                  <label className="inline-flex items-center gap-2 text-sm font-medium">
-                    <input type="checkbox" name="enabled" defaultChecked={setting.enabled} className="h-4 w-4 rounded border-line-strong" />
-                    Enabled
-                  </label>
+                  {meta.hideEnabled ? (
+                    <input type="hidden" name="enabled" value="on" />
+                  ) : (
+                    <label className="inline-flex items-center gap-2 text-sm font-medium">
+                      <input type="checkbox" name="enabled" defaultChecked={setting.enabled} className="h-4 w-4 rounded border-line-strong" />
+                      Enabled
+                    </label>
+                  )}
                 </div>
 
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -217,7 +253,7 @@ async function EmailAdminContent({
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block">
               <span className="block text-sm font-bold">Send from</span>
-              <select name="senderEmail" defaultValue="info@hireros.com" className="mt-2 block w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink">
+              <select name="senderEmail" defaultValue={newsletter?.sender_email || "info@hireros.com"} className="mt-2 block w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink">
                 {senders.map((sender) => (
                   <option key={sender.key} value={sender.email}>{sender.label} ({sender.email})</option>
                 ))}
@@ -231,13 +267,13 @@ async function EmailAdminContent({
                 <option value="all_users">All users (including admins)</option>
               </select>
             </label>
-            <Field label="Subject" name="subject" placeholder="A short update from Repairs and Other Services" required />
-            <Field label="Heading" name="heading" placeholder="What’s new in your area" required />
+            <Field label="Subject" name="subject" defaultValue={newsletter?.subject || ""} placeholder="A short update from Repairs and Other Services" required />
+            <Field label="Heading" name="heading" defaultValue={newsletter?.heading || ""} placeholder="What’s new in your area" required />
           </div>
-          <TextArea label="Message" name="body" placeholder="Write the message here..." rows={7} required />
+          <TextArea label="Message" name="body" defaultValue={newsletter?.body || ""} placeholder="Write the message here..." rows={7} required />
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Button label (optional)" name="ctaLabel" placeholder="Open Repairs and Other Services" />
-            <Field label="Button link (optional)" name="ctaUrl" placeholder="https://hireros.com" />
+            <Field label="Button label (optional)" name="ctaLabel" defaultValue={newsletter?.cta_label || ""} placeholder="Open Repairs and Other Services" />
+            <Field label="Button link (optional)" name="ctaUrl" defaultValue={newsletter?.cta_url || ""} placeholder="https://hireros.com" />
           </div>
           <div className="rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-warning-fg">
             Marketing emails should only be sent to people who have agreed to receive them. Use “Marketing opt-ins only” for promotional campaigns.

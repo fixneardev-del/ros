@@ -17,9 +17,10 @@ describe("auth email templates", () => {
       to: "nina@example.com",
       subject: "Welcome to Repairs and Other Services",
     });
-    expect(messages[0].html).toContain("Thanks for joining, Nina.");
-    expect(messages[0].html).toContain(`${siteUrl}/account`);
-    expect(messages[0].text).toContain("You can log in now and get started.");
+    expect(messages[0].html).toContain("Hi Nina, welcome to Repairs and Other Services.");
+    expect(messages[0].html).toContain(`${siteUrl}/login`);
+    expect(messages[0].html).toContain("Sign in to your account");
+    expect(messages[0].text).toContain("Sign in");
   });
 
   it("asks for confirmation when Supabase needs it", () => {
@@ -30,7 +31,8 @@ describe("auth email templates", () => {
     );
 
     expect(message.subject).toBe("Confirm your email for Repairs and Other Services");
-    expect(message.text).toContain("confirmation email");
+    expect(message.text).toContain("confirm your email address");
+    expect(message.html).toContain(`${siteUrl}/login`);
   });
 
   it("escapes a name before putting it in the HTML", () => {

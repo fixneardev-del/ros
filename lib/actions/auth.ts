@@ -20,6 +20,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import { buildEmailMessages } from "@/lib/emails/templates";
 import { sendEmail } from "@/lib/emails/send";
 import { emit } from "@/lib/events";
+import { getEmailTemplateOverrides } from "@/lib/emails/settings";
 import {
   clearResetSession,
   grantResetSession,
@@ -296,6 +297,7 @@ export async function requestPasswordReset(
 
     const tokenHash = data.properties.hashed_token;
     const resetUrl = `${siteUrl}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=recovery&next=${encodeURIComponent("/reset-password")}`;
+    const resetOverrides = await getEmailTemplateOverrides(["auth.password_reset"]);
     const [message] = buildEmailMessages(
       "auth.password_reset",
       {
@@ -309,6 +311,7 @@ export async function requestPasswordReset(
         expiresInMinutes: 60,
       },
       siteUrl,
+      resetOverrides,
     );
 
     if (!message) {

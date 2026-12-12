@@ -188,6 +188,38 @@ export function buildEmailMessages(
       break;
     }
 
+    case "auth.onboarding": {
+      const email = text("email");
+      if (!email) break;
+      if (override?.enabled === false) break;
+
+      const name = text("name");
+      const vars = { name: name || "there", email, siteUrl };
+      const defaultHeading = "Getting started with Repairs and Other Services";
+      const defaultSubject = "Getting started with Repairs and Other Services";
+      const greeter = name ? `Hi ${name},` : "Hello,";
+      const defaultBody = `${paragraph(greeter)}${paragraph("Here’s how to get started on ROS: post a job if you need help, or set up your provider profile if you offer services.")}${paragraph("You can explore local services, message through the platform, and manage everything from your account.")}`;
+      const defaultCta = { label: "Go to your account", url: `${siteUrl}/account` };
+
+      const heading = applyPlaceholders(normaliseOverride(override?.heading) ?? defaultHeading, vars);
+      const subject = applyPlaceholders(normaliseOverride(override?.subject) ?? defaultSubject, vars);
+      const customBody = normaliseOverride(override?.body);
+      const body = customBody ? `${paragraph(greeter)}${paragraphsFromText(applyPlaceholders(customBody, vars))}` : defaultBody;
+      const ctaLabel = normaliseOverride(override?.ctaLabel) ?? defaultCta.label;
+      const ctaUrl = normaliseOverride(override?.ctaUrl) ?? defaultCta.url;
+      const fromEmail = normaliseOverride(override?.senderEmail);
+
+      messages.push({
+        template: "auth.onboarding",
+        to: email,
+        subject,
+        html: layout(heading, body, { label: ctaLabel, url: ctaUrl }, "Getting started on Repairs and Other Services."),
+        text: textLayout(heading, customBody ? `${greeter}\n\n${applyPlaceholders(customBody, vars)}` : `${greeter} Here’s how to get started on ROS.`, { label: ctaLabel, url: ctaUrl }),
+        ...(fromEmail ? { from: fromEmail } : {}),
+      });
+      break;
+    }
+
     case "auth.signed_in": {
       const email = text("email");
       if (!email) break;
@@ -239,35 +271,45 @@ export function buildEmailMessages(
       const email = text("email");
       const resetUrl = text("resetUrl");
       if (!email || !resetUrl) break;
+      // Password reset should never be disabled by template settings.
 
       const name = text("name");
       const code = text("code");
       const minutes = Number(payload.expiresInMinutes) || 60;
       const expiry = minutes === 60 ? "1 hour" : `${minutes} minutes`;
+      const vars = { name: name || "there", email, expiry, siteUrl };
 
-      const heading = "Reset your password";
+      const defaultHeading = "Reset your password";
+      const defaultSubject = "Reset your password for Repairs and Other Services";
       const greeting = name
         ? `Hi ${name}, we received a request to reset the password for ${email}.`
         : `We received a request to reset the password for ${email}.`;
       const codeHtml = code ? codeBlock(code) : "";
       const codeText = code ? ` Or enter this code: ${code}.` : "";
-      const body = `${paragraph(greeting)}${paragraph(`Choose a new password using the button below. The link and the code expire in ${expiry}.`)}${codeHtml}${paragraph("If you did not ask for this, you can ignore this email. Your password will not change.")}`;
+      const customBody = normaliseOverride(override?.body);
+      const body = `${paragraph(greeting)}${customBody ? paragraphsFromText(applyPlaceholders(customBody, vars)) : paragraph(`Choose a new password using the button below. The link and the code expire in ${expiry}.`)}${codeHtml}${paragraph("If you did not ask for this, you can ignore this email. Your password will not change.")}`;
+
+      const heading = applyPlaceholders(normaliseOverride(override?.heading) ?? defaultHeading, vars);
+      const subject = applyPlaceholders(normaliseOverride(override?.subject) ?? defaultSubject, vars);
+      const ctaLabel = normaliseOverride(override?.ctaLabel) ?? "Choose a new password";
+      const fromEmail = normaliseOverride(override?.senderEmail);
 
       messages.push({
         template: "auth.password_reset",
         to: email,
-        subject: "Reset your password for Repairs and Other Services",
+        subject,
         html: layout(
           heading,
           body,
-          { label: "Choose a new password", url: resetUrl },
+          { label: ctaLabel, url: resetUrl },
           `Reset your password. The link and code expire in ${expiry}.`,
         ),
         text: textLayout(
           heading,
-          `${greeting} Choose a new password with the link below. The link and the code expire in ${expiry}.${codeText} If you did not ask for this, you can ignore this email.`,
-          { label: "Choose a new password", url: resetUrl },
+          `${greeting} ${customBody ? applyPlaceholders(customBody, vars) : `Choose a new password with the link below. The link and the code expire in ${expiry}.`}${codeText} If you did not ask for this, you can ignore this email.`,
+          { label: ctaLabel, url: resetUrl },
         ),
+        ...(fromEmail ? { from: fromEmail } : {}),
       });
       break;
     }
