@@ -515,6 +515,11 @@ test.describe("provider application", () => {
         page.getByText("We have your application and an admin is checking it."),
       ).toBeVisible();
 
+      // Saving the profile sends the provider back to their application, and
+      // that redirect is still settling in some browsers. Wait for the page to
+      // come to rest, otherwise the navigation below interrupts it.
+      await page.waitForLoadState("networkidle");
+
       await page.goto("/account");
       await expect(
         page.getByText("Provider application: pending"),
