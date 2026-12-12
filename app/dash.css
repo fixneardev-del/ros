@@ -284,6 +284,20 @@
   color: var(--color-accent-fg);
 }
 
+/* The notification bell in the mobile menu is a row, not a round button, and
+   the unread count sits at the end of it rather than on top of the bell. */
+.dash .l-menu-panel .dash-notification-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash .l-menu-panel .dash-notification-link .l-icon-badge {
+  position: static;
+  margin-left: auto;
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
 /* The brand badge beside the wordmark, such as "Admin". */
 .dash .l-brand-badge {
   border-radius: 999px;

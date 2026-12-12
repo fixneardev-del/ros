@@ -4,44 +4,17 @@ import { RosLogo } from "@/components/landing/ros-logo";
 /**
  * The site footer.
  *
- * The same footer serves the landing page, the public pages and the
- * dashboards, because it is part of the one design. The dashboards pass the
- * account's role, so the links never point at a page the account cannot
- * open: an admin cannot post a job or offer services, and a customer who is
- * not an approved provider has no matching jobs to look at.
+ * It belongs to the public site: the landing page and the public pages. The
+ * dashboards have no footer, because a signed-in page is a working page.
  */
-export function LandingFooter({
-  supportEmail,
-  variant = "public",
-}: {
-  supportEmail: string;
-  variant?: "public" | "customer" | "provider" | "admin";
-}) {
-  const workLinks = {
-    public: [
-      { href: "/search", label: "Find local help" },
-      { href: "/post-job", label: "Post a job" },
-      { href: "/provide/apply", label: "Offer your services" },
-      { href: "/provide/jobs", label: "Matching jobs" },
-      { href: "/community", label: "Community" },
-    ],
-    customer: [
-      { href: "/search", label: "Find local help" },
-      { href: "/post-job", label: "Post a job" },
-      { href: "/provide/apply", label: "Offer your services" },
-      { href: "/community", label: "Community" },
-    ],
-    provider: [
-      { href: "/search", label: "Find local help" },
-      { href: "/post-job", label: "Post a job" },
-      { href: "/provide/jobs", label: "Matching jobs" },
-      { href: "/community", label: "Community" },
-    ],
-    admin: [
-      { href: "/search", label: "Find local help" },
-      { href: "/community", label: "Community" },
-    ],
-  }[variant];
+export function LandingFooter({ supportEmail }: { supportEmail: string }) {
+  const workLinks = [
+    { href: "/search", label: "Find local help" },
+    { href: "/post-job", label: "Post a job" },
+    { href: "/provide/apply", label: "Offer your services" },
+    { href: "/provide/jobs", label: "Matching jobs" },
+    { href: "/community", label: "Community" },
+  ];
 
   return (
     <footer className="l-footer">

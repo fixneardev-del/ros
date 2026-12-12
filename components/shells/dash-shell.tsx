@@ -18,19 +18,17 @@ import {
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { studioSans } from "@/lib/fonts";
 import { LandingHeader } from "@/components/landing/landing-header";
-import { LandingFooter } from "@/components/landing/landing-footer";
 import { DashNavLinks, type DashNavItem } from "@/components/dash/dash-nav-links";
 import { RosLogo } from "@/components/landing/ros-logo";
 import { initials } from "@/lib/initials";
 import { signOut } from "@/lib/actions/auth";
 import { switchDashboard } from "@/lib/actions/account";
-import { getSupportEmail } from "@/lib/data/settings";
 
 /*
  * The dashboard loads the same design system as the landing page and the
- * public pages. The shared `.l-*` classes style the header, the footer, the
- * buttons and the forms, and `app/dash.css` adds the dashboard layouts on top.
- * Without these two files the dashboard chrome has no styles at all.
+ * public pages. The shared `.l-*` classes style the header, the buttons and
+ * the forms, and `app/dash.css` adds the dashboard layouts on top. Without
+ * these two files the dashboard chrome has no styles at all.
  */
 import "@/app/design-system.css";
 import "@/app/ros-landing.css";
@@ -131,10 +129,13 @@ function navFor(
 /**
  * Shell for the customer, provider and admin dashboards. It uses the
  * frontend design system in `.context/frontend/landing.md` — the same system
- * the public, auth and studio pages use through `.studio` — and remaps the
- * application tokens to it. The shape language is the landing one: 2px ink
- * outlines, hard offset shadows, pill controls and heavy, tightly tracked
- * headings.
+ * the landing page and the public pages use — and remaps the application
+ * tokens to it. The shape language is the landing one: 2px ink outlines,
+ * hard offset shadows, pill controls and heavy, tightly tracked headings.
+ *
+ * There is no footer. A signed-in page is a working page, not a brochure:
+ * the header carries the navigation and the notification bell, and the
+ * content ends where the work ends.
  */
 export function DashShell({
   children,
@@ -154,10 +155,6 @@ export function DashShell({
           <main id="main" className="dash-main">
             {children}
           </main>
-
-          <Suspense fallback={null}>
-            <Footer variant={variant} />
-          </Suspense>
         </div>
       </div>
     </div>
@@ -247,6 +244,29 @@ async function Header({ variant }: { variant: DashVariant }) {
 
   const mobileActions = (
     <>
+      {/* The header actions are hidden on a phone, so the menu carries the
+          notification bell as well. Without this the unread count is only
+          reachable by going to the account page. */}
+      {resolved === "admin" ? null : (
+        <Link
+          href="/account/notifications"
+          className="dash-notification-link"
+          aria-label={
+            unreadCount > 0
+              ? `Notifications, ${unreadCount} unread`
+              : "Notifications"
+          }
+        >
+          <Bell className="h-4 w-4" aria-hidden />
+          <span>Notifications</span>
+          {unreadCount > 0 ? (
+            <span className="l-icon-badge" aria-hidden>
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : null}
+        </Link>
+      )}
+
       {/* The provider dashboard keeps provider links only, so the mobile menu
           offers the same switch as the header row. The way back to the
           customer side is on /account. */}
@@ -269,25 +289,6 @@ async function Header({ variant }: { variant: DashVariant }) {
       actions={actions}
       mobileActions={mobileActions}
     />
-  );
-}
-
-async function Footer({ variant }: { variant: DashVariant }) {
-  // The footer follows the account, not the route group, so an admin on a
-  // shared page such as /account gets the admin footer.
-  const context = await getSessionContext();
-  const resolved = resolveVariant(variant, context);
-  const supportEmail = await getSupportEmail();
-
-  const footerVariant =
-    resolved === "admin"
-      ? "admin"
-      : resolved === "provider" && canUseProviderDashboard(context)
-        ? "provider"
-        : "customer";
-
-  return (
-    <LandingFooter supportEmail={supportEmail} variant={footerVariant} />
   );
 }
 

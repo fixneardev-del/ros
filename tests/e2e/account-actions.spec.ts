@@ -516,11 +516,14 @@ test.describe("provider application", () => {
       ).toBeVisible();
 
       // Saving the profile sends the provider back to their application, and
-      // that redirect is still settling in some browsers. Wait for the page to
-      // come to rest, otherwise the navigation below interrupts it.
-      await page.waitForLoadState("networkidle");
+      // that redirect can still be settling when the test moves on. A
+      // navigation that overlaps it is aborted, so retry until the account
+      // page has loaded.
+      await expect(async () => {
+        await page.goto("/account");
+        await expect(page).toHaveURL(/\/account/);
+      }).toPass({ timeout: 15_000 });
 
-      await page.goto("/account");
       await expect(
         page.getByText("Provider application: pending"),
       ).toBeVisible();
