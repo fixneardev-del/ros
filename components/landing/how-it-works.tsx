@@ -247,6 +247,78 @@ export function HowItWorks() {
               </p>
             </div>
             <div className="md:border-l md:border-[#e7e0d5] md:bg-[#fffcf7] md:py-2 md:pl-12">
+              <div className="mb-5 max-w-[320px]">
+                {audience === "customer" ? (
+                  <svg viewBox="0 0 320 180" role="img" aria-label="Customer posts a job and receives offers" className="h-auto w-full">
+                    <defs>
+                      <linearGradient id="hiw-cust-bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#dcf4f1" />
+                        <stop offset="100%" stopColor="#f4efe6" />
+                      </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="320" height="180" rx="24" fill="url(#hiw-cust-bg)" />
+                    <circle cx="252" cy="44" r="34" fill="#8ddbd2" fillOpacity="0.35" />
+                    <circle cx="56" cy="142" r="28" fill="#22524c" fillOpacity="0.06" />
+                    <rect x="34" y="34" width="150" height="112" rx="16" fill="#fffcf7" stroke="#e7e0d5" />
+                    <rect x="50" y="52" width="62" height="7" rx="3.5" fill="#22524c" fillOpacity="0.18" />
+                    <rect x="50" y="67" width="118" height="10" rx="5" fill="#1c1e1d" fillOpacity="0.08" />
+                    <rect x="50" y="83" width="94" height="10" rx="5" fill="#1c1e1d" fillOpacity="0.08" />
+                    <rect x="50" y="103" width="44" height="20" rx="10" fill="#22524c" />
+                    <text x="62" y="116" fontSize="8" fontFamily="Arial, sans-serif" fontWeight="700" fill="#fffcf7">Post job</text>
+                    <rect x="100" y="103" width="40" height="20" rx="10" fill="#dcf4f1" />
+                    <text x="109" y="116" fontSize="8" fontFamily="Arial, sans-serif" fontWeight="700" fill="#22524c">Free</text>
+                    <g transform="translate(196 62)">
+                      <rect x="0" y="0" width="96" height="42" rx="12" fill="#fffcf7" stroke="#e7e0d5" />
+                      <circle cx="20" cy="21" r="11" fill="#dcf4f1" />
+                      <path d="M16 21l3 3 6-7" fill="none" stroke="#22524c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <text x="36" y="18" fontSize="8" fontFamily="Arial, sans-serif" fontWeight="700" fill="#1c1e1d">Offer received</text>
+                      <text x="36" y="30" fontSize="7" fontFamily="Arial, sans-serif" fill="#565b58">£45 · Local pro</text>
+                    </g>
+                    <g transform="translate(204 112)">
+                      <rect x="0" y="0" width="84" height="34" rx="10" fill="#fffcf7" stroke="#e7e0d5" />
+                      <text x="12" y="15" fontSize="7" fontFamily="Arial, sans-serif" fontWeight="700" fill="#1c1e1d">Job done</text>
+                      <path d="M12 24l2.2 2.2 4.8-5" fill="none" stroke="#22524c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      <text x="24" y="26" fontSize="6.5" fontFamily="Arial, sans-serif" fill="#565b58">Review left</text>
+                    </g>
+                    <path d="M184 90 C194 90, 194 83, 196 83" fill="none" stroke="#22524c" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="4 3" />
+                    <path d="M246 104 C246 110, 246 110, 246 112" fill="none" stroke="#22524c" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="4 3" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 320 180" role="img" aria-label="Provider gets approved and sends offers" className="h-auto w-full">
+                    <defs>
+                      <linearGradient id="hiw-prov-bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#f4efe6" />
+                        <stop offset="100%" stopColor="#dcf4f1" />
+                      </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="320" height="180" rx="24" fill="url(#hiw-prov-bg)" />
+                    <circle cx="70" cy="42" r="34" fill="#8ddbd2" fillOpacity="0.28" />
+                    <circle cx="270" cy="140" r="30" fill="#22524c" fillOpacity="0.06" />
+                    <rect x="34" y="38" width="118" height="104" rx="16" fill="#fffcf7" stroke="#e7e0d5" />
+                    <circle cx="93" cy="66" r="18" fill="#dcf4f1" stroke="#cfe7e3" />
+                    <path d="M93 60a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-10 24c0-5 4-9 10-9s10 4 10 9" fill="none" stroke="#22524c" strokeWidth="1.8" strokeLinecap="round" />
+                    <text x="62" y="102" fontSize="8" fontFamily="Arial, sans-serif" fontWeight="700" fill="#1c1e1d">Provider profile</text>
+                    <rect x="54" y="110" width="78" height="18" rx="9" fill="#22524c" />
+                    <text x="67" y="122" fontSize="7.5" fontFamily="Arial, sans-serif" fontWeight="700" fill="#fffcf7">Approved</text>
+                    <g transform="translate(170 44)">
+                      <rect x="0" y="0" width="118" height="44" rx="12" fill="#fffcf7" stroke="#e7e0d5" />
+                      <rect x="12" y="11" width="22" height="22" rx="7" fill="#f4efe6" />
+                      <path d="M19 22h8M23 18v8" stroke="#22524c" strokeWidth="1.6" strokeLinecap="round" />
+                      <text x="42" y="19" fontSize="8" fontFamily="Arial, sans-serif" fontWeight="700" fill="#1c1e1d">Matching job</text>
+                      <text x="42" y="32" fontSize="7" fontFamily="Arial, sans-serif" fill="#565b58">G12 · Plumbing</text>
+                    </g>
+                    <g transform="translate(182 100)">
+                      <rect x="0" y="0" width="106" height="44" rx="12" fill="#fffcf7" stroke="#e7e0d5" />
+                      <circle cx="20" cy="22" r="11" fill="#dcf4f1" />
+                      <path d="M16 22l3 3 6-7" fill="none" stroke="#22524c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <text x="36" y="19" fontSize="8" fontFamily="Arial, sans-serif" fontWeight="700" fill="#1c1e1d">Offer sent</text>
+                      <text x="36" y="32" fontSize="7" fontFamily="Arial, sans-serif" fill="#565b58">Build reputation</text>
+                    </g>
+                    <path d="M152 84 C162 84, 164 70, 170 66" fill="none" stroke="#22524c" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="4 3" />
+                    <path d="M228 88 C228 94, 232 96, 234 100" fill="none" stroke="#22524c" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="4 3" />
+                  </svg>
+                )}
+              </div>
               <p className="max-w-[540px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
                 {audience === "customer"
                   ? "Simple for customers, clear for providers. No complicated process — just the details people need to get work done."
