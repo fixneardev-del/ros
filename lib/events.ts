@@ -3,6 +3,7 @@ import { getPublicEnv } from "@/lib/env";
 import { buildEmailMessages } from "@/lib/emails/templates";
 import { sendEmail } from "@/lib/emails/send";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { getEmailTemplateOverrides } from "@/lib/emails/settings";
 import {
   emailsAllowed,
   type EmailCategory,
@@ -52,7 +53,8 @@ export async function emit(
   options: EmitOptions = {},
 ) {
   const { siteUrl } = getPublicEnv();
-  let messages = buildEmailMessages(event, payload, siteUrl);
+  const overrides = await getEmailTemplateOverrides([event]);
+  let messages = buildEmailMessages(event, payload, siteUrl, overrides);
 
   if (messages.length === 0) return;
 
@@ -161,6 +163,9 @@ export async function emit(
             error: result.ok ? null : result.error,
             attempt_count: 1,
             sent_at: result.ok ? new Date().toISOString() : null,
+            // The provider message id is how a delivery webhook finds the row
+            // it belongs to, so it is stored the moment the send is accepted.
+            provider_message_id: result.ok ? result.providerMessageId : null,
             updated_at: new Date().toISOString(),
           })
           .eq("id", item.id);

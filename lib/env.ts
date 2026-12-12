@@ -1,3 +1,5 @@
+import { getEmailSettings } from "@/lib/emails/config";
+
 export function getPublicEnv() {
   // Supabase has renamed the public API key. The publishable key is the
   // current name; the anon key is still accepted so older projects and the
@@ -20,14 +22,18 @@ export function getServerEnv() {
   const secretKey =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
+  // The email values live in lib/emails/config so that the email layer has a
+  // single place that reads the environment. They are still returned here for
+  // the callers that only need a plain address.
+  const email = getEmailSettings();
+
   return {
     serviceRoleKey: secretKey,
-    resendApiKey: process.env.RESEND_API_KEY || "",
-    emailFrom:
-      process.env.EMAIL_FROM || "Repairs and Other Services <hello@example.com>",
-    emailReplyTo: process.env.EMAIL_REPLY_TO || "",
-    adminEmail: process.env.ADMIN_NOTIFICATION_EMAIL || "",
-    supportEmail: process.env.SUPPORT_EMAIL || "",
+    resendApiKey: email.apiKey,
+    emailFrom: email.from,
+    emailReplyTo: email.replyTo,
+    adminEmail: email.adminEmail,
+    supportEmail: email.supportEmail,
   };
 }
 
@@ -36,62 +42,8 @@ export function isSupabaseConfigured() {
   return Boolean(supabaseUrl && supabaseAnonKey);
 }
 
-export interface EmailConfigResult {
-  configured: boolean;
-  reason?: string;
-}
-
-const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function emailAddressFrom(value: string) {
-  const bracketed = value.match(/<([^<>]+)>/);
-  const candidate = (bracketed ? bracketed[1] : value).trim();
-  return EMAIL_ADDRESS.test(candidate) ? candidate.toLowerCase() : null;
-}
-
-/**
- * Checks enough of the email config to avoid pretending a placeholder setup
- * can send. The check is deliberately conservative: it does not call Resend
- * and it never throws at import time, so local builds remain unaffected.
- */
-export function getEmailConfig(): EmailConfigResult {
-  const { resendApiKey, emailFrom } = getServerEnv();
-
-  if (!resendApiKey) {
-    return { configured: false, reason: "RESEND_API_KEY is empty." };
-  }
-
-  if (!/^re_[A-Za-z0-9_-]{16,}$/.test(resendApiKey)) {
-    return {
-      configured: false,
-      reason: "RESEND_API_KEY is not a valid Resend key.",
-    };
-  }
-
-  const address = emailAddressFrom(emailFrom);
-  if (!address) {
-    return {
-      configured: false,
-      reason: "EMAIL_FROM does not contain a valid email address.",
-    };
-  }
-
-  const domain = address.split("@")[1];
-  if (
-    domain === "example.com" ||
-    domain.endsWith(".example.com") ||
-    domain === "localhost" ||
-    domain.endsWith(".localhost")
-  ) {
-    return {
-      configured: false,
-      reason: "EMAIL_FROM uses a placeholder domain.",
-    };
-  }
-
-  return { configured: true };
-}
-
-export function isEmailConfigured() {
-  return getEmailConfig().configured;
-}
+// The email configuration lives in lib/emails/config. It is imported here so
+// that callers of getServerEnv keep working, but the checks themselves belong
+// with the email layer.
+export { getEmailConfig, isEmailConfigured } from "@/lib/emails/config";
+export type { EmailConfigResult } from "@/lib/emails/config";

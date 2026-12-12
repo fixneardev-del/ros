@@ -96,6 +96,11 @@ async function MessagesContent() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-bold">{message.subject}</h2>
+                    {message.source === "email" ? (
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-foreground">
+                        Received by email
+                      </span>
+                    ) : null}
                     {message.status === "new" ? (
                       <span className="rounded-full bg-warning-bg px-3 py-1 text-xs font-bold text-warning-fg">
                         Waiting for a reply
@@ -113,8 +118,9 @@ async function MessagesContent() {
                       className="font-bold text-primary underline underline-offset-4"
                     >
                       {message.name} ({message.email})
-                    </a>{" "}
-                    · {formatDate(message.createdAt)}
+                    </a>
+                    {message.toEmail ? <> · To <span className="font-medium text-foreground">{message.toEmail}</span></> : null}
+                    {" "}· {formatDate(message.createdAt)}
                   </p>
                 </div>
               </div>

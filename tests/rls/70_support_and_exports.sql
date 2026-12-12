@@ -58,6 +58,35 @@ $$;
 reset role;
 reset request.jwt.claim.sub;
 
+-- A visitor cannot write a message that claims to have arrived by email.
+-- Only the webhook, which runs with the service role, may record that origin.
+set local role anon;
+
+do $$
+begin
+  begin
+    insert into public.contact_messages (name, email, subject, message, source)
+    values (
+      'Ros Tester',
+      'ros.tester@example.test',
+      'Pretending to be email',
+      'This should never be accepted by the row level security rules.',
+      'email'
+    );
+
+    raise exception 'FAIL: a visitor wrote a message that claimed to be email';
+  exception
+    when others then
+      if sqlerrm not like 'new row violates row-level security policy%' then
+        raise;
+      end if;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claim.sub;
+
 -- The admin can read the inbox and answer the message.
 set local role authenticated;
 set local request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000005';

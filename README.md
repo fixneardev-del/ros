@@ -37,7 +37,10 @@ Copy `.env.example` to `.env.local` and fill in:
 | `SUPABASE_SECRET_KEY` | Server-only key for admin operations and notifications |
 | `RESEND_API_KEY` | Real Resend key; placeholders disable email and keep outbox rows retryable |
 | `EMAIL_FROM` | Verified sender shown on transactional email; `example.com` disables email |
+| `EMAIL_FROM_NAME` | Optional display-name override for `EMAIL_FROM` |
 | `EMAIL_REPLY_TO` | Optional monitored inbox for replies |
+| `RESEND_WEBHOOK_SECRET` | Signing secret of the Resend webhook; without it delivery events are refused |
+| `RESEND_INBOUND_DOMAIN` | Optional domain that receives mail into the admin support inbox |
 | `ADMIN_NOTIFICATION_EMAIL` | Admin contact and notification address |
 | `RESET_SESSION_SECRET` | Optional signer for the short-lived recovery cookie; defaults to `SUPABASE_SECRET_KEY` |
 | `CRON_SECRET` | Required for scheduled notification retries |

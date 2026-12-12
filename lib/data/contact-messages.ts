@@ -8,6 +8,9 @@ export interface ContactMessage {
   subject: string;
   message: string;
   status: "new" | "replied" | "closed";
+  source: "form" | "email";
+  toEmail: string | null;
+  fromName: string | null;
   reply: string | null;
   repliedAt: string | null;
   createdAt: string;
@@ -52,7 +55,7 @@ export async function getContactMessages(): Promise<ContactMessage[]> {
   const { data, error } = await supabase
     .from("contact_messages")
     .select(
-      "id, name, email, subject, message, status, reply, replied_at, created_at, replier:profiles!contact_messages_replied_by_fkey(full_name)",
+      "id, name, email, subject, message, status, source, to_email, from_name, reply, replied_at, created_at, replier:profiles!contact_messages_replied_by_fkey(full_name)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -66,6 +69,9 @@ export async function getContactMessages(): Promise<ContactMessage[]> {
     subject: string;
     message: string;
     status: string;
+    source: string | null;
+    to_email: string | null;
+    from_name: string | null;
     reply: string | null;
     replied_at: string | null;
     created_at: string;
@@ -77,6 +83,9 @@ export async function getContactMessages(): Promise<ContactMessage[]> {
     subject: row.subject,
     message: row.message,
     status: row.status as ContactMessage["status"],
+    source: (row.source === "email" ? "email" : "form") as ContactMessage["source"],
+    toEmail: row.to_email,
+    fromName: row.from_name,
     reply: row.reply,
     repliedAt: row.replied_at,
     createdAt: row.created_at,

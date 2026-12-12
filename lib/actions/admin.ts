@@ -19,7 +19,9 @@ import { getUserEmail } from "@/lib/auth-admin";
 import { clearAnalyticsCache } from "@/lib/analytics-server";
 import { SETTING_DEFINITIONS } from "@/lib/settings/definitions";
 import { sendEmail } from "@/lib/emails/send";
+import { escapeHtml } from "@/lib/emails/templates";
 import { getSupportEmail } from "@/lib/data/settings";
+import { replyDigest } from "@/lib/emails/reply";
 
 function messageFor(error: ZodError) {
   return error.issues[0]?.message ?? "Check the form and try again.";
@@ -865,9 +867,12 @@ export async function replyToContactMessage(formData: FormData) {
   const result = await sendEmail({
     to: message.email,
     subject: `Re: ${message.subject}`,
-    html: `<p>${reply.replaceAll("\n", "<br />")}</p><p>— ${from}<br />Repairs and Other Services</p>`,
+    html: `<p>${escapeHtml(reply).replaceAll("\n", "<br />")}</p><p>— ${escapeHtml(from)}<br />Repairs and Other Services</p>`,
     text: `${reply}\n\n— ${from}\nRepairs and Other Services`,
     template: "contact.reply",
+    // The reply text is part of the key, so sending the same reply twice does
+    // not send two emails, while a second, different reply is a new message.
+    idempotencyKey: `contact-reply/${id}/${replyDigest(reply)}`,
   });
 
   const { error } = await context.supabase
@@ -895,10 +900,17 @@ export async function replyToContactMessage(formData: FormData) {
   revalidatePath(path);
   revalidatePath("/admin");
 
-  if (result.skipped) {
+  if (result.ok && result.skipped) {
     return okBack(
       path,
       "Your reply is saved on the message. It was not emailed, because email sending is not configured.",
+    );
+  }
+
+  if (!result.ok) {
+    return errorBack(
+      path,
+      "Your reply is saved on the message, but it could not be emailed. Check the server logs and try again.",
     );
   }
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSessionContext } from "@/lib/permissions";
 import { getPublicEnv } from "@/lib/env";
@@ -9,7 +10,7 @@ import {
   matchesOutboxRow,
 } from "@/lib/emails/events";
 import { isEmailAllowed } from "@/lib/notifications";
-import { sendEmail } from "@/lib/emails/send";
+import { sendEmailBatch } from "@/lib/emails/send";
 import { isCronRequest } from "@/lib/cron-auth";
 
 export const maxDuration = 60;
@@ -29,6 +30,20 @@ interface DeliveryRow {
 
 const MAX_DELIVERY_ATTEMPTS = 5;
 const STALE_QUEUED_AFTER_MS = 10 * 60 * 1000;
+
+/**
+ * The idempotency key for a batch of retries.
+ *
+ * A batch carries one key rather than one per message, so it is derived from
+ * the rows it contains. The same set of rows therefore produces the same key,
+ * which means a repeated run returns the original response instead of sending
+ * a second copy of a message that may already have gone out.
+ */
+function batchIdempotencyKey(rows: DeliveryRow[]) {
+  const ids = rows.map((row) => row.id).sort().join("-");
+  const digest = createHash("sha256").update(ids).digest("hex").slice(0, 32);
+  return `batch-notification/${digest}`;
+}
 
 async function retry() {
   const admin = createAdminSupabase();
@@ -60,6 +75,13 @@ async function retry() {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+
+  /** The rows that can be sent, with the message rebuilt for each one. */
+  const ready: Array<{
+    row: DeliveryRow;
+    message: ReturnType<typeof buildEmailMessages>[number];
+    idempotencyKey: string;
+  }> = [];
 
   for (const notification of (data ?? []) as DeliveryRow[]) {
     if (notification.attempt_count >= MAX_DELIVERY_ATTEMPTS) {
@@ -145,36 +167,34 @@ async function retry() {
       continue;
     }
 
-    const result = await sendEmail({
-      ...message,
+    ready.push({
+      row: notification,
+      message,
+      // The outbox row is the natural identity of this send, so a retry
+      // returns the original Resend response instead of a second email.
       idempotencyKey: `notification/${notification.id}`,
     });
+  }
 
-    if (!result.ok) {
-      failed += 1;
-      await admin
-        .from("notification_deliveries")
-        .update({
-          status: "failed",
-          error: result.error,
-          attempt_count: notification.attempt_count + 1,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", notification.id);
-    } else if (result.skipped) {
-      // No provider key. Leave the row failed so a later run can send it once
-      // email is configured.
-      skipped += 1;
-      await admin
-        .from("notification_deliveries")
-        .update({
-          status: "failed",
-          error: result.reason ?? "Email is not configured.",
-          attempt_count: notification.attempt_count + 1,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", notification.id);
-    } else {
+  if (ready.length === 0) {
+    return NextResponse.json({ sent, failed, skipped });
+  }
+
+  // The retries go out as one batch. Batch validation is permissive, so a
+  // single bad recipient does not cancel the others.
+  const result = await sendEmailBatch(
+    ready.map((item) => ({
+      ...item.message,
+      idempotencyKey: item.idempotencyKey,
+    })),
+    { idempotencyKey: batchIdempotencyKey(ready.map((item) => item.row)) },
+  );
+
+  for (let index = 0; index < ready.length; index += 1) {
+    const item = ready[index];
+    const outcome = result.ok ? result.items[index] : undefined;
+
+    if (outcome?.ok) {
       sent += 1;
       await admin
         .from("notification_deliveries")
@@ -182,11 +202,27 @@ async function retry() {
           status: "sent",
           error: null,
           sent_at: new Date().toISOString(),
-          attempt_count: notification.attempt_count + 1,
+          attempt_count: item.row.attempt_count + 1,
+          provider_message_id: outcome.providerMessageId,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", notification.id);
+        .eq("id", item.row.id);
+      continue;
     }
+
+    failed += 1;
+    await admin
+      .from("notification_deliveries")
+      .update({
+        // A row that could not be sent stays retryable, including the case
+        // where email is not configured at all.
+        status: "failed",
+        error: outcome?.error ?? result.error ?? "The email could not be sent.",
+        attempt_count: item.row.attempt_count + 1,
+        sent_at: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", item.row.id);
   }
 
   return NextResponse.json({ sent, failed, skipped });

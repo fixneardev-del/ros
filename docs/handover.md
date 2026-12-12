@@ -30,7 +30,10 @@ Vercel for staging and production. `.env.local` is optional and overrides
 | `SUPABASE_SECRET_KEY` | yes | Server only. The older `SUPABASE_SERVICE_ROLE_KEY` still works. |
 | `RESEND_API_KEY` | yes | Must be a real Resend key. Placeholders disable email and keep outbox rows failed for retry. |
 | `EMAIL_FROM` | yes | A verified sending address. `example.com` and localhost addresses disable email. |
+| `EMAIL_FROM_NAME` | no | Overrides the display name in `EMAIL_FROM` without changing the address. |
 | `EMAIL_REPLY_TO` | no | A monitored inbox for replies. Falls back to `EMAIL_FROM`. |
+| `RESEND_WEBHOOK_SECRET` | no | The signing secret of the Resend webhook. Without it `/api/email/webhook` refuses every request, so delivery events are never recorded. |
+| `RESEND_INBOUND_DOMAIN` | no | The domain that receives mail into the admin support inbox. Empty keeps inbound switched off. |
 | `ADMIN_NOTIFICATION_EMAIL` | yes | Where admin notifications go. Used as the footer contact address when `SUPPORT_EMAIL` is empty. |
 | `SUPPORT_EMAIL` | no | The agreed ROS support mailbox shown in the public footer. No placeholder is rendered until it or `ADMIN_NOTIFICATION_EMAIL` is set. |
 | `RESET_SESSION_SECRET` | no | Signs the short-lived password-recovery cookie. Falls back to `SUPABASE_SECRET_KEY`. Set explicitly in production if you want it separate. |
@@ -116,6 +119,19 @@ authorised. An administrator can also trigger the endpoint from the dashboard.
 - Add `EMAIL_FROM` using the verified domain, not a free Resend address.
 - Set `EMAIL_REPLY_TO` to an inbox someone watches. Transactional email should
   not come from `noreply@`.
+- Add the webhook. In **Resend → Webhooks → Create Webhook**, point it at
+  `https://<your-domain>/api/email/webhook` and subscribe to the delivery
+  events (`email.delivered`, `email.delivery_delayed`, `email.bounced`,
+  `email.complained`, `email.failed`, `email.suppressed`, `email.opened`,
+  `email.clicked`). Copy the signing secret into `RESEND_WEBHOOK_SECRET`.
+  The endpoint refuses every request without that secret, so the app keeps
+  working and the outbox shows "sent" — it just cannot tell you whether a
+  message arrived.
+- To let the support mailbox receive mail into the admin inbox, add the
+  receiving domain in **Resend → Receiving → Domains** and set
+  `RESEND_INBOUND_DOMAIN` to it. Mail that arrives is stored in the admin
+  support inbox for a person to answer; nothing is ever replied to
+  automatically. Leave the variable empty to keep inbound switched off.
 - Welcome, sign-in notice and password reset emails are sent by the app. The
   reset email contains a one-click link and, when Supabase supplies one, a
   6-digit code; both expire after one hour. Completing either path sets a

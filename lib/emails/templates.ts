@@ -4,6 +4,44 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text: string;
+  /**
+   * The domain event that produced this message. It is attached to the
+   * Resend request as a tag so a delivery can be traced back to the trigger
+   * that caused it.
+   */
+  event?: string;
+  /** Optional sender identity override (`Name <email@...>`). */
+  from?: string;
+}
+
+export type EmailTemplateOverride = {
+  enabled?: boolean;
+  senderEmail?: string;
+  subject?: string;
+  heading?: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+};
+
+export type EmailTemplateOverrides = Partial<Record<string, EmailTemplateOverride>>;
+
+function applyPlaceholders(value: string, vars: Record<string, string>) {
+  return value.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key: string) => vars[key] ?? "");
+}
+
+function normaliseOverride(value: string | undefined | null) {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function paragraphsFromText(value: string) {
+  return value
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => paragraph(part))
+    .join("");
 }
 
 export function escapeHtml(value: unknown) {
@@ -15,7 +53,7 @@ export function escapeHtml(value: unknown) {
     .replaceAll("'", "&#39;");
 }
 
-function layout(
+export function layout(
   heading: string,
   body: string,
   cta?: { label: string; url: string },
@@ -90,42 +128,60 @@ export function buildEmailMessages(
   event: string,
   payload: Record<string, unknown>,
   siteUrl: string,
+  overrides: EmailTemplateOverrides = {},
 ): EmailMessage[] {
   const text = (key: string) => String(payload[key] ?? "");
   const messages: EmailMessage[] = [];
+  const override = overrides[event];
 
   switch (event) {
     case "auth.welcome": {
       const email = text("email");
       if (!email) break;
+      if (override?.enabled === false) break;
+
       const name = text("name");
       const needsConfirmation = payload.needsConfirmation === true;
+      const vars = { name: name || "there", email, siteUrl };
 
-      const heading = needsConfirmation ? "Welcome — confirm your email" : "Welcome";
+      const defaultHeading = needsConfirmation ? "Welcome — confirm your email" : "Welcome";
+      const defaultSubject = needsConfirmation
+        ? "Confirm your email for Repairs and Other Services"
+        : "Welcome to Repairs and Other Services";
       const greeter = name ? `Thanks for joining, ${name}.` : "Thanks for joining.";
       const nextStep = needsConfirmation
         ? "Check your inbox for the confirmation email, open the link, then log in."
         : "You can log in now and get started.";
-      const body = `${paragraph(greeter)}${paragraph("You can post a repair or service job, or apply to offer your services as a provider.")}${paragraph(nextStep)}`;
+      const defaultBody = `${paragraph(greeter)}${paragraph("You can post a repair or service job, or apply to offer your services as a provider.")}${paragraph(nextStep)}`;
+      const defaultCta = { label: "Open your account", url: `${siteUrl}/account` };
+
+      const heading = applyPlaceholders(normaliseOverride(override?.heading) ?? defaultHeading, vars);
+      const subject = applyPlaceholders(normaliseOverride(override?.subject) ?? defaultSubject, vars);
+      const customBody = normaliseOverride(override?.body);
+      const body = customBody
+        ? `${paragraph(greeter)}${paragraphsFromText(applyPlaceholders(customBody, vars))}`
+        : defaultBody;
+      const ctaLabel = normaliseOverride(override?.ctaLabel) ?? defaultCta.label;
+      const ctaUrl = normaliseOverride(override?.ctaUrl) ?? defaultCta.url;
+      const fromEmail = normaliseOverride(override?.senderEmail);
 
       messages.push({
         template: "auth.welcome",
         to: email,
-        subject: needsConfirmation
-          ? "Confirm your email for Repairs and Other Services"
-          : "Welcome to Repairs and Other Services",
+        subject,
         html: layout(
           heading,
           body,
-          { label: "Open your account", url: `${siteUrl}/account` },
+          { label: ctaLabel, url: ctaUrl },
           needsConfirmation
             ? "Confirm your email to finish setting up your account."
             : "Your account is ready.",
         ),
-        text: textLayout(heading, `${greeter} ${nextStep}`, {
-          label: "Open your account",
-          url: `${siteUrl}/account`,
+        text: textLayout(heading, customBody ? `${greeter}\n\n${applyPlaceholders(customBody, vars)}` : `${greeter} ${nextStep}`, {
+          label: ctaLabel,
+          url: ctaUrl,
         }),
+        ...(fromEmail ? { from: fromEmail } : {}),
       });
       break;
     }
@@ -133,30 +189,46 @@ export function buildEmailMessages(
     case "auth.signed_in": {
       const email = text("email");
       if (!email) break;
+      if (override?.enabled === false) break;
+
       const name = text("name");
       const when = formatLondonTime(text("signedInAt"));
+      const vars = { name: name || "there", email, time: when, siteUrl };
 
-      const heading = "New sign-in to your account";
+      const defaultHeading = "New sign-in to your account";
+      const defaultSubject = "New sign-in to your account";
       const greeter = name ? `Hi ${name}.` : "Hello.";
       const whenText = when
         ? `Your account was used to log in on ${when} (UK time).`
         : "Your account was used to log in.";
-      const body = `${paragraph(greeter)}${paragraph(whenText)}${paragraph("If this was you, there is nothing to do. If you do not recognise this, reset your password now.")}`;
+      const defaultBody = `${paragraph(greeter)}${paragraph(whenText)}${paragraph("If this was you, there is nothing to do. If you do not recognise this, reset your password now.")}`;
+      const defaultCta = { label: "Reset your password", url: `${siteUrl}/forgot-password` };
+
+      const heading = applyPlaceholders(normaliseOverride(override?.heading) ?? defaultHeading, vars);
+      const subject = applyPlaceholders(normaliseOverride(override?.subject) ?? defaultSubject, vars);
+      const customBody = normaliseOverride(override?.body);
+      const body = customBody
+        ? `${paragraph(greeter)}${paragraph(whenText)}${paragraphsFromText(applyPlaceholders(customBody, vars))}`
+        : defaultBody;
+      const ctaLabel = normaliseOverride(override?.ctaLabel) ?? defaultCta.label;
+      const ctaUrl = normaliseOverride(override?.ctaUrl) ?? defaultCta.url;
+      const fromEmail = normaliseOverride(override?.senderEmail);
 
       messages.push({
         template: "auth.signed_in",
         to: email,
-        subject: "New sign-in to your account",
+        subject,
         html: layout(
           heading,
           body,
-          { label: "Reset your password", url: `${siteUrl}/forgot-password` },
-          "If this was not you, reset your password.",
+          { label: ctaLabel, url: ctaUrl },
+          "A sign-in notice from Repairs and Other Services.",
         ),
-        text: textLayout(heading, `${greeter} ${whenText} If this was not you, reset your password.`, {
-          label: "Reset your password",
-          url: `${siteUrl}/forgot-password`,
+        text: textLayout(heading, customBody ? `${greeter} ${whenText}\n\n${applyPlaceholders(customBody, vars)}` : `${greeter} ${whenText} If this was not you, reset your password.`, {
+          label: ctaLabel,
+          url: ctaUrl,
         }),
+        ...(fromEmail ? { from: fromEmail } : {}),
       });
       break;
     }
@@ -552,5 +624,7 @@ Your customer dashboard is still available. Use the switch on My account or in t
       break;
   }
 
-  return messages;
+  // Every message carries the event that produced it, so the Resend tags can
+  // show which trigger a delivery came from.
+  return messages.map((message) => ({ ...message, event: message.event ?? event }));
 }
