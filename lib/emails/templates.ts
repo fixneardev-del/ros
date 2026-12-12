@@ -144,16 +144,18 @@ export function buildEmailMessages(
       const needsConfirmation = payload.needsConfirmation === true;
       const vars = { name: name || "there", email, siteUrl };
 
-      const defaultHeading = needsConfirmation ? "Welcome — confirm your email" : "Welcome";
+      const defaultHeading = needsConfirmation
+        ? "Welcome to Repairs and Other Services — confirm your email"
+        : "Welcome to Repairs and Other Services";
       const defaultSubject = needsConfirmation
         ? "Confirm your email for Repairs and Other Services"
         : "Welcome to Repairs and Other Services";
-      const greeter = name ? `Thanks for joining, ${name}.` : "Thanks for joining.";
+      const greeter = name ? `Hi ${name}, welcome to Repairs and Other Services.` : "Welcome to Repairs and Other Services.";
       const nextStep = needsConfirmation
-        ? "Check your inbox for the confirmation email, open the link, then log in."
-        : "You can log in now and get started.";
-      const defaultBody = `${paragraph(greeter)}${paragraph("You can post a repair or service job, or apply to offer your services as a provider.")}${paragraph(nextStep)}`;
-      const defaultCta = { label: "Open your account", url: `${siteUrl}/account` };
+        ? "Please confirm your email address, then sign in to get started."
+        : "Your account is ready. Sign in to post a job, find local services, or offer your skills in your community.";
+      const defaultBody = `${paragraph(greeter)}${paragraph("ROS connects people who need repairs and everyday services with trusted local people who have the skills to help.")}${paragraph(nextStep)}`;
+      const defaultCta = { label: "Sign in to your account", url: `${siteUrl}/login` };
 
       const heading = applyPlaceholders(normaliseOverride(override?.heading) ?? defaultHeading, vars);
       const subject = applyPlaceholders(normaliseOverride(override?.subject) ?? defaultSubject, vars);
