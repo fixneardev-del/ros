@@ -141,7 +141,17 @@ export async function GET(request: Request) {
                 });
           return authRedirect(destination, url.origin);
         }
-      } catch {
+
+        console.error("[auth] Supabase code exchange failed", {
+          message: error.message,
+          status: error.status,
+          name: error.name,
+        });
+      } catch (error) {
+        console.error(
+          "[auth] Supabase code exchange threw",
+          error instanceof Error ? error.message : "unknown error",
+        );
         // Fall through to the friendly login error.
       }
     }
