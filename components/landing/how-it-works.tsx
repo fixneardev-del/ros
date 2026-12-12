@@ -200,7 +200,8 @@ export function HowItWorks() {
               <h2 className="mt-4 max-w-[460px] text-[30px] leading-[1.06] sm:text-[38px] lg:text-[44px]">
                 {audience === "customer" ? "From job posted to job done" : "From sign-up to your next job"}
               </h2>
-              <div className="mt-6 inline-flex flex-wrap gap-2" role="tablist" aria-label="How it works audience">
+              <p className="mt-6 text-[12px] font-semibold tracking-wide text-[#565b58] uppercase">Choose what applies to you</p>
+              <div className="mt-2 inline-flex flex-wrap gap-2" role="tablist" aria-label="How it works audience">
                 {audiences.map((item) => {
                   const active = audience === item.id;
                   return (
@@ -212,14 +213,15 @@ export function HowItWorks() {
                       aria-controls={`how-it-works-${item.id}`}
                       id={`how-it-works-tab-${item.id}`}
                       onClick={() => setAudience(item.id)}
-                      className="rounded-full px-4 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22524c] focus-visible:ring-offset-2"
+                      className="rounded-full px-4 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22524c] focus-visible:ring-offset-2"
                       style={{
                         background: active ? "#22524c" : "#fffcf7",
                         color: active ? "#fffcf7" : "#1c1e1d",
                         boxShadow: active ? "none" : "inset 0 0 0 1px #e7e0d5",
                       }}
                     >
-                      {item.label}
+                      <span className="block text-[13px] font-semibold leading-tight">{item.label}</span>
+                      <span className="block text-[11px] leading-tight" style={{ color: active ? "rgba(255,252,247,0.78)" : "#565b58" }}>{item.hint}</span>
                     </button>
                   );
                 })}
