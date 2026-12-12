@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { BadgeCheck, Check, Clock3, MapPin, Search, Star } from "lucide-react";
+import { BadgeCheck, Check, Clock3, MapPin, Search, Star, Wrench } from "lucide-react";
 
 type Audience = "customer" | "provider";
 
@@ -55,9 +55,9 @@ const providerSteps: Step[] = [
   },
 ];
 
-const audiences: { id: Audience; label: string; hint: string }[] = [
-  { id: "customer", label: "I need help", hint: "For customers" },
-  { id: "provider", label: "I offer services", hint: "For providers" },
+const audiences: { id: Audience; label: string; hint: string; Icon: typeof Search }[] = [
+  { id: "customer", label: "I need help", hint: "For customers", Icon: Search },
+  { id: "provider", label: "I offer services", hint: "For providers", Icon: Wrench },
 ];
 
 function StepVisual({ kind }: { kind: Step["kind"] }) {
@@ -201,9 +201,10 @@ export function HowItWorks() {
                 {audience === "customer" ? "From job posted to job done" : "From sign-up to your next job"}
               </h2>
               <p className="mt-6 text-[12px] font-semibold tracking-wide text-[#565b58] uppercase">Choose what applies to you</p>
-              <div className="mt-2 inline-flex flex-wrap gap-2" role="tablist" aria-label="How it works audience">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:max-w-[520px]" role="tablist" aria-label="How it works audience">
                 {audiences.map((item) => {
                   const active = audience === item.id;
+                  const Icon = item.Icon;
                   return (
                     <button
                       key={item.id}
@@ -213,15 +214,30 @@ export function HowItWorks() {
                       aria-controls={`how-it-works-${item.id}`}
                       id={`how-it-works-tab-${item.id}`}
                       onClick={() => setAudience(item.id)}
-                      className="rounded-full px-4 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22524c] focus-visible:ring-offset-2"
+                      className="flex items-center gap-4 rounded-[18px] px-5 py-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22524c] focus-visible:ring-offset-2"
                       style={{
                         background: active ? "#22524c" : "#fffcf7",
                         color: active ? "#fffcf7" : "#1c1e1d",
-                        boxShadow: active ? "none" : "inset 0 0 0 1px #e7e0d5",
+                        boxShadow: active ? "0 10px 24px -16px rgba(34,82,76,0.55)" : "inset 0 0 0 1px #d8d1c6",
+                        minHeight: 84,
                       }}
                     >
-                      <span className="block text-[13px] font-semibold leading-tight">{item.label}</span>
-                      <span className="block text-[11px] leading-tight" style={{ color: active ? "rgba(255,252,247,0.78)" : "#565b58" }}>{item.hint}</span>
+                      <span
+                        className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
+                        style={{
+                          background: active ? "rgba(255,252,247,0.16)" : "#dcf4f1",
+                          color: active ? "#fffcf7" : "#22524c",
+                        }}
+                        aria-hidden="true"
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-bold leading-tight sm:text-[16px]">{item.label}</span>
+                        <span className="mt-1 block text-[12px] leading-tight" style={{ color: active ? "rgba(255,252,247,0.8)" : "#565b58" }}>
+                          {item.hint}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
