@@ -5,6 +5,7 @@ import { getAccountState } from "@/lib/auth-admin";
 import { isFirstTimeSignIn } from "@/lib/auth-new-user";
 import { safeNextPath, signInDestination } from "@/lib/next-path";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { emit } from "@/lib/events";
 import { grantResetSession } from "@/lib/reset-session";
 
@@ -93,10 +94,36 @@ export async function GET(request: Request) {
             const metadata = user.user_metadata ?? {};
             const name =
               typeof metadata.full_name === "string"
-                ? metadata.full_name
+                ? metadata.full_name.trim()
                 : typeof metadata.name === "string"
-                  ? metadata.name
+                  ? metadata.name.trim()
                   : "";
+
+            if (name) {
+              try {
+                const admin = createAdminSupabase();
+                if (admin) {
+                  const emailPrefix = user.email.split("@")[0] ?? "";
+                  const { data: profile } = await admin
+                    .from("profiles")
+                    .select("full_name")
+                    .eq("id", user.id)
+                    .maybeSingle();
+                  const currentName = (profile?.full_name ?? "").trim();
+                  if (!currentName || currentName === emailPrefix) {
+                    await admin
+                      .from("profiles")
+                      .update({ full_name: name })
+                      .eq("id", user.id);
+                  }
+                }
+              } catch (profileError) {
+                console.error(
+                  "[auth] Could not sync profile name from Google sign-in",
+                  profileError instanceof Error ? profileError.message : "unknown error",
+                );
+              }
+            }
 
             try {
               await emit("auth.signed_in", {
