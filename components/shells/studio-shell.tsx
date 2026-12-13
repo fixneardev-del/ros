@@ -25,9 +25,8 @@ function HeaderFallback() {
   return (
     <header className="l-header">
       <div className="l-container l-header-row">
-        <span className="l-brand">
+        <span className="l-brand" aria-label="ROS home">
           <RosLogo />
-          Repairs &amp; Other Services
         </span>
         <span className="text-sm text-muted">Loading menu…</span>
       </div>

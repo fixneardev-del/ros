@@ -21,9 +21,8 @@ export function LandingFooter({ supportEmail }: { supportEmail: string }) {
       <div className="l-container">
         <div className="l-footer-grid">
           <div>
-            <Link href="/" className="l-brand">
+            <Link href="/" className="l-brand" aria-label="ROS home">
               <RosLogo />
-              Repairs &amp; Other Services
             </Link>
             <p className="l-footer-copy">
               A local marketplace for Glasgow&apos;s West End. Providers are

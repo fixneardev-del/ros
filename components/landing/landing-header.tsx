@@ -105,9 +105,12 @@ export function LandingHeader({
   return (
     <header className="l-header" style={{ fontFamily: "var(--font-landing), ui-sans-serif, system-ui, sans-serif" }}>
       <div className="l-container l-header-row">
-        <Link href="/" className="l-brand">
+        <Link
+          href="/"
+          className="l-brand"
+          aria-label={badge ? `ROS home, ${badge}` : "ROS home"}
+        >
           <RosLogo />
-          Repairs &amp; Other Services
           {badge ? <span className="l-brand-badge">{badge}</span> : null}
         </Link>
 
