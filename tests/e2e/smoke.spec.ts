@@ -5,15 +5,17 @@ test.describe("public pages", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { name: "Local home help, sorted properly" }),
+      page.getByRole("heading", {
+        name: "Repairs and everyday services, made simple.",
+      }),
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Post a job in Glasgow’s West End and get offers from verified local providers.",
+        "Connecting people who need services with those who have the skills to offer them.",
       ),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Post a job" }).first(),
+      page.getByRole("link", { name: "Find a service" }).first(),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "Offer your services" }).first()).toBeVisible();
   });
