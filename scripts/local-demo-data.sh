@@ -6,6 +6,7 @@
 
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PGPORT="${PGPORT:-55433}"
 DB="${DB:-app}"
 PSQL="${PSQL:-$(command -v psql || echo /opt/homebrew/bin/psql)}"
@@ -133,6 +134,10 @@ values ('dddddddd-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-0000000
         3500, 'submitted', now() - interval '1 day', now())
 on conflict (id) do nothing;
 SQL
+
+# The full client-facing demo sits in one idempotent file so the same data can
+# be loaded locally and on the hosted project.
+psql_run -f "$ROOT/supabase/client-demo-data.sql"
 
 echo "Demo data added."
 psql_run -tAc "
