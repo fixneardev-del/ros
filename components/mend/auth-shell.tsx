@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Check, ShieldCheck } from "lucide-react";
-import { RosLogo } from "@/components/landing/ros-logo";
 
 const points = [
   "Post jobs and compare local offers",
@@ -41,22 +40,6 @@ export function AuthShell({
         }}
       >
         <div className="l-auth-aside">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: 22,
-            }}
-          >
-            <RosLogo />
-            <span
-              style={{ fontWeight: 800, letterSpacing: "-0.028em", fontSize: 18 }}
-            >
-              Repairs &amp; Other Services
-            </span>
-          </div>
-
           {eyebrow ? (
             <span className="pill" style={{ display: "inline-flex" }}>
               {eyebrow}
