@@ -3,7 +3,7 @@ import { getPublicEnv } from "@/lib/env";
 import { buildEmailMessages } from "@/lib/emails/templates";
 import { sendEmail } from "@/lib/emails/send";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { getEmailTemplateOverrides } from "@/lib/emails/settings";
+import { getEmailTemplateOverrides, emailTemplateKeysForEvent } from "@/lib/emails/settings";
 import {
   emailsAllowed,
   type EmailCategory,
@@ -53,7 +53,9 @@ export async function emit(
   options: EmitOptions = {},
 ) {
   const { siteUrl } = getPublicEnv();
-  const overrides = await getEmailTemplateOverrides([event]);
+  const overrides = await getEmailTemplateOverrides(
+    emailTemplateKeysForEvent(event),
+  );
   let messages = buildEmailMessages(event, payload, siteUrl, overrides);
 
   if (messages.length === 0) return;

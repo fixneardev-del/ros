@@ -113,6 +113,63 @@ function codeBlock(code: string) {
   return `<p style="margin:0 0 16px;padding:16px;background:#F3F6F8;border:1px solid #CBD5DD;border-radius:8px;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:28px;letter-spacing:6px;text-align:center;font-weight:700">${escapeHtml(code)}</p>`;
 }
 
+/**
+ * Builds one marketplace message from its default copy and an optional admin
+ * override. A disabled override removes the message entirely; an override with
+ * a custom body replaces the default paragraphs but keeps the same call to
+ * action unless a custom label or URL is also given.
+ */
+function marketMessage(input: {
+  template: string;
+  to: string;
+  override?: EmailTemplateOverride;
+  vars: Record<string, string>;
+  heading: string;
+  subject: string;
+  bodyHtml: string;
+  bodyText: string;
+  cta?: { label: string; url: string };
+  preview?: string;
+}): EmailMessage[] {
+  if (!input.to) return [];
+  if (input.override?.enabled === false) return [];
+
+  const heading = applyPlaceholders(
+    normaliseOverride(input.override?.heading) ?? input.heading,
+    input.vars,
+  );
+  const subject = applyPlaceholders(
+    normaliseOverride(input.override?.subject) ?? input.subject,
+    input.vars,
+  );
+  const customBody = normaliseOverride(input.override?.body);
+  const bodyHtml = customBody
+    ? paragraphsFromText(applyPlaceholders(customBody, input.vars))
+    : input.bodyHtml;
+  const bodyText = customBody
+    ? applyPlaceholders(customBody, input.vars)
+    : input.bodyText;
+
+  const ctaLabel = normaliseOverride(input.override?.ctaLabel) ?? input.cta?.label;
+  const ctaUrlValue = normaliseOverride(input.override?.ctaUrl) ?? input.cta?.url;
+  const ctaUrl = ctaUrlValue
+    ? applyPlaceholders(ctaUrlValue, input.vars)
+    : undefined;
+  const cta = ctaLabel && ctaUrl ? { label: ctaLabel, url: ctaUrl } : undefined;
+  const fromEmail = normaliseOverride(input.override?.senderEmail);
+
+  return [
+    {
+      template: input.template,
+      to: input.to,
+      subject,
+      html: layout(heading, bodyHtml, cta, input.preview),
+      text: textLayout(heading, bodyText, cta),
+      ...(fromEmail ? { from: fromEmail } : {}),
+    },
+  ];
+}
+
 /** A stable, readable time for security emails. The site serves Glasgow. */
 function formatLondonTime(iso: string) {
   const date = new Date(iso);
@@ -473,35 +530,51 @@ Your customer dashboard is still available. Use the switch on My account or in t
       const jobTitle = text("jobTitle");
       const jobId = text("jobId");
       const adminEmail = text("adminEmail");
+      const district = text("district");
 
       if (customerEmail) {
-        const heading = "Your job is posted";
-        const body = `${paragraph(`Thanks, ${customerName}. Your job "${jobTitle}" is live.`)}${paragraph("Approved providers in your area can now send offers. We will email you when one arrives.")}`;
-        messages.push({
-          template: "job.created.customer",
-          to: customerEmail,
-          subject: "Your job is posted",
-          html: layout(heading, body, { label: "View your job", url: `${siteUrl}/jobs/${jobId}` }),
-          text: textLayout(heading, `Your job "${jobTitle}" is live.`, {
-            label: "View your job",
-            url: `${siteUrl}/jobs/${jobId}`,
+        messages.push(
+          ...marketMessage({
+            template: "job.created.customer",
+            to: customerEmail,
+            override: overrides["job.created.customer"] ?? override,
+            vars: {
+              name: customerName,
+              email: customerEmail,
+              jobTitle,
+              jobId,
+              siteUrl,
+            },
+            heading: "Your job is posted",
+            subject: "Your job is posted",
+            bodyHtml: `${paragraph(`Thanks, ${customerName}. Your job "${jobTitle}" is live.`)}${paragraph("Approved providers in your area can now send offers. We will email you when one arrives.")}`,
+            bodyText: `Your job "${jobTitle}" is live.`,
+            cta: { label: "View your job", url: `${siteUrl}/jobs/${jobId}` },
           }),
-        });
+        );
       }
 
       if (adminEmail) {
-        const heading = "New job posted";
-        const body = paragraph(`${customerName} posted "${jobTitle}" in ${text("district")}.`);
-        messages.push({
-          template: "job.created.admin",
-          to: adminEmail,
-          subject: "New job posted",
-          html: layout(heading, body, { label: "View the job", url: `${siteUrl}/admin/jobs` }),
-          text: textLayout(heading, `${customerName} posted "${jobTitle}" in ${text("district")}.`, {
-            label: "View the job",
-            url: `${siteUrl}/admin/jobs`,
+        messages.push(
+          ...marketMessage({
+            template: "job.created.admin",
+            to: adminEmail,
+            override: overrides["job.created.admin"] ?? override,
+            vars: {
+              email: adminEmail,
+              customerName,
+              jobTitle,
+              jobId,
+              district,
+              siteUrl,
+            },
+            heading: "New job posted",
+            subject: "New job posted",
+            bodyHtml: paragraph(`${customerName} posted "${jobTitle}" in ${district}.`),
+            bodyText: `${customerName} posted "${jobTitle}" in ${district}.`,
+            cta: { label: "View the job", url: `${siteUrl}/admin/jobs` },
           }),
-        });
+        );
       }
       break;
     }
@@ -509,105 +582,139 @@ Your customer dashboard is still available. Use the switch on My account or in t
     case "offer.created": {
       const email = text("customerEmail");
       if (!email) break;
-      const heading = "You have a new offer";
-      const body = `${paragraph(`${text("providerName")} sent an offer for "${text("jobTitle")}".`)}${paragraph("Open the job to read the message, price and timeframe. Contact details stay private until you accept an offer.")}`;
-      messages.push({
-        template: "offer.created",
-        to: email,
-        subject: "You have a new offer",
-        html: layout(heading, body, { label: "View the offer", url: `${siteUrl}/jobs/${text("jobId")}` }),
-        text: textLayout(heading, `${text("providerName")} sent an offer for "${text("jobTitle")}".`, {
-          label: "View the offer",
-          url: `${siteUrl}/jobs/${text("jobId")}`,
+      const providerName = text("providerName");
+      const jobTitle = text("jobTitle");
+      const jobId = text("jobId");
+      messages.push(
+        ...marketMessage({
+          template: "offer.created",
+          to: email,
+          override: overrides["offer.created"] ?? override,
+          vars: {
+            email,
+            providerName,
+            jobTitle,
+            jobId,
+            siteUrl,
+          },
+          heading: "You have a new offer",
+          subject: "You have a new offer",
+          bodyHtml: `${paragraph(`${providerName} sent an offer for "${jobTitle}".`)}${paragraph("Open the job to read the message, price and timeframe. Contact details stay private until you accept an offer.")}`,
+          bodyText: `${providerName} sent an offer for "${jobTitle}".`,
+          cta: { label: "View the offer", url: `${siteUrl}/jobs/${jobId}` },
         }),
-      });
+      );
       break;
     }
 
     case "offer.accepted": {
       const email = text("providerEmail");
       if (!email) break;
-      const heading = "Your offer was accepted";
-      const body = `${paragraph(`Good news, ${text("providerName")}. Your offer for "${text("jobTitle")}" was accepted.`)}${paragraph("Open the job to see the customer's contact details. You can now arrange the work directly.")}`;
-      messages.push({
-        template: "offer.accepted",
-        to: email,
-        subject: "Your offer was accepted",
-        html: layout(heading, body, { label: "See contact details", url: `${siteUrl}/jobs/${text("jobId")}` }),
-        text: textLayout(heading, `Your offer for "${text("jobTitle")}" was accepted.`, {
-          label: "See contact details",
-          url: `${siteUrl}/jobs/${text("jobId")}`,
+      const providerName = text("providerName");
+      const jobTitle = text("jobTitle");
+      const jobId = text("jobId");
+      messages.push(
+        ...marketMessage({
+          template: "offer.accepted",
+          to: email,
+          override: overrides["offer.accepted"] ?? override,
+          vars: {
+            name: providerName,
+            email,
+            providerName,
+            jobTitle,
+            jobId,
+            siteUrl,
+          },
+          heading: "Your offer was accepted",
+          subject: "Your offer was accepted",
+          bodyHtml: `${paragraph(`Good news, ${providerName}. Your offer for "${jobTitle}" was accepted.`)}${paragraph("Open the job to see the customer's contact details. You can now arrange the work directly.")}`,
+          bodyText: `Your offer for "${jobTitle}" was accepted.`,
+          cta: { label: "See contact details", url: `${siteUrl}/jobs/${jobId}` },
         }),
-      });
+      );
       break;
     }
 
     case "offer.declined": {
       const email = text("providerEmail");
       if (!email) break;
-      const heading = "Offer not chosen";
-      const body = `${paragraph(`The customer chose another offer for "${text("jobTitle")}".`)}${paragraph("There are more jobs on the board. We will keep showing you work that matches your services and areas.")}`;
-      messages.push({
-        template: "offer.declined",
-        to: email,
-        subject: "Your offer was not chosen",
-        html: layout(heading, body, { label: "See open jobs", url: `${siteUrl}/provide/jobs` }),
-        text: textLayout(heading, `The customer chose another offer for "${text("jobTitle")}".`, {
-          label: "See open jobs",
-          url: `${siteUrl}/provide/jobs`,
+      const jobTitle = text("jobTitle");
+      messages.push(
+        ...marketMessage({
+          template: "offer.declined",
+          to: email,
+          override: overrides["offer.declined"] ?? override,
+          vars: { email, jobTitle, siteUrl },
+          heading: "Offer not chosen",
+          subject: "Your offer was not chosen",
+          bodyHtml: `${paragraph(`The customer chose another offer for "${jobTitle}".`)}${paragraph("There are more jobs on the board. We will keep showing you work that matches your services and areas.")}`,
+          bodyText: `The customer chose another offer for "${jobTitle}".`,
+          cta: { label: "See open jobs", url: `${siteUrl}/provide/jobs` },
         }),
-      });
+      );
       break;
     }
 
     case "job.cancelled": {
       const email = text("providerEmail");
       if (!email) break;
-      const heading = "A job was cancelled";
-      const body = `${paragraph(`The customer cancelled "${text("jobTitle")}".`)}${paragraph("You do not need to do anything. More matching jobs are on the board.")}`;
-      messages.push({
-        template: "job.cancelled",
-        to: email,
-        subject: "A job you offered on was cancelled",
-        html: layout(heading, body, { label: "See open jobs", url: `${siteUrl}/provide/jobs` }),
-        text: textLayout(heading, `The customer cancelled "${text("jobTitle")}".`, {
-          label: "See open jobs",
-          url: `${siteUrl}/provide/jobs`,
+      const jobTitle = text("jobTitle");
+      const jobId = text("jobId");
+      messages.push(
+        ...marketMessage({
+          template: "job.cancelled",
+          to: email,
+          override: overrides["job.cancelled"] ?? override,
+          vars: { email, jobTitle, jobId, siteUrl },
+          heading: "A job was cancelled",
+          subject: "A job you offered on was cancelled",
+          bodyHtml: `${paragraph(`The customer cancelled "${jobTitle}".`)}${paragraph("You do not need to do anything. More matching jobs are on the board.")}`,
+          bodyText: `The customer cancelled "${jobTitle}".`,
+          cta: { label: "See open jobs", url: `${siteUrl}/provide/jobs` },
         }),
-      });
+      );
       break;
     }
 
     case "job.completed": {
       const email = text("recipientEmail");
       if (!email) break;
-      const heading = "Job marked completed";
-      const body = `${paragraph(`"${text("jobTitle")}" has been marked completed.`)}${paragraph("Thanks for using Repairs and Other Services.")}`;
-      messages.push({
-        template: "job.completed",
-        to: email,
-        subject: "Job marked completed",
-        html: layout(heading, body, { label: "View the job", url: `${siteUrl}/jobs/${text("jobId")}` }),
-        text: textLayout(heading, `"${text("jobTitle")}" has been marked completed.`, {
-          label: "View the job",
-          url: `${siteUrl}/jobs/${text("jobId")}`,
+      const jobTitle = text("jobTitle");
+      const jobId = text("jobId");
+      messages.push(
+        ...marketMessage({
+          template: "job.completed",
+          to: email,
+          override: overrides["job.completed"] ?? override,
+          vars: { email, jobTitle, jobId, siteUrl },
+          heading: "Job marked completed",
+          subject: "Job marked completed",
+          bodyHtml: `${paragraph(`"${jobTitle}" has been marked completed.`)}${paragraph("Thanks for using Repairs and Other Services.")}`,
+          bodyText: `"${jobTitle}" has been marked completed.`,
+          cta: { label: "View the job", url: `${siteUrl}/jobs/${jobId}` },
         }),
-      });
+      );
       break;
     }
 
     case "job.removed": {
       const email = text("customerEmail");
       if (!email) break;
-      const heading = "Your job was removed";
-      const body = `${paragraph(`Your job "${text("jobTitle")}" was removed by an administrator.`)}${quote(text("reason"))}${paragraph("If you think this was a mistake, contact the administrator.")}`;
-      messages.push({
-        template: "job.removed",
-        to: email,
-        subject: "Your job was removed",
-        html: layout(heading, body),
-        text: textLayout(heading, `Your job "${text("jobTitle")}" was removed. Reason: ${text("reason")}`),
-      });
+      const jobTitle = text("jobTitle");
+      const reason = text("reason");
+      messages.push(
+        ...marketMessage({
+          template: "job.removed",
+          to: email,
+          override: overrides["job.removed"] ?? override,
+          vars: { email, jobTitle, reason, siteUrl },
+          heading: "Your job was removed",
+          subject: "Your job was removed",
+          bodyHtml: `${paragraph(`Your job "${jobTitle}" was removed by an administrator.`)}${quote(reason)}${paragraph("If you think this was a mistake, contact the administrator.")}`,
+          bodyText: `Your job "${jobTitle}" was removed. Reason: ${reason}`,
+        }),
+      );
       break;
     }
 

@@ -75,8 +75,25 @@ function TextArea({
   );
 }
 
-const templateMeta: Record<string, { title: string; description: string; defaults: { subject: string; heading: string; body: string; ctaLabel: string }; hideEnabled?: boolean }> = {
+const TEMPLATE_GROUPS = [
+  "Account and security",
+  "Job updates",
+  "Offer updates",
+  "Marketing",
+] as const;
+
+const templateMeta: Record<
+  string,
+  {
+    title: string;
+    description: string;
+    group: (typeof TEMPLATE_GROUPS)[number];
+    defaults: { subject: string; heading: string; body: string; ctaLabel: string };
+    hideEnabled?: boolean;
+  }
+> = {
   "auth.welcome": {
+    group: "Account and security",
     title: "Welcome / onboarding email (after sign-up)",
     description: "Sent when a customer creates an account. Leave fields blank to use the built-in message.",
     defaults: {
@@ -87,6 +104,7 @@ const templateMeta: Record<string, { title: string; description: string; default
     },
   },
   "auth.onboarding": {
+    group: "Account and security",
     title: "Onboarding email (getting started)",
     description: "Optional follow-up onboarding email template. Enable if you want to use it as a managed onboarding message.",
     defaults: {
@@ -97,6 +115,7 @@ const templateMeta: Record<string, { title: string; description: string; default
     },
   },
   "auth.signed_in": {
+    group: "Account and security",
     title: "Sign-in email (after sign-in)",
     description: "Sent after a customer signs in. The sign-in time is always included. Leave fields blank to use the built-in message.",
     defaults: {
@@ -107,6 +126,7 @@ const templateMeta: Record<string, { title: string; description: string; default
     },
   },
   "auth.password_reset": {
+    group: "Account and security",
     title: "Forgot password email",
     description: "Sent when someone requests a password reset. The reset link and code are always included automatically.",
     defaults: {
@@ -117,7 +137,96 @@ const templateMeta: Record<string, { title: string; description: string; default
     },
     hideEnabled: true,
   },
+  "job.created.customer": {
+    group: "Job updates",
+    title: "Job posted confirmation (customer)",
+    description: "Sent to the customer as soon as their job is live.",
+    defaults: {
+      subject: "Your job is posted",
+      heading: "Your job is posted",
+      body: "Thanks, {{name}}. Your job \"{{jobTitle}}\" is live.\n\nApproved providers in your area can now send offers. We will email you when one arrives.",
+      ctaLabel: "View your job",
+    },
+  },
+  "job.created.admin": {
+    group: "Job updates",
+    title: "New job posted (admin)",
+    description: "Sent to the admin inbox when a customer posts a job.",
+    defaults: {
+      subject: "New job posted",
+      heading: "New job posted",
+      body: "{{customerName}} posted \"{{jobTitle}}\" in {{district}}.",
+      ctaLabel: "View the job",
+    },
+  },
+  "job.cancelled": {
+    group: "Job updates",
+    title: "Job cancelled (provider)",
+    description: "Sent to a provider when a customer cancels a job they offered on. Cancellations are always sent.",
+    defaults: {
+      subject: "A job you offered on was cancelled",
+      heading: "A job was cancelled",
+      body: "The customer cancelled \"{{jobTitle}}\".\n\nYou do not need to do anything. More matching jobs are on the board.",
+      ctaLabel: "See open jobs",
+    },
+  },
+  "job.completed": {
+    group: "Job updates",
+    title: "Job marked completed",
+    description: "Sent to the other party when a job is marked completed. This optional email follows each person's Job updates setting.",
+    defaults: {
+      subject: "Job marked completed",
+      heading: "Job marked completed",
+      body: "\"{{jobTitle}}\" has been marked completed.\n\nThanks for using Repairs and Other Services.",
+      ctaLabel: "View the job",
+    },
+  },
+  "job.removed": {
+    group: "Job updates",
+    title: "Job removed (customer)",
+    description: "Sent to the customer when an administrator removes their job. The reason is available as {{reason}}.",
+    defaults: {
+      subject: "Your job was removed",
+      heading: "Your job was removed",
+      body: "Your job \"{{jobTitle}}\" was removed by an administrator.\n\n{{reason}}\n\nIf you think this was a mistake, contact the administrator.",
+      ctaLabel: "",
+    },
+  },
+  "offer.created": {
+    group: "Offer updates",
+    title: "New offer (customer)",
+    description: "Sent to the customer when a provider sends an offer.",
+    defaults: {
+      subject: "You have a new offer",
+      heading: "You have a new offer",
+      body: "{{providerName}} sent an offer for \"{{jobTitle}}\".\n\nOpen the job to read the message, price and timeframe. Contact details stay private until you accept an offer.",
+      ctaLabel: "View the offer",
+    },
+  },
+  "offer.accepted": {
+    group: "Offer updates",
+    title: "Offer accepted (provider)",
+    description: "Sent to the provider when their offer is accepted. This email is always sent.",
+    defaults: {
+      subject: "Your offer was accepted",
+      heading: "Your offer was accepted",
+      body: "Good news, {{providerName}}. Your offer for \"{{jobTitle}}\" was accepted.\n\nOpen the job to see the customer's contact details. You can now arrange the work directly.",
+      ctaLabel: "See contact details",
+    },
+  },
+  "offer.declined": {
+    group: "Offer updates",
+    title: "Offer not chosen (provider)",
+    description: "Sent to a provider when another offer is chosen or their offer is declined. This optional email follows each person's Offer updates setting.",
+    defaults: {
+      subject: "Your offer was not chosen",
+      heading: "Offer not chosen",
+      body: "The customer chose another offer for \"{{jobTitle}}\".\n\nThere are more jobs on the board. We will keep showing you work that matches your services and areas.",
+      ctaLabel: "See open jobs",
+    },
+  },
   "marketing.newsletter": {
+    group: "Marketing",
     title: "Newsletter / marketing template",
     description: "Saved newsletter template settings (subject/heading/body/CTA) you can reuse when sending marketing emails.",
     defaults: {
@@ -148,7 +257,7 @@ async function EmailAdminContent({
           <p className="dash-kicker">Admin</p>
           <h1 className="mt-2">Email</h1>
           <p className="mt-2 max-w-[70ch] text-muted">
-            Manage customer emails sent by the app. Customise sign-up and sign-in messages, send marketing emails, and review delivery activity.
+            Manage customer emails sent by the app. Customise account, job and offer messages, send marketing emails, and review delivery activity.
           </p>
         </div>
       </div>
@@ -184,60 +293,91 @@ async function EmailAdminContent({
           <h2 className="text-lg font-bold">Email templates</h2>
         </div>
         <p className="mt-2 text-sm text-muted">
-          Customise automatic and marketing email templates. Use <code>{"{{name}}"}</code> for the customer&apos;s name. Leave a field blank to use the built-in default.
+          Customise every automatic and marketing email sent through Resend. Use the placeholders listed below. Leave a field blank to use the built-in default.
         </p>
 
-        <div className="mt-5 space-y-6">
-          {settings.map((setting) => {
-            const meta = templateMeta[setting.key] ?? { title: setting.key, description: "", defaults: { subject: "", heading: "", body: "", ctaLabel: "" } };
-            return (
-              <form key={setting.key} action={saveEmailTemplateSettingAction} className="rounded-control border border-line p-4">
-                <input type="hidden" name="key" value={setting.key} />
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-bold">{meta.title}</h3>
-                    <p className="mt-1 text-sm text-muted">{meta.description}</p>
-                  </div>
-                  {meta.hideEnabled ? (
-                    <input type="hidden" name="enabled" value="on" />
-                  ) : (
-                    <label className="inline-flex items-center gap-2 text-sm font-medium">
-                      <input type="checkbox" name="enabled" defaultChecked={setting.enabled} className="h-4 w-4 rounded border-line-strong" />
-                      Enabled
-                    </label>
-                  )}
-                </div>
+        {[...TEMPLATE_GROUPS, "Other"].map((group) => {
+          const groupSettings = settings.filter(
+            (setting) => (templateMeta[setting.key]?.group ?? "Other") === group,
+          );
+          if (groupSettings.length === 0) return null;
 
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <label className="block">
-                    <span className="block text-sm font-bold">Send from</span>
-                    <select name="senderEmail" defaultValue={setting.sender_email || "info@hireros.com"} className="mt-2 block w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink">
-                      {senders.map((sender) => (
-                        <option key={sender.key} value={sender.email}>{sender.label} ({sender.email})</option>
-                      ))}
-                    </select>
-                  </label>
-                  <Field label="Subject" name="subject" defaultValue={setting.subject} placeholder={meta.defaults.subject} />
-                  <Field label="Heading" name="heading" defaultValue={setting.heading} placeholder={meta.defaults.heading} />
-                  <Field label="Button label" name="ctaLabel" defaultValue={setting.cta_label} placeholder={meta.defaults.ctaLabel} />
-                </div>
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <TextArea label="Custom message" name="body" defaultValue={setting.body} placeholder={meta.defaults.body} hint="Optional. Added to the email body. Leave blank to use the built-in message." rows={5} />
-                  <div className="space-y-4">
-                    <Field label="Button link (optional)" name="ctaUrl" defaultValue={setting.cta_url} placeholder="https://... or /account" hint="Leave blank to use the default link." />
-                    <div className="rounded-control bg-slate-100 p-3 text-xs text-muted">
-                      <p className="font-bold text-foreground">Placeholders</p>
-                      <p className="mt-1"><code>{"{{name}}"}</code> customer name, <code>{"{{email}}"}</code> email, <code>{"{{time}}"}</code> sign-in time (sign-in email).</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <Button type="submit" className="min-h-10 px-4 text-sm">Save template</Button>
-                </div>
-              </form>
-            );
-          })}
-        </div>
+          return (
+            <div key={group} className="mt-6">
+              <h3 className="text-lg font-bold">{group}</h3>
+              <p className="mt-1 text-sm text-muted">
+                {group === "Job updates"
+                  ? "Sent when a job is posted, cancelled, completed or removed."
+                  : group === "Offer updates"
+                    ? "Sent when an offer is created, accepted or declined."
+                    : group === "Account and security"
+                      ? "Account, security and moderation email. These are always sent."
+                      : group === "Marketing"
+                        ? "Templates and audience settings for optional marketing email."
+                        : "Additional email templates."}
+              </p>
+
+              <div className="mt-4 space-y-6">
+                {groupSettings.map((setting) => {
+                  const meta = templateMeta[setting.key] ?? {
+                    title: setting.key,
+                    description: "",
+                    group: "Other",
+                    defaults: { subject: "", heading: "", body: "", ctaLabel: "" },
+                  };
+                  return (
+                    <form key={setting.key} action={saveEmailTemplateSettingAction} className="rounded-control border border-line p-4">
+                      <input type="hidden" name="key" value={setting.key} />
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <h4 className="text-base font-bold">{meta.title}</h4>
+                          <p className="mt-1 text-sm text-muted">{meta.description}</p>
+                        </div>
+                        {meta.hideEnabled ? (
+                          <input type="hidden" name="enabled" value="on" />
+                        ) : (
+                          <label className="inline-flex items-center gap-2 text-sm font-medium">
+                            <input type="checkbox" name="enabled" defaultChecked={setting.enabled} className="h-4 w-4 rounded border-line-strong" />
+                            Enabled
+                          </label>
+                        )}
+                      </div>
+
+                      <div className="mt-4 grid gap-4 md:grid-cols-2">
+                        <label className="block">
+                          <span className="block text-sm font-bold">Send from</span>
+                          <select name="senderEmail" defaultValue={setting.sender_email || "info@hireros.com"} className="mt-2 block w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink">
+                            {senders.map((sender) => (
+                              <option key={sender.key} value={sender.email}>{sender.label} ({sender.email})</option>
+                            ))}
+                          </select>
+                        </label>
+                        <Field label="Subject" name="subject" defaultValue={setting.subject} placeholder={meta.defaults.subject} />
+                        <Field label="Heading" name="heading" defaultValue={setting.heading} placeholder={meta.defaults.heading} />
+                        <Field label="Button label" name="ctaLabel" defaultValue={setting.cta_label} placeholder={meta.defaults.ctaLabel} />
+                      </div>
+                      <div className="mt-4 grid gap-4 md:grid-cols-2">
+                        <TextArea label="Custom message" name="body" defaultValue={setting.body} placeholder={meta.defaults.body} hint="Optional. Replaces the built-in message body when filled in. Leave blank to use the built-in message." rows={5} />
+                        <div className="space-y-4">
+                          <Field label="Button link (optional)" name="ctaUrl" defaultValue={setting.cta_url} placeholder="https://... or /account" hint="Leave blank to use the default link." />
+                          <div className="rounded-control bg-slate-100 p-3 text-xs text-muted">
+                            <p className="font-bold text-foreground">Placeholders</p>
+                            <p className="mt-1">
+                              <code>{"{{name}}"}</code> person name, <code>{"{{email}}"}</code> recipient email, <code>{"{{jobTitle}}"}</code>, <code>{"{{jobId}}"}</code>, <code>{"{{providerName}}"}</code>, <code>{"{{customerName}}"}</code>, <code>{"{{district}}"}</code>, <code>{"{{reason}}"}</code>, <code>{"{{time}}"}</code> sign-in time.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4">
+                        <Button type="submit" className="min-h-10 px-4 text-sm">Save template</Button>
+                      </div>
+                    </form>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="mt-6 rounded-surface border border-line bg-surface p-5">

@@ -16,15 +16,46 @@ export type EmailTemplateSettingRow = {
 
 const MANAGED_KEYS = [
   "auth.welcome",
-  "auth.onboarding",
   "auth.signed_in",
   "auth.password_reset",
+  "auth.onboarding",
+  "job.created.customer",
+  "job.created.admin",
+  "job.cancelled",
+  "job.completed",
+  "job.removed",
+  "offer.created",
+  "offer.accepted",
+  "offer.declined",
   "marketing.newsletter",
 ] as const;
 export type ManagedTemplateKey = (typeof MANAGED_KEYS)[number];
 
 export function isManagedTemplateKey(value: string): value is ManagedTemplateKey {
   return (MANAGED_KEYS as readonly string[]).includes(value);
+}
+
+/**
+ * The template rows an event can read.
+ *
+ * Most events render one message whose template name is the event name. A few
+ * events render more than one message (a new job tells the customer and the
+ * admin), so those rows are named and read separately. Keeping the mapping
+ * here means `emit` and the retry endpoint load exactly the overrides they can
+ * use instead of guessing from the event name.
+ */
+const EVENT_TEMPLATE_KEYS: Partial<Record<string, ManagedTemplateKey[]>> = {
+  "job.created": ["job.created.customer", "job.created.admin"],
+  "job.cancelled": ["job.cancelled"],
+  "job.completed": ["job.completed"],
+  "job.removed": ["job.removed"],
+  "offer.created": ["offer.created"],
+  "offer.accepted": ["offer.accepted"],
+  "offer.declined": ["offer.declined"],
+};
+
+export function emailTemplateKeysForEvent(event: string): string[] {
+  return [event, ...(EVENT_TEMPLATE_KEYS[event] ?? [])];
 }
 
 function toOverride(row: EmailTemplateSettingRow): EmailTemplateOverride {
@@ -43,7 +74,7 @@ function toOverride(row: EmailTemplateSettingRow): EmailTemplateOverride {
 export async function getEmailTemplateOverrides(
   keys: string[],
 ): Promise<EmailTemplateOverrides> {
-  const wanted = keys.filter(isManagedTemplateKey);
+  const wanted = [...new Set(keys)].filter(isManagedTemplateKey);
   if (wanted.length === 0) return {};
 
   const admin = createAdminSupabase();

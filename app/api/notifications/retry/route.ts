@@ -9,6 +9,10 @@ import {
   eventForTemplate,
   matchesOutboxRow,
 } from "@/lib/emails/events";
+import {
+  emailTemplateKeysForEvent,
+  getEmailTemplateOverrides,
+} from "@/lib/emails/settings";
 import { isEmailAllowed } from "@/lib/notifications";
 import { sendEmailBatch } from "@/lib/emails/send";
 import { isCronRequest } from "@/lib/cron-auth";
@@ -75,6 +79,19 @@ async function retry() {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+
+  // A retry must rebuild the same message that was first queued, including an
+  // admin-managed subject, body or sender. Load every override the rows can
+  // use in one query before the loop.
+  const overrideKeys = [
+    ...new Set(
+      ((data ?? []) as DeliveryRow[]).flatMap((row) => {
+        const event = eventForTemplate(row.template);
+        return event ? emailTemplateKeysForEvent(event) : [];
+      }),
+    ),
+  ];
+  const overrides = await getEmailTemplateOverrides(overrideKeys);
 
   /** The rows that can be sent, with the message rebuilt for each one. */
   const ready: Array<{
@@ -149,7 +166,12 @@ async function retry() {
       continue;
     }
 
-    const messages = buildEmailMessages(event, notification.payload, siteUrl);
+    const messages = buildEmailMessages(
+      event,
+      notification.payload,
+      siteUrl,
+      overrides,
+    );
     const message = messages.find((candidate) =>
       matchesOutboxRow(candidate, notification),
     );

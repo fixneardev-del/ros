@@ -211,6 +211,117 @@ describe("marketplace email templates", () => {
   });
 });
 
+describe("admin-managed marketplace email overrides", () => {
+  it("uses the saved subject, heading, body, sender and CTA", () => {
+    const [message] = buildEmailMessages(
+      "job.completed",
+      {
+        recipientEmail: "nina@example.com",
+        jobTitle: "Fix a leaking tap",
+        jobId: "job-1",
+      },
+      siteUrl,
+      {
+        "job.completed": {
+          subject: "Work done: {{jobTitle}}",
+          heading: "All finished",
+          body: "{{jobTitle}} is complete.\n\nOpen {{siteUrl}}/jobs/{{jobId}} to see it.",
+          ctaLabel: "Open the job",
+          ctaUrl: "{{siteUrl}}/jobs/{{jobId}}",
+          senderEmail: "support@hireros.com",
+        },
+      },
+    );
+
+    expect(message.subject).toBe("Work done: Fix a leaking tap");
+    expect(message.html).toContain("All finished");
+    expect(message.html).toContain("Fix a leaking tap is complete.");
+    expect(message.html).toContain('href="https://example.com/jobs/job-1"');
+    expect(message.text).toContain("Open the job: https://example.com/jobs/job-1");
+    expect(message.from).toBe("support@hireros.com");
+  });
+
+  it("suppresses a message when its template is disabled", () => {
+    const messages = buildEmailMessages(
+      "job.completed",
+      {
+        recipientEmail: "nina@example.com",
+        jobTitle: "Fix a leaking tap",
+        jobId: "job-1",
+      },
+      siteUrl,
+      { "job.completed": { enabled: false } },
+    );
+
+    expect(messages).toEqual([]);
+  });
+
+  it("customises one recipient of a two-message event without touching the other", () => {
+    const messages = buildEmailMessages(
+      "job.created",
+      {
+        customerEmail: "nina@example.com",
+        customerName: "Nina",
+        adminEmail: "admin@example.com",
+        jobTitle: "Fix a leaking tap",
+        jobId: "job-1",
+        district: "G12",
+      },
+      siteUrl,
+      {
+        "job.created.customer": { subject: "Your tap job is live" },
+        "job.created.admin": { enabled: false },
+      },
+    );
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0].template).toBe("job.created.customer");
+    expect(messages[0].subject).toBe("Your tap job is live");
+  });
+
+  it("lets an event-level override disable both job-created messages", () => {
+    const messages = buildEmailMessages(
+      "job.created",
+      {
+        customerEmail: "nina@example.com",
+        customerName: "Nina",
+        adminEmail: "admin@example.com",
+        jobTitle: "Fix a leaking tap",
+        jobId: "job-1",
+        district: "G12",
+      },
+      siteUrl,
+      { "job.created": { enabled: false } },
+    );
+
+    expect(messages).toEqual([]);
+  });
+
+  it("keeps the removal reason available to a custom message", () => {
+    const [message] = buildEmailMessages(
+      "job.removed",
+      {
+        customerEmail: "nina@example.com",
+        jobTitle: "Fix a leaking tap",
+        reason: "The job did not follow the posting rules.",
+      },
+      siteUrl,
+      {
+        "job.removed": {
+          body: "We removed {{jobTitle}} because: {{reason}}",
+        },
+      },
+    );
+
+    expect(message.html).toContain(
+      "We removed Fix a leaking tap because: The job did not follow the posting rules.",
+    );
+    expect(message.text).toContain(
+      "We removed Fix a leaking tap because: The job did not follow the posting rules.",
+    );
+  });
+});
+
 describe("notification retry mapping", () => {
   it.each([
     ["auth.welcome", "auth.welcome"],
