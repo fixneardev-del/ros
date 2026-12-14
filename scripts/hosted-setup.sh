@@ -125,7 +125,7 @@ echo ""
 if [ "$WITH_DEMO_DATA" = "1" ]; then
   echo "Done. The demo sign-in details are:"
   echo "  customer@example.com / password123   (Nina Customer)"
-  echo "  provider@example.com / password123   (Petra Provider)"
+  echo "  provider@example.com / password123   (Petra Mends, approved provider)"
   echo "  admin@example.com    / password123   (Admin Person)"
   echo "  callum@example.com   / password123   (a second customer)"
   echo "  pending@example.com  / password123   (provider application under review)"

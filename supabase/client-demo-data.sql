@@ -8,7 +8,7 @@
 -- Sign-in details (password is the same for every account):
 --
 --   customer@example.com   / password123   Nina Customer
---   provider@example.com   / password123   Petra Provider (approved)
+--   provider@example.com   / password123   Petra Mends (approved provider)
 --   admin@example.com      / password123   Admin Person
 --   callum@example.com     / password123   Callum Customer
 --   pending@example.com    / password123   Pau Pending (application under review)
@@ -233,7 +233,7 @@ begin
   )
   values
     (
-      v_provider, 'sole_trader', 'Petra Provider', null,
+      v_provider, 'individual', 'Petra Mends', null,
       'I repair and restore small furniture, fit shelves and take on the practical jobs that need a careful pair of hands. I have been working in Glasgow for eight years and I am happy to explain the options before any work starts.',
       array['G11', 'G12', 'G3'],
       'Small repairs from £35. Materials are agreed before work starts.',
@@ -942,14 +942,14 @@ begin
     (
       'a0000000-0000-4000-8000-000000000001', v_customer,
       'offer.received', 'New offer for your job',
-      'Petra Provider sent an offer for "Repair a wobbly dining chair".',
+      'Petra Mends sent an offer for "Repair a wobbly dining chair".',
       jsonb_build_object('job_id', v_job_open),
       null, now() - interval '2 hours'
     ),
     (
       'a0000000-0000-4000-8000-000000000002', v_customer,
       'offer.received', 'New offer for your job',
-      'Petra Provider sent an offer for "Sand and varnish a coffee table".',
+      'Petra Mends sent an offer for "Sand and varnish a coffee table".',
       jsonb_build_object('job_id', v_job_table),
       null, now() - interval '1 day'
     ),
