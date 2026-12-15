@@ -16,6 +16,7 @@ import {
 } from "@/lib/schemas/auth";
 import { safeNextPath, signInDestination } from "@/lib/next-path";
 import { getAccountState } from "@/lib/auth-admin";
+import { signUpFailure } from "@/lib/sign-up-error";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { buildEmailMessages } from "@/lib/emails/templates";
 import { sendEmail } from "@/lib/emails/send";
@@ -74,16 +75,7 @@ export async function registerUser(
         },
       });
 
-      if (error) {
-        if (/already registered|already exists/i.test(error.message)) {
-          return fail(
-            "EMAIL_IN_USE",
-            "An account already uses that email. Sign in instead.",
-            { email: "An account already uses that email." },
-          );
-        }
-        return fail("SIGN_UP_FAILED", "We couldn't create your account. Check your details and try again.");
-      }
+      if (error) return signUpFailure(error);
 
       welcome = {
         email: data.user.email ?? email,
@@ -106,16 +98,7 @@ export async function registerUser(
         },
       });
 
-      if (error) {
-        if (/already registered/i.test(error.message)) {
-          return fail(
-            "EMAIL_IN_USE",
-            "An account already uses that email. Sign in instead.",
-            { email: "An account already uses that email." },
-          );
-        }
-        return fail("SIGN_UP_FAILED", "We couldn't create your account. Check your details and try again.");
-      }
+      if (error) return signUpFailure(error);
 
       // Supabase hides whether an address is already registered by returning a
       // user with no identities. Only a genuine new account gets a welcome
@@ -130,7 +113,11 @@ export async function registerUser(
       }
     }
   } catch (error) {
-    return fail("SIGN_UP_FAILED", errorMessage(error, "We couldn't create your account."));
+    return signUpFailure(
+      error instanceof Error
+        ? { message: error.message }
+        : { message: errorMessage(error, "unknown error") },
+    );
   }
 
   if (welcome) {

@@ -48,7 +48,7 @@ export default async function ResetPasswordPage({
       title={canResetPassword ? "Choose a new password" : "Enter your reset code"}
       description={
         canResetPassword
-          ? "Use at least 10 characters. You will be signed in after the change."
+          ? "Use at least 10 characters. After you save it, you'll be taken to your account."
           : "Use the 6-digit code from the reset email. If it has expired, request a new one."
       }
     >

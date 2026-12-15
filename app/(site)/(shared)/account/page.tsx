@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "My account" };
 
-type SearchParams = Promise<{ applied?: string; error?: string }>;
+type SearchParams = Promise<{ applied?: string; error?: string; password?: string }>;
 
 function initials(name?: string | null, email?: string | null) {
   const source = name?.trim() || email?.split("@")[0] || "You";
@@ -91,6 +91,15 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
             <p className="mt-1 text-sm">
               You can keep using your customer dashboard while we review it.
               We aim to check completed applications within 24 hours.
+            </p>
+          </div>
+        ) : null}
+
+        {params.password === "updated" ? (
+          <div className="mt-6 rounded-surface bg-success-bg p-5 text-success-fg">
+            <p className="font-bold">Password updated</p>
+            <p className="mt-1 text-sm">
+              Your new password is saved. You can keep using your account.
             </p>
           </div>
         ) : null}
