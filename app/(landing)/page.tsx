@@ -209,20 +209,16 @@ export default function LandingPage() {
               <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[52px] xl:text-[58px]">
                 Repairs and everyday services, <span className="mark">made simple.</span>
               </h1>
-              <p className="mt-5 max-w-[34em] text-[16px] leading-[1.65] text-[#565b58] md:text-[17px]">
-                Whether it&apos;s a hobby, talent, trade, or skill, connect with people nearby who need what you have to offer.
+              <p className="mt-5 max-w-[32em] text-[18px] leading-[1.4] font-semibold text-[#1c1e1d] md:text-[20px]">
+                Connecting people who need services with those who have the skills to offer them.
               </p>
               <p className="mt-4 max-w-[34em] text-[16px] leading-[1.65] text-[#565b58] md:text-[17px]">
-                Repairs and Other Services helps Scotland reuse more, waste less and strengthen local communities by connecting people who need help with nearby individuals and businesses offering practical skills, hobbies and everyday services.
+                Whether you&apos;re looking for affordable everyday services or an opportunity to turn your hobbies, talents and skills into extra income, ROS connects you with people in your local community.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/search" className="btn btn-primary">Find local help</Link>
-                <Link href="/post-job" className="btn btn-link">Post a job</Link>
+                <Link href="/search" className="btn btn-primary">Find a service</Link>
+                <Link href="/provide" className="btn btn-link">Offer your services</Link>
               </div>
-              <p className="mt-5 max-w-[34em] text-[15px] leading-[1.65] text-[#565b58]">
-                Have a useful skill? Create a profile, show what you can do and connect with people who need your services.{" "}
-                <Link href="/provide" className="font-bold text-[#22524c] underline underline-offset-4">Offer your services</Link>
-              </p>
             </div>
 
             <div className="relative flex min-h-[470px] items-end justify-center pt-2 pb-8 sm:min-h-[540px] md:bg-[#fffcf7] md:pl-8 md:pt-10 lg:min-h-[600px]">
