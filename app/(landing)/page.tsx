@@ -207,7 +207,7 @@ export default function LandingPage() {
                 Glasgow’s West End
               </p>
               <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[52px] xl:text-[58px]">
-                Turn your hobbies and skills into extra income by helping people in your local community.
+                Repairs and everyday services, <span className="mark">made simple.</span>
               </h1>
               <p className="mt-5 max-w-[34em] text-[16px] leading-[1.65] text-[#565b58] md:text-[17px]">
                 Whether it&apos;s a hobby, talent, trade, or skill, connect with people nearby who need what you have to offer.
