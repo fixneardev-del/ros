@@ -116,7 +116,7 @@ function readSettings(): EmailSettings {
     apiKey: process.env.RESEND_API_KEY || "",
     from: effectiveSender
       ? formatFromHeader(effectiveSender)
-      : rawFrom || "Repairs and Other Services <hello@example.com>",
+      : rawFrom || "",
     sender: effectiveSender,
     replyTo: replyTo ? replyTo.address : "",
     adminEmail: (process.env.ADMIN_NOTIFICATION_EMAIL || "").trim(),

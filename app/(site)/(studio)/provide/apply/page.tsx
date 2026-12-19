@@ -43,8 +43,7 @@ async function ApplyContent() {
 
         <aside className="space-y-4">
           <p className="s-alert bg-warning-bg p-4 text-sm text-warning-fg">
-            We are starting in G12, G11, G3 and G4. You must cover at least one
-            enabled pilot area.
+            We’re starting in Glasgow’s West End and selected university communities. Check your postcode to see which services are available near you.
           </p>
 
           <div className="panel">

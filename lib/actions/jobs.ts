@@ -36,7 +36,7 @@ export async function createJob(
 
   const { data: category } = await context.supabase
     .from("service_categories")
-    .select("id, parent_id")
+    .select("id, parent_id, name, slug")
     .eq("id", parsed.data.categoryId)
     .eq("is_active", true)
     .maybeSingle();
@@ -44,6 +44,12 @@ export async function createJob(
   if (!category) {
     return fail("CATEGORY", "Choose an active service.", {
       categoryId: "Choose an active service.",
+    });
+  }
+
+  if (category.name?.toLowerCase().includes("gas") || category.slug?.toLowerCase().includes("gas")) {
+    return fail("CATEGORY", "Gas work is not available on this platform.", {
+      categoryId: "Gas work is not available on this platform.",
     });
   }
 
@@ -222,6 +228,7 @@ export async function closeJob(
 ): Promise<ActionResult> {
   const context = await requireCustomer("/jobs");
   const id = formData.get("id")?.toString() ?? "";
+  const reason = formData.get("reason")?.toString().trim().slice(0, 300) || null;
 
   if (!id) return fail("NOT_FOUND", "That job could not be found.");
 
@@ -241,7 +248,11 @@ export async function closeJob(
 
   const { error } = await context.supabase
     .from("job_requests")
-    .update({ status: "closed", cancelled_at: new Date().toISOString() })
+    .update({
+      status: "closed",
+      cancelled_at: new Date().toISOString(),
+      cancellation_reason: reason,
+    })
     .eq("id", id);
 
   if (error) return fail("SAVE_FAILED", "We couldn't close that job. Try again.");
@@ -251,6 +262,7 @@ export async function closeJob(
     action: "job.closed",
     entityType: "job",
     entityId: id,
+    metadata: { reason: reason ?? undefined, by: "customer" },
   });
 
   const { data: offers } = await context.supabase
@@ -298,14 +310,14 @@ export async function markJobComplete(
   _previous: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const context = await requireCustomer("/jobs");
+  const context = await requireUser("/jobs");
   const id = formData.get("id")?.toString() ?? "";
 
   if (!id) return fail("NOT_FOUND", "That job could not be found.");
 
   const { data: job } = await context.supabase
     .from("job_requests")
-    .select("id, customer_id, title, status, accepted_offer_id, completed_at")
+    .select("id, customer_id, title, status, accepted_offer_id, completed_at, completion_requested_at")
     .eq("id", id)
     .maybeSingle();
 
@@ -314,7 +326,7 @@ export async function markJobComplete(
   if (job.status !== "closed" || !job.accepted_offer_id || job.completed_at) {
     return fail(
       "LOCKED",
-      "Only a job with an accepted offer can be marked completed.",
+      "Only an accepted job can be completed.",
     );
   }
 
@@ -324,19 +336,67 @@ export async function markJobComplete(
     .eq("id", job.accepted_offer_id)
     .maybeSingle();
 
-  if (!accepted) return fail("NOT_FOUND", "That job could not be found.");
-  if (accepted.job_id !== id || accepted.status !== "accepted") {
-    return fail(
-      "LOCKED",
-      "That job's accepted offer is no longer available.",
-    );
+  if (!accepted || accepted.job_id !== id || accepted.status !== "accepted") {
+    return fail("LOCKED", "That job's accepted offer is no longer available.");
   }
 
   const isOwner = job.customer_id === context.user.id;
   const isProvider = accepted.provider_id === context.user.id;
-
   if (!isOwner && !isProvider) {
     return fail("NOT_FOUND", "That job could not be found.");
+  }
+
+  // Handover flow: provider marks work finished; customer confirms completion.
+  if (isProvider) {
+    if (job.completion_requested_at) {
+      return fail("LOCKED", "You have already marked this work as finished. Waiting for customer confirmation.");
+    }
+
+    const { error } = await context.supabase
+      .from("job_requests")
+      .update({
+        completion_requested_at: new Date().toISOString(),
+        completion_requested_by: context.user.id,
+      })
+      .eq("id", id)
+      .is("completed_at", null);
+
+    if (error) return fail("SAVE_FAILED", "We couldn't mark this work as finished. Try again.");
+
+    await createNotifications([{
+      userId: job.customer_id,
+      type: "job.completion_requested",
+      title: "Work marked finished",
+      body: `The provider marked "${job.title}" as finished. Please confirm completion or report an issue.`,
+      data: { job_id: id },
+    }]);
+
+    const customerEmail = await getUserEmail(job.customer_id);
+    if (customerEmail) {
+      await emit("job.completed", {
+        recipientEmail: customerEmail,
+        jobTitle: job.title,
+        jobId: id,
+      }, { emailCategory: "job", recipients: { [customerEmail]: job.customer_id } });
+    }
+
+    await writeAudit({
+      actorId: context.user.id,
+      action: "job.completion_requested",
+      entityType: "job",
+      entityId: id,
+    });
+
+    revalidatePath(`/jobs/${id}`);
+    revalidatePath("/jobs");
+    revalidatePath("/provide/offers");
+    revalidatePath("/provide/jobs");
+    return ok(undefined);
+  }
+
+  // Customer confirms completion.
+  if (!job.completion_requested_at) {
+    return fail("LOCKED", "The provider needs to mark the work as finished before you can confirm completion.");
   }
 
   const { data: updated, error } = await context.supabase
@@ -347,41 +407,25 @@ export async function markJobComplete(
     .select("id")
     .maybeSingle();
 
-  if (error) {
-    return fail("SAVE_FAILED", "We couldn't mark that job completed. Try again.");
-  }
+  if (error) return fail("SAVE_FAILED", "We couldn't confirm completion. Try again.");
+  if (!updated) return fail("LOCKED", "That job was already marked completed.");
 
-  if (!updated) {
-    return fail("LOCKED", "That job was already marked completed.");
-  }
+  await createNotifications([{
+    userId: accepted.provider_id,
+    type: "job.completed",
+    title: "Job completion confirmed",
+    body: `The customer confirmed "${job.title}" as completed.`,
+    data: { job_id: id },
+  }]);
 
-  const otherPartyId = isOwner ? accepted.provider_id : job.customer_id;
-  const otherParty = isOwner ? "provider" : "customer";
-
-  await createNotifications([
-    {
-      userId: otherPartyId,
-      type: "job.completed",
-      title: "Job marked completed",
-      body: `The ${otherParty} marked "${job.title}" as completed.`,
-      data: { job_id: id },
-    },
-  ]);
-
-  const otherEmail = await getUserEmail(otherPartyId);
-
-  await emit(
-    "job.completed",
-    {
-      recipientEmail: otherEmail,
+  const providerEmail = await getUserEmail(accepted.provider_id);
+  if (providerEmail) {
+    await emit("job.completed", {
+      recipientEmail: providerEmail,
       jobTitle: job.title,
       jobId: id,
-    },
-    {
-      emailCategory: "job",
-      recipients: otherEmail ? { [otherEmail]: otherPartyId } : {},
-    },
-  );
+    }, { emailCategory: "job", recipients: { [providerEmail]: accepted.provider_id } });
+  }
 
   await writeAudit({
     actorId: context.user.id,

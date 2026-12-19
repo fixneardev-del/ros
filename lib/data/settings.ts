@@ -2,6 +2,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getServerEnv } from "@/lib/env";
+import { isPlaceholderDomain } from "@/lib/emails/config";
 import { unstable_cache } from "next/cache";
 
 export async function getSiteSettings() {
@@ -56,7 +57,12 @@ const readSupportEmail = unstable_cache(
 export async function getSupportEmail(): Promise<string> {
   const env = getServerEnv();
   const configured = await readSupportEmail();
-  return configured || env.supportEmail || env.adminEmail || "";
+
+  // A placeholder address is not a monitored inbox. Never show one on the
+  // public site or use one as a reply-to; fall back to the real configured
+  // address instead.
+  const usable = configured && !isPlaceholderDomain(configured) ? configured : "";
+  return usable || env.supportEmail || env.adminEmail || "";
 }
 
 /**

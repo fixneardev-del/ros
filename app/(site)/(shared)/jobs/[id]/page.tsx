@@ -28,13 +28,13 @@ import { OfferCard, ContactDetails } from "@/components/mend/offer-card";
 import { EmptyState } from "@/components/mend/tag";
 import { DashAlert } from "@/components/dash/dash-alert";
 import { ActionForm } from "@/components/forms/action-form";
-import { EditJobForm } from "@/components/forms/job-forms";
+import { CloseJobForm, EditJobForm } from "@/components/forms/job-forms";
 import { CreateOfferForm, EditOfferForm } from "@/components/forms/offer-forms";
 import { ReportForm } from "@/components/forms/report-form";
 import { ReviewForm } from "@/components/forms/review-form";
 import { ButtonLink } from "@/components/ui/button";
 import { acceptOffer, declineOffer, withdrawOffer } from "@/lib/actions/offers";
-import { closeJob, deleteJobPhoto, markJobComplete } from "@/lib/actions/jobs";
+import { deleteJobPhoto, markJobComplete } from "@/lib/actions/jobs";
 
 type Params = Promise<{ id: string }>;
 
@@ -200,6 +200,15 @@ async function JobDetailContent({ params }: { params: Params }) {
           <div className="mt-5">
             <DashAlert tone="danger">
               <strong>This job was removed.</strong> {job.removed_reason}
+            </DashAlert>
+          </div>
+        ) : null}
+
+        {job.status === "closed" && job.cancelled_at && !job.completed_at ? (
+          <div className="mt-5">
+            <DashAlert tone="info">
+              <strong>This job is closed.</strong>
+              {job.cancellation_reason ? ` Reason: ${job.cancellation_reason}` : " No reason was provided."}
             </DashAlert>
           </div>
         ) : null}
@@ -395,28 +404,59 @@ async function JobDetailContent({ params }: { params: Params }) {
         ) : null}
 
         {isOwner && ["open", "receiving_offers"].includes(job.status) ? (
-          <ActionForm
-            action={closeJob}
-            fields={{ id: job.id }}
-            label="Close job"
-            variant="secondary"
-            confirmMessage="Close this job? Providers will no longer be able to send offers."
-            successMessage="Job closed."
-          />
+          <details className={card}>
+            <summary className="cursor-pointer font-bold text-primary">Close job</summary>
+            <div className="mt-4">
+              <p className="mb-3 text-sm text-muted">Closing this job stops new offers. Existing providers will be notified.</p>
+              <CloseJobForm jobId={job.id} />
+            </div>
+          </details>
         ) : null}
 
-        {job.status === "closed" &&
-        job.accepted_offer_id &&
-        !job.completed_at &&
-        (isOwner || isAcceptedProvider) ? (
-          <ActionForm
-            action={markJobComplete}
-            fields={{ id: job.id }}
-            label="Mark job completed"
-            variant="secondary"
-            confirmMessage="Mark this job as completed? This tells the other party the work is finished."
-            successMessage="Job marked completed."
-          />
+        {job.status === "closed" && job.accepted_offer_id && !job.completed_at ? (
+          <div className={card}>
+            <h2>Completion</h2>
+            {!job.completion_requested_at && isAcceptedProvider ? (
+              <>
+                <p className="mt-2 text-sm text-muted">When the work is finished, mark it as finished. The customer will then confirm completion or report an issue.</p>
+                <div className="mt-4">
+                  <ActionForm
+                    action={markJobComplete}
+                    fields={{ id: job.id }}
+                    label="Mark work finished"
+                    variant="secondary"
+                    confirmMessage="Mark this work as finished? The customer will be asked to confirm completion."
+                    successMessage="Work marked as finished. Waiting for customer confirmation."
+                  />
+                </div>
+              </>
+            ) : null}
+
+            {!job.completion_requested_at && isOwner ? (
+              <p className="mt-2 text-sm text-muted">Waiting for the provider to mark the work as finished.</p>
+            ) : null}
+
+            {job.completion_requested_at && isOwner ? (
+              <>
+                <p className="mt-2 text-sm text-muted">The provider marked this work as finished. Confirm completion, or report an issue if something is not right.</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <ActionForm
+                    action={markJobComplete}
+                    fields={{ id: job.id }}
+                    label="Confirm completion"
+                    variant="secondary"
+                    confirmMessage="Confirm this job is completed?"
+                    successMessage="Job completed."
+                  />
+                  <Link href="/contact" className="inline-flex min-h-10 items-center text-sm font-bold text-primary underline underline-offset-4">Report an issue</Link>
+                </div>
+              </>
+            ) : null}
+
+            {job.completion_requested_at && isAcceptedProvider ? (
+              <p className="mt-2 text-sm text-muted">Work marked as finished. Waiting for customer confirmation.</p>
+            ) : null}
+          </div>
         ) : null}
 
         {job.completed_at ? (

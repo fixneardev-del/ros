@@ -177,7 +177,7 @@ export function ProviderApplicationForm({
         <Field
           label="About your work"
           htmlFor="bio"
-          hint="Tell customers what you repair or make, your experience and how you work."
+          hint="Tell customers what you repair or make, your experience and how you work. Do not include phone numbers, email addresses, or links."
         >
           <Textarea id="bio" name="bio" minLength={40} maxLength={1500} />
         </Field>

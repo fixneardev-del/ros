@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { JobRequest, ServiceCategory } from "@/lib/types";
 import { topLevelCategories } from "@/lib/category-utils";
 import { TIMEFRAMES, timeframeLabels } from "@/lib/schemas/job";
-import { createJob, updateJob } from "@/lib/actions/jobs";
+import { closeJob, createJob, updateJob } from "@/lib/actions/jobs";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { FormMessage } from "@/components/mend/form-message";
 import { SubmitButton } from "@/components/mend/submit-button";
@@ -83,7 +83,7 @@ export function CreateJobForm({ categories }: { categories: ServiceCategory[] })
       <Field
         label="Describe the job"
         htmlFor="description"
-        hint="Include size, materials, access and anything a provider should know."
+        hint="Include size, materials, access and anything a provider should know. Do not include phone numbers, email addresses, or links."
       >
         <Textarea
           id="description"
@@ -157,6 +157,31 @@ export function EditJobForm({ job }: { job: JobRequest }) {
       </Field>
 
       <SubmitButton label="Save changes" pendingLabel="Saving changes" />
+    </form>
+  );
+}
+
+export function CloseJobForm({ jobId }: { jobId: string }) {
+  const [state, action] = useActionState(closeJob, null);
+
+  return (
+    <form action={action} className="space-y-3" noValidate>
+      <FormMessage
+        error={state && !state.ok ? state.error.message : null}
+        success={state?.ok ? "Job closed." : null}
+      />
+      <input type="hidden" name="id" value={jobId} />
+      <Field
+        label="Reason for closing (optional)"
+        htmlFor="reason"
+        hint="This helps us understand what happened."
+      >
+        <Input id="reason" name="reason" maxLength={300} placeholder="e.g. I found help elsewhere" />
+      </Field>
+      <SubmitButton
+        label="Close job"
+        pendingLabel="Closing job"
+      />
     </form>
   );
 }

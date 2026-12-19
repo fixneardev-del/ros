@@ -32,9 +32,7 @@ async function PostJobContent() {
 
       <aside className="space-y-4">
         <DashAlert tone="info">
-          <strong>Pilot area.</strong> We are starting in G12, G11, G3 and G4.
-          If your postcode is outside these districts, post the job and we will
-          keep you informed as the pilot grows.
+          <strong>Pilot area.</strong> We’re starting in Glasgow’s West End and selected university communities. Check your postcode to see which services are available near you.
         </DashAlert>
 
         <div className={card}>

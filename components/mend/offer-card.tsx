@@ -96,9 +96,9 @@ export function ContactDetails({
 
   return (
     <div className="rounded-surface border border-success bg-success-bg p-5 text-success-fg">
-      <h3 className="text-lg font-bold">You can now contact each other directly</h3>
+      <h3 className="text-lg font-bold">Accepted offer contact details</h3>
       <p className="mt-1 text-sm">
-        The offer was accepted. Arrange the work between yourselves.
+        The offer was accepted. Please keep contact and booking arrangements on Repairs and Other Services where possible. Report any concerns to ROS.
       </p>
       <ul className="mt-4 space-y-3">
         {details.map((detail) => (

@@ -15,6 +15,8 @@ import {
   validatePhoto,
 } from "@/lib/uploads";
 import { emit } from "@/lib/events";
+import { createNotifications } from "@/lib/notifications";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { recordEvent } from "@/lib/analytics-server";
 import { getServerEnv } from "@/lib/env";
 import { writeAudit } from "@/lib/audit";
@@ -44,7 +46,7 @@ async function validateReferenceData(
   const [{ data: categories }, { data: locations }] = await Promise.all([
     supabase
       .from("service_categories")
-      .select("id")
+      .select("id, name, slug")
       .in("id", categoryIds)
       .eq("is_active", true),
     supabase
@@ -54,7 +56,8 @@ async function validateReferenceData(
       .eq("is_enabled", true),
   ]);
 
-  const validCategories = new Set(((categories ?? []) as { id: string }[]).map((row) => row.id));
+  const rows = ((categories ?? []) as { id: string; name: string; slug: string }[]);
+  const validCategories = new Set(rows.map((row) => row.id));
   const validDistricts = new Set(
     ((locations ?? []) as { postcode_district: string }[]).map(
       (row) => row.postcode_district,
@@ -63,6 +66,10 @@ async function validateReferenceData(
 
   if (categoryIds.some((id) => !validCategories.has(id))) {
     return "Choose active services from the list.";
+  }
+
+  if (rows.some((row) => row.name?.toLowerCase().includes("gas") || row.slug?.toLowerCase().includes("gas"))) {
+    return "Gas work is not available on this platform.";
   }
 
   if (districts.some((district) => !validDistricts.has(district))) {
@@ -185,6 +192,24 @@ export async function submitProviderApplication(
       providerName: parsed.data.displayName,
       adminEmail: getServerEnv().adminEmail,
     });
+
+    // Tell admins in their dashboard that an application needs review.
+    const admin = createAdminSupabase();
+    if (admin) {
+      const { data: admins } = await admin
+        .from("profiles")
+        .select("id")
+        .eq("role", "admin");
+      await createNotifications(
+        (admins ?? []).map(({ id }) => ({
+          userId: id,
+          type: "provider.applied" as const,
+          title: "New provider application",
+          body: `${parsed.data.displayName} applied to become a provider. Review and approve to let them receive customer work.`,
+          data: { provider_id: context.user.id },
+        })),
+      );
+    }
 
     await recordEvent("provider_applied", "/provide/apply");
   } catch {

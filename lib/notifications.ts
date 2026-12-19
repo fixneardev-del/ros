@@ -10,11 +10,13 @@ import type {
 export type NotificationType =
   | "job.new"
   | "job.cancelled"
+  | "job.completion_requested"
   | "job.completed"
   | "job.removed"
   | "offer.received"
   | "offer.accepted"
   | "offer.rejected"
+  | "provider.applied"
   | "provider.approved"
   | "provider.rejected"
   | "provider.more_info_requested"
@@ -260,6 +262,15 @@ export function notificationHref(notification: {
 }) {
   if (notification.type === "offer.rejected") return "/provide/offers";
   if (notification.type === "job.cancelled") return "/provide/jobs";
+
+  const providerId = notification.data.provider_id;
+  if (
+    notification.type === "provider.applied" &&
+    typeof providerId === "string" &&
+    providerId
+  ) {
+    return `/admin/providers/${providerId}`;
+  }
 
   const jobId = notification.data.job_id;
   if (typeof jobId === "string" && jobId) return `/jobs/${jobId}`;

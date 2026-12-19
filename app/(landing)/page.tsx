@@ -79,7 +79,7 @@ const promises = [
 const faqs = [
   { q: "What is Repairs & Other Services (ROS)?", a: "ROS is a local service for Glasgow’s West End that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent." },
   { q: "Is it free to post a job?", a: "Yes. Customers can post jobs for free and compare offers from local providers before choosing who to hire." },
-  { q: "How are providers verified?", a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs." },
+  { q: "How are providers reviewed?", a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs. We do not guarantee qualifications, insurance, or checks unless a profile says so." },
   { q: "Which areas do you cover?", a: "The pilot covers Glasgow’s West End and selected nearby areas. We work by postcode district and will expand after the pilot." },
   { q: "What happens after I post a job?", a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider." },
   { q: "Can I leave a review or make a complaint?", a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up." },
@@ -140,7 +140,7 @@ function JobCardMock() {
             {[
               { icon: MapPin, value: "G12 · West End" },
               { icon: Clock3, value: "This week" },
-              { icon: MessageSquare, value: "Clear offers from verified providers" },
+              { icon: MessageSquare, value: "Clear offers from approved providers" },
             ].map(({ icon: Icon, value }) => (
               <div key={value} className="flex items-center gap-1.5 text-[8px] text-[#565b58]">
                 <Icon className="h-2.5 w-2.5 text-[#22524c]" />
@@ -207,18 +207,22 @@ export default function LandingPage() {
                 Glasgow’s West End
               </p>
               <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-[48px] lg:text-[52px] xl:text-[58px]">
-                Repairs and everyday services, <span className="mark">made simple.</span>
+                Turn your hobbies and skills into extra income by helping people in your local community.
               </h1>
-              <p className="mt-5 max-w-[32em] text-[18px] leading-[1.4] font-semibold text-[#1c1e1d] md:text-[20px]">
-                Connecting people who need services with those who have the skills to offer them.
+              <p className="mt-5 max-w-[34em] text-[16px] leading-[1.65] text-[#565b58] md:text-[17px]">
+                Whether it&apos;s a hobby, talent, trade, or skill, connect with people nearby who need what you have to offer.
               </p>
               <p className="mt-4 max-w-[34em] text-[16px] leading-[1.65] text-[#565b58] md:text-[17px]">
-                Whether you&apos;re looking for affordable everyday services or an opportunity to turn your hobbies, talents and skills into extra income, ROS connects you with people in your local community.
+                Repairs and Other Services helps Scotland reuse more, waste less and strengthen local communities by connecting people who need help with nearby individuals and businesses offering practical skills, hobbies and everyday services.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/search" className="btn btn-primary">Find a service</Link>
-                <Link href="/provide" className="btn btn-link">Offer your services</Link>
+                <Link href="/search" className="btn btn-primary">Find local help</Link>
+                <Link href="/post-job" className="btn btn-link">Post a job</Link>
               </div>
+              <p className="mt-5 max-w-[34em] text-[15px] leading-[1.65] text-[#565b58]">
+                Have a useful skill? Create a profile, show what you can do and connect with people who need your services.{" "}
+                <Link href="/provide" className="font-bold text-[#22524c] underline underline-offset-4">Offer your services</Link>
+              </p>
             </div>
 
             <div className="relative flex min-h-[470px] items-end justify-center pt-2 pb-8 sm:min-h-[540px] md:bg-[#fffcf7] md:pl-8 md:pt-10 lg:min-h-[600px]">
@@ -338,7 +342,7 @@ export default function LandingPage() {
           <div className="mx-auto mt-10 grid max-w-[1020px] gap-4 pb-10 md:grid-cols-3 md:gap-6 md:pb-16">
             {[
               { title: "Post it", label: "Your job", img: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=900&q=80", text: "Describe the job and your West End postcodes postcode." },
-              { title: "Compare it", label: "Offers", img: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80", text: "Get clear offers from verified local providers." },
+              { title: "Compare it", label: "Offers", img: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=80", text: "Get clear offers from approved local providers." },
               { title: "Choose it", label: "Done", img: "https://images.unsplash.com/photo-1521207418485-99c705420785?auto=format&fit=crop&w=900&q=80", text: "Pick the right person and keep a clear record." },
             ].map((card) => (
               <div key={card.title} className="rounded-[22px] border border-[#e7e0d5] bg-[#fffcf7] p-3 shadow-[0_18px_40px_-26px_rgba(28,30,29,0.25)]">
@@ -823,7 +827,7 @@ export default function LandingPage() {
                   Need something fixed? <span className="text-[#8ddbd2]">Find local help.</span>
                 </h2>
                 <p className="mt-4 max-w-[560px] text-[15.5px] leading-relaxed text-white/80 md:text-[17px]">
-                  Post your job for free and get offers from verified local providers in Glasgow’s West End. Or apply as a provider and find work nearby.
+                  Post your job for free and get offers from approved local providers in Glasgow’s West End. Or apply as a provider and find work nearby.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Link href="/post-job" className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-[14px] font-bold text-[#22524c] hover:bg-[#f4efe6] transition-colors">

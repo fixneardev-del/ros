@@ -78,6 +78,9 @@ export interface JobRequest {
   status: JobStatus;
   accepted_offer_id: string | null;
   cancelled_at: string | null;
+  cancellation_reason: string | null;
+  completion_requested_at: string | null;
+  completion_requested_by: string | null;
   completed_at: string | null;
   removed_reason: string | null;
   removed_by: string | null;

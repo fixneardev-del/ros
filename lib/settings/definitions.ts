@@ -35,12 +35,12 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     key: "support_email",
     label: "Support email address",
     controls:
-      "The mailbox that receives enquiries from the contact form, and the address customers are told to reply to. This must be a mailbox you monitor.",
+      "The mailbox that receives enquiries from the contact form, and the address customers are told to reply to. Set this to a real inbox you monitor before the pilot goes live; a placeholder is never shown to the public.",
     appearsOn:
       "Contact us page, the footer, and the reply-to address on automated emails.",
     type: "text",
     placeholder: "support@yourdomain.co.uk",
-    fallback: "hello@example.com",
+    fallback: "",
   },
   {
     key: "provider_independence_notice",

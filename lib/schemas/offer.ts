@@ -1,11 +1,15 @@
 import { z } from "zod";
+import { CONTACT_DETAILS_MESSAGE, containsContactDetails } from "@/lib/contact-guard";
+
+const noContact = (value: string) => !containsContactDetails(value);
 
 export const offerSchema = z.object({
   message: z
     .string()
     .trim()
     .min(20, "Write at least 20 characters about how you can help.")
-    .max(1000, "Use 1000 characters or fewer."),
+    .max(1000, "Use 1000 characters or fewer.")
+    .refine(noContact, CONTACT_DETAILS_MESSAGE),
   price: z
     .string()
     .trim()

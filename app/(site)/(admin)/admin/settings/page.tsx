@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Eye, Info } from "lucide-react";
 import { requireAdmin } from "@/lib/permissions";
 import { getSiteSettings } from "@/lib/data/settings";
+import { isPlaceholderDomain } from "@/lib/emails/config";
 import { SETTING_DEFINITIONS, SETTINGS_SECTIONS } from "@/lib/settings/definitions";
 import { updateSiteSetting } from "@/lib/actions/admin";
 import { DashAlert } from "@/components/dash/dash-alert";
@@ -48,6 +49,9 @@ async function SettingsContent({ searchParams }: { searchParams: SearchParams })
               if (!definition) return null;
 
               const value = settings[key] ?? definition.fallback;
+              const needsRealMailbox =
+                key === "support_email" &&
+                (!value.trim() || isPlaceholderDomain(value));
 
               return (
                 <div
@@ -72,6 +76,14 @@ async function SettingsContent({ searchParams }: { searchParams: SearchParams })
                       {definition.appearsOn}
                     </span>
                   </p>
+
+                  {needsRealMailbox ? (
+                    <DashAlert tone="danger">
+                      Set a real support mailbox you monitor. Until you do, no
+                      address is shown to the public and the environment
+                      fallback is used if one is configured.
+                    </DashAlert>
+                  ) : null}
 
                   <form action={updateSiteSetting} className="mt-4 space-y-3">
                     <input type="hidden" name="key" value={definition.key} />

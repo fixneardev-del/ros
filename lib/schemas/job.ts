@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { uuidSchema } from "@/lib/schemas/common";
+import { CONTACT_DETAILS_MESSAGE, containsContactDetails } from "@/lib/contact-guard";
 
 export const TIMEFRAMES = [
   "today",
@@ -15,18 +16,22 @@ export const timeframeLabels: Record<(typeof TIMEFRAMES)[number], string> = {
   flexible: "Flexible",
 };
 
+const noContact = (value: string) => !containsContactDetails(value);
+
 export const jobSchema = z.object({
   categoryId: uuidSchema,
   title: z
     .string()
     .trim()
     .min(5, "Enter a short title between 5 and 100 characters.")
-    .max(100, "Enter a short title between 5 and 100 characters."),
+    .max(100, "Enter a short title between 5 and 100 characters.")
+    .refine(noContact, CONTACT_DETAILS_MESSAGE),
   description: z
     .string()
     .trim()
     .min(20, "Describe the job in at least 20 characters.")
-    .max(2000, "Use 2000 characters or fewer."),
+    .max(2000, "Use 2000 characters or fewer.")
+    .refine(noContact, CONTACT_DETAILS_MESSAGE),
   postcode: z.string().trim().min(5, "Enter a postcode.").max(10, "Enter a postcode."),
   timeframe: z.enum(TIMEFRAMES, "Choose when you need the job done."),
 });

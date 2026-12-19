@@ -22,7 +22,7 @@ const customerSteps: Step[] = [
   },
   {
     pill: "Step 2",
-    title: "Get offers from verified providers",
+    title: "Get offers from approved providers",
     body: "Approved local providers see jobs that match their services and area. They send clear offers you can compare.",
     kind: "offers",
   },
@@ -37,7 +37,7 @@ const customerSteps: Step[] = [
 const providerSteps: Step[] = [
   {
     pill: "Step 1",
-    title: "Apply and get verified",
+    title: "Apply and get reviewed",
     body: "Create an account and tell us your services, areas, and details. An admin reviews your application before you can send offers.",
     kind: "apply",
   },
@@ -102,7 +102,7 @@ function StepVisual({ kind }: { kind: Step["kind"] }) {
           <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcf4f1] text-[#22524c]"><Check className="h-4 w-4" /></span><b className="text-[12px] font-bold">Job completed</b></div>
           <div className="rounded-xl border border-[#e7e0d5] bg-white p-3">
             <p className="text-[10px] font-bold">Kitchen tap repair</p>
-            <p className="mt-1 text-[9px] text-[#565b58]">Completed by a verified local provider.</p>
+            <p className="mt-1 text-[9px] text-[#565b58]">Completed by an approved local provider.</p>
             <div className="mt-2 flex gap-1">{[1,2,3,4,5].map(i => <Star key={i} className="h-3 w-3 fill-[#22524c] text-[#22524c]" />)}</div>
           </div>
           <div className="flex gap-2"><span className="rounded-lg bg-[#22524c] px-3 py-2 text-[9px] font-semibold text-white">Leave a review</span><span className="rounded-lg border border-[#e7e0d5] px-3 py-2 text-[9px] font-semibold">Make a complaint</span></div>

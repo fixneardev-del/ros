@@ -44,6 +44,6 @@ values
   ('reapprove_on_key_change', 'true'),
   ('review_turnaround', 'We usually review provider applications within 2 working days.'),
   ('provider_independence_notice', 'Providers are independent. We do not guarantee qualifications, insurance or checks unless a profile says so.'),
-  ('support_email', 'hello@example.com'),
+  ('support_email', ''),
   ('analytics_provider', 'off')
 on conflict (key) do nothing;

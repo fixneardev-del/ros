@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CONTACT_DETAILS_MESSAGE, containsContactDetails } from "@/lib/contact-guard";
 
 export const reviewSchema = z.object({
   jobId: z.string().uuid(),
@@ -7,5 +8,6 @@ export const reviewSchema = z.object({
     .string()
     .trim()
     .min(5, "Please write a short review (at least 5 characters).")
-    .max(1200, "Please keep your review under 1200 characters."),
+    .max(1200, "Please keep your review under 1200 characters.")
+    .refine((value) => !containsContactDetails(value), CONTACT_DETAILS_MESSAGE),
 });

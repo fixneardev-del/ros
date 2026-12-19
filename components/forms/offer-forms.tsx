@@ -39,7 +39,7 @@ export function CreateOfferForm({
       <Field
         label="Your message"
         htmlFor="message"
-        hint="Say how you can help, what you would do and anything the customer should know."
+        hint="Say how you can help, what you would do and anything the customer should know. Do not include phone numbers, email addresses, or links."
       >
         <Textarea
           id="message"
