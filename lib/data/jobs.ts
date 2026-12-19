@@ -1,6 +1,7 @@
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { matchesQuery, normaliseQuery } from "@/lib/search";
+import { failed, failedWith, loaded, type LoadResult } from "@/lib/data/load-state";
 import type {
   JobPhoto,
   JobRequest,
@@ -21,11 +22,23 @@ export interface JobWithRelations extends JobRequest {
   provider_offers?: OfferWithProvider[];
 }
 
-export async function getCustomerJobs(customerId: string) {
-  if (!isSupabaseConfigured()) return [];
+/**
+ * The reads here report failures instead of swallowing them.
+ *
+ * A query that failed used to come back as an empty list, so a broken
+ * connection looked like a customer with no jobs and a job page that could
+ * not be read looked like a job that did not exist — a 404 for what was
+ * really a server error. Each function now returns the data it read and the
+ * error that stopped it, so the page can tell the two apart.
+ */
+
+export async function getCustomerJobs(
+  customerId: string,
+): Promise<LoadResult<Array<JobWithRelations & { provider_offers: { count: number }[] }>>> {
+  if (!isSupabaseConfigured()) return loaded([]);
 
   const supabase = await createServerSupabase();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("job_requests")
     .select(
       "*, service_categories(id, name, slug), provider_offers!provider_offers_job_id_fkey(count)",
@@ -33,16 +46,35 @@ export async function getCustomerJobs(customerId: string) {
     .eq("customer_id", customerId)
     .order("created_at", { ascending: false });
 
-  return (data ?? []) as unknown as Array<
-    JobWithRelations & { provider_offers: { count: number }[] }
-  >;
+  if (error) {
+    return failedWith(
+      "customer jobs",
+      error,
+      "Your jobs could not be loaded. Please try again.",
+      [],
+    );
+  }
+
+  return loaded(
+    (data ?? []) as unknown as Array<
+      JobWithRelations & { provider_offers: { count: number }[] }
+    >,
+  );
 }
 
-export async function getJobWithOffers(jobId: string) {
-  if (!isSupabaseConfigured()) return null;
+/**
+ * One job with everything attached.
+ *
+ * `data` is null when the job genuinely does not exist, which is different
+ * from an error: a missing job is a 404, a failed read is a failed page.
+ */
+export async function getJobWithOffers(
+  jobId: string,
+): Promise<LoadResult<JobWithRelations | null>> {
+  if (!isSupabaseConfigured()) return loaded(null);
 
   const supabase = await createServerSupabase();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("job_requests")
     .select(
       "*, service_categories(id, name, slug, parent_id), job_photos(*), provider_offers!provider_offers_job_id_fkey(*, provider_profiles(user_id, display_name, provider_type, service_districts, status))",
@@ -50,7 +82,16 @@ export async function getJobWithOffers(jobId: string) {
     .eq("id", jobId)
     .maybeSingle();
 
-  return (data as unknown as JobWithRelations | null) ?? null;
+  if (error) {
+    return failedWith(
+      "job",
+      error,
+      "This job could not be loaded. Please try again.",
+      null,
+    );
+  }
+
+  return loaded((data as unknown as JobWithRelations | null) ?? null);
 }
 
 export async function getJobPhotos(paths: string[]) {
@@ -67,29 +108,55 @@ export async function getJobPhotos(paths: string[]) {
   }));
 }
 
-export async function getProviderServices(providerId: string) {
-  if (!isSupabaseConfigured()) return [];
+export async function getProviderServices(
+  providerId: string,
+): Promise<LoadResult<string[]>> {
+  if (!isSupabaseConfigured()) return loaded([]);
 
   const supabase = await createServerSupabase();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("provider_services")
     .select("category_id")
     .eq("provider_id", providerId);
 
-  return ((data ?? []) as { category_id: string }[]).map((row) => row.category_id);
+  if (error) {
+    return failedWith(
+      "provider services",
+      error,
+      "The services on this profile could not be loaded.",
+      [],
+    );
+  }
+
+  return loaded(
+    ((data ?? []) as { category_id: string }[]).map((row) => row.category_id),
+  );
 }
 
-export async function getProviderServiceDistricts(providerId: string) {
-  if (!isSupabaseConfigured()) return null;
+export async function getProviderServiceDistricts(
+  providerId: string,
+): Promise<LoadResult<{ service_districts: string[]; status: string } | null>> {
+  if (!isSupabaseConfigured()) return loaded(null);
 
   const supabase = await createServerSupabase();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("provider_profiles")
     .select("service_districts, status")
     .eq("user_id", providerId)
     .maybeSingle();
 
-  return (data as { service_districts: string[]; status: string } | null) ?? null;
+  if (error) {
+    return failedWith(
+      "provider districts",
+      error,
+      "The areas this provider covers could not be loaded.",
+      null,
+    );
+  }
+
+  return loaded(
+    (data as { service_districts: string[]; status: string } | null) ?? null,
+  );
 }
 
 /**
@@ -106,8 +173,11 @@ export function providerCoversCategory(
   );
 }
 
-export async function getMatchingJobs(providerId: string, search?: string) {
-  if (!isSupabaseConfigured()) return [];
+export async function getMatchingJobs(
+  providerId: string,
+  search?: string,
+): Promise<LoadResult<Array<JobWithRelations & { provider_offers: { count: number }[] }>>> {
+  if (!isSupabaseConfigured()) return loaded([]);
 
   const supabase = await createServerSupabase();
   const [profile, services] = await Promise.all([
@@ -115,18 +185,38 @@ export async function getMatchingJobs(providerId: string, search?: string) {
     getProviderServices(providerId),
   ]);
 
-  if (!profile || profile.status !== "approved" || profile.service_districts.length === 0) {
-    return [];
+  if (profile.error || services.error) {
+    return failed(
+      "Matching jobs could not be loaded. Please try again.",
+      [],
+    );
   }
 
-  const { data } = await supabase
+  if (
+    !profile.data ||
+    profile.data.status !== "approved" ||
+    profile.data.service_districts.length === 0
+  ) {
+    return loaded([]);
+  }
+
+  const { data, error } = await supabase
     .from("job_requests")
     .select(
       "*, service_categories(id, name, slug, parent_id), provider_offers!provider_offers_job_id_fkey(count)",
     )
     .in("status", ["open", "receiving_offers"])
-    .in("postcode_district", profile.service_districts)
+    .in("postcode_district", profile.data.service_districts)
     .order("created_at", { ascending: false });
+
+  if (error) {
+    return failedWith(
+      "matching jobs",
+      error,
+      "Matching jobs could not be loaded. Please try again.",
+      [],
+    );
+  }
 
   const jobs = (data ?? []) as unknown as Array<
     JobWithRelations & { provider_offers: { count: number }[] }
@@ -135,7 +225,7 @@ export async function getMatchingJobs(providerId: string, search?: string) {
   const matching = jobs.filter(
     (job) =>
       job.service_categories &&
-      providerCoversCategory(services, {
+      providerCoversCategory(services.data, {
         id: job.service_categories.id,
         parent_id: (job.service_categories as { parent_id?: string | null }).parent_id ?? null,
       }),
@@ -151,25 +241,44 @@ export async function getMatchingJobs(providerId: string, search?: string) {
   const open = matching.filter((job) => !offered.has(job.id));
 
   const needle = normaliseQuery(search);
-  if (!needle) return open;
+  if (!needle) return loaded(open);
 
-  return open.filter((job) =>
-    matchesQuery(
-      needle,
-      job.title,
-      job.description,
-      job.postcode,
-      job.postcode_district,
-      job.service_categories?.name,
+  return loaded(
+    open.filter((job) =>
+      matchesQuery(
+        needle,
+        job.title,
+        job.description,
+        job.postcode,
+        job.postcode_district,
+        job.service_categories?.name,
+      ),
     ),
   );
 }
 
-export async function getProviderOffers(providerId: string) {
-  if (!isSupabaseConfigured()) return [];
+export async function getProviderOffers(
+  providerId: string,
+): Promise<
+  LoadResult<
+    Array<
+      ProviderOffer & {
+        job_requests:
+          | (Pick<
+              JobRequest,
+              "id" | "title" | "status" | "postcode_district" | "completed_at" | "customer_id"
+            > & {
+              service_categories: Pick<ServiceCategory, "id" | "name" | "slug"> | null;
+            })
+          | null;
+      }
+    >
+  >
+> {
+  if (!isSupabaseConfigured()) return loaded([]);
 
   const supabase = await createServerSupabase();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("provider_offers")
     .select(
       "*, job_requests!provider_offers_job_id_fkey(id, title, status, postcode_district, completed_at, customer_id, service_categories(id, name, slug))",
@@ -177,33 +286,65 @@ export async function getProviderOffers(providerId: string) {
     .eq("provider_id", providerId)
     .order("created_at", { ascending: false });
 
-  return (data ?? []) as unknown as Array<
-    ProviderOffer & {
-      job_requests:
-        | (Pick<
-            JobRequest,
-            "id" | "title" | "status" | "postcode_district" | "completed_at" | "customer_id"
-          > & {
-            service_categories: Pick<ServiceCategory, "id" | "name" | "slug"> | null;
-          })
-        | null;
-    }
-  >;
+  if (error) {
+    return failedWith(
+      "provider offers",
+      error,
+      "Your offers could not be loaded. Please try again.",
+      [],
+    );
+  }
+
+  return loaded(
+    (data ?? []) as unknown as Array<
+      ProviderOffer & {
+        job_requests:
+          | (Pick<
+              JobRequest,
+              "id" | "title" | "status" | "postcode_district" | "completed_at" | "customer_id"
+            > & {
+              service_categories: Pick<ServiceCategory, "id" | "name" | "slug"> | null;
+            })
+          | null;
+      }
+    >,
+  );
 }
 
-export async function getContactDetails(offerId: string) {
-  if (!isSupabaseConfigured()) return [];
+export async function getContactDetails(
+  offerId: string,
+): Promise<
+  LoadResult<
+    Array<{
+      party: string;
+      full_name: string;
+      email: string;
+      phone: string | null;
+    }>
+  >
+> {
+  if (!isSupabaseConfigured()) return loaded([]);
 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("get_contact_for_accepted_offer", {
     p_offer_id: offerId,
   });
 
-  if (error) return [];
-  return (data ?? []) as Array<{
-    party: string;
-    full_name: string;
-    email: string;
-    phone: string | null;
-  }>;
+  if (error) {
+    return failedWith(
+      "contact details",
+      error,
+      "The contact details could not be loaded. Please try again.",
+      [],
+    );
+  }
+
+  return loaded(
+    (data ?? []) as Array<{
+      party: string;
+      full_name: string;
+      email: string;
+      phone: string | null;
+    }>,
+  );
 }

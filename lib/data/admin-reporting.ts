@@ -1,5 +1,6 @@
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { auditEntityLabel } from "@/lib/audit-labels";
 
 /**
  * The numbers the admin dashboard runs on.
@@ -17,7 +18,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
  *    the two are never mixed.
  */
 
-export type PerformancePeriod = "7" | "30" | "all";
+export type PerformancePeriod = "now" | "7" | "30" | "all";
 
 export interface PerformanceWindow {
   key: PerformancePeriod;
@@ -25,18 +26,29 @@ export interface PerformanceWindow {
   /** Days back from now. Null means since the pilot started. */
   days: number | null;
   since: string | null;
+  /**
+   * True for the "Open now" scope.
+   *
+   * "Open now" is not a time window. It is the current state of the
+   * marketplace: the jobs that are open, the applications waiting for a
+   * decision and the reports waiting for a reply. Counting those "in the last
+   * 30 days" would answer a different question, so the scope is separate
+   * from the period and the overview says which one it is showing.
+   */
+  openOnly: boolean;
 }
 
 export const PERFORMANCE_WINDOWS: PerformanceWindow[] = [
-  { key: "7", label: "Last 7 days", days: 7, since: null },
-  { key: "30", label: "Last 30 days", days: 30, since: null },
-  { key: "all", label: "Since launch", days: null, since: null },
+  { key: "now", label: "Open now", days: null, since: null, openOnly: true },
+  { key: "7", label: "Last 7 days", days: 7, since: null, openOnly: false },
+  { key: "30", label: "Last 30 days", days: 30, since: null, openOnly: false },
+  { key: "all", label: "Since launch", days: null, since: null, openOnly: false },
 ];
 
 export function performanceWindow(key: string | undefined): PerformanceWindow {
   return (
     PERFORMANCE_WINDOWS.find((window) => window.key === key) ??
-    PERFORMANCE_WINDOWS[1]
+    PERFORMANCE_WINDOWS[0]
   );
 }
 
@@ -81,6 +93,32 @@ export interface AttentionQueue {
   href: string;
 }
 
+/**
+ * The state of the marketplace right now, as opposed to what happened over a
+ * period. This is the "Open now" scope: what is still open, what is waiting
+ * on the admin, and how much of it has been waiting too long.
+ */
+export interface OpenNowSummary {
+  /** Jobs still open for offers. */
+  openJobs: number;
+  /** Open jobs nobody has sent an offer on. */
+  openJobsWithoutOffer: number;
+  /** Provider applications waiting for a decision. */
+  pendingApplications: number;
+  /** Reports waiting for a reply. */
+  openReports: number;
+  /** Applications past the published review target. */
+  overdueApplications: number;
+  /** Open jobs with no offer past the customer threshold. */
+  overdueJobs: number;
+  /** Reports past the customer threshold. */
+  overdueReports: number;
+  /** Totals the percentages are worked out against. */
+  totalJobs: number;
+  totalProviders: number;
+  totalReports: number;
+}
+
 export interface OfferFunnel {
   jobsPosted: number;
   jobsWithOffer: number;
@@ -121,6 +159,8 @@ export interface CoverageBreakdown {
   byDistrict: CoverageRow[];
   /** The window used for "recently sent an offer". */
   recentWindowLabel: string;
+  /** What the job figures in this breakdown cover. */
+  scopeLabel: string;
 }
 
 export interface WaitlistSummary {
@@ -149,6 +189,8 @@ export interface PilotReporting {
   waitlist: WaitlistSummary;
   excluded: ExcludedTestRecords;
   window: PerformanceWindow;
+  /** The current state of the marketplace, counted right now. */
+  openNow: OpenNowSummary;
   /** Set when a source could not be read, so the page can say so. */
   errors: string[];
 }
@@ -426,11 +468,19 @@ export async function getPilotReporting(
       const ageDays = daysBetween(report.created_at, now);
       return {
         id: report.id,
-        title: `${report.target_type === "job" ? "Job" : "Provider"} report`,
-        detail: report.reason,
+        title: `${auditEntityLabel(report.target_type)} report`,
+        detail: `${report.reason} — raised ${ageDays === 0 ? "today" : `${ageDays} day${ageDays === 1 ? "" : "s"} ago`}`,
         ageDays,
         overdue: ageDays > unansweredThresholdDays,
-        href: "/admin/reports",
+        // A direct route to the record the report is about, so the admin can
+        // open the thing that was complained about rather than go and find it
+        // in a list.
+        href:
+          report.target_type === "job"
+            ? `/jobs/${report.target_id}`
+            : report.target_type === "provider"
+              ? `/admin/providers/${report.target_id}`
+              : "/admin/reports",
         queueHref: "/admin/reports",
         kind: "report" as const,
       };
@@ -443,7 +493,10 @@ export async function getPilotReporting(
         detail: `Posted ${ageDays === 0 ? "today" : `${ageDays} day${ageDays === 1 ? "" : "s"} ago`} in ${job.postcode_district}`,
         ageDays,
         overdue: ageDays > unansweredThresholdDays,
-        href: `/admin/jobs?q=${encodeURIComponent(job.title)}`,
+        // Straight to the job. A search for the title was the old link, and
+        // it was a weaker route: a title is not a key, so it could land on
+        // the wrong job or on several of them.
+        href: `/jobs/${job.id}`,
         queueHref: "/admin/jobs?no_offers=1",
         kind: "customer" as const,
       };
@@ -453,12 +506,46 @@ export async function getPilotReporting(
   customerItems.sort((a, b) => b.ageDays - a.ageDays);
 
   // ---------------------------------------------------------------------
+  // The state of the marketplace right now.
+  //
+  // These are the figures for the "Open now" scope: what is still open,
+  // what is waiting on the admin, and how much of it has been waiting too
+  // long. They are counted right now and never over a period, so they are
+  // never mixed with the performance figures.
+  // ---------------------------------------------------------------------
+
+  const liveOpenJobs = liveJobs.filter(
+    (job) => job.status === "open" || job.status === "receiving_offers",
+  );
+
+  const openNow: OpenNowSummary = {
+    openJobs: liveOpenJobs.length,
+    openJobsWithoutOffer: unansweredOpenJobs.length,
+    pendingApplications: pendingApplications.length,
+    openReports: openReports.length,
+    overdueApplications: providerItems.filter((item) => item.overdue).length,
+    overdueJobs: customerItems.filter(
+      (item) => item.kind === "customer" && item.overdue,
+    ).length,
+    overdueReports: customerItems.filter(
+      (item) => item.kind === "report" && item.overdue,
+    ).length,
+    totalJobs: liveJobs.length,
+    totalProviders: liveProviders.length,
+    totalReports: liveReports.length,
+  };
+
+  // ---------------------------------------------------------------------
   // Performance over the chosen period.
   // ---------------------------------------------------------------------
 
-  const periodJobs = periodStart
-    ? liveJobs.filter((job) => job.created_at >= periodStart)
-    : liveJobs;
+  const periodJobs = window.openOnly
+    ? liveJobs.filter(
+        (job) => job.status === "open" || job.status === "receiving_offers",
+      )
+    : periodStart
+      ? liveJobs.filter((job) => job.created_at >= periodStart)
+      : liveJobs;
 
   const periodJobIds = new Set(periodJobs.map((job) => job.id));
 
@@ -621,6 +708,7 @@ export async function getPilotReporting(
       (a, b) => b.jobsPosted - a.jobsPosted,
     ),
     recentWindowLabel: "sent an offer in the last 30 days",
+    scopeLabel: window.openOnly ? "open right now" : window.label.toLowerCase(),
   };
 
   // ---------------------------------------------------------------------
@@ -678,6 +766,7 @@ export async function getPilotReporting(
     waitlist: waitlistSummary,
     excluded,
     window,
+    openNow,
     errors,
   };
 }
@@ -724,6 +813,7 @@ function emptyReporting(window: PerformanceWindow): PilotReporting {
       byCategory: [],
       byDistrict: [],
       recentWindowLabel: "sent an offer in the last 30 days",
+      scopeLabel: window.openOnly ? "open right now" : window.label.toLowerCase(),
     },
     waitlist: {
       total: 0,
@@ -733,6 +823,18 @@ function emptyReporting(window: PerformanceWindow): PilotReporting {
     },
     excluded: { jobs: 0, providers: 0, offers: 0, waitlist: 0 },
     window,
+    openNow: {
+      openJobs: 0,
+      openJobsWithoutOffer: 0,
+      pendingApplications: 0,
+      openReports: 0,
+      overdueApplications: 0,
+      overdueJobs: 0,
+      overdueReports: 0,
+      totalJobs: 0,
+      totalProviders: 0,
+      totalReports: 0,
+    },
     errors: [],
   };
 }

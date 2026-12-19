@@ -8,6 +8,7 @@ import { getSiteSetting } from "@/lib/data/settings";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { Button } from "@/components/ui/button";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { DataState } from "@/components/dash/data-state";
 import { ExportLink } from "@/components/dash/export-menu";
 import { SearchBox } from "@/components/dash/search-box";
 import { normaliseQuery } from "@/lib/search";
@@ -46,7 +47,7 @@ async function ProvidersContent({ searchParams }: { searchParams: SearchParams }
   const targetMatch = /(\d+)\s*working day/i.exec(reviewTurnaround);
   const reviewTargetDays = targetMatch ? Number(targetMatch[1]) : 2;
 
-  const providers = await getAdminProviders(
+  const { data: providers, error: providersError } = await getAdminProviders(
     status || undefined,
     category || undefined,
     query,
@@ -145,88 +146,95 @@ async function ProvidersContent({ searchParams }: { searchParams: SearchParams }
         ) : null}
       </form>
 
-      {providers.length > 0 ? (
-        <div className="mt-6 space-y-4">
-          {providers.map((provider) => {
-            const ageDays = provider.waiting_days;
-            const overdue = provider.is_overdue;
+      <DataState
+        error={providersError}
+        title="Providers could not be loaded"
+        description="The provider list could not be read from the database. Nothing here has been counted as empty."
+        retryHref="/admin/providers"
+      >
+        {providers.length > 0 ? (
+          <div className="mt-6 space-y-4">
+            {providers.map((provider) => {
+              const ageDays = provider.waiting_days;
+              const overdue = provider.is_overdue;
 
-            return (
-            <article
-              key={provider.user_id}
-              className={`rounded-surface border bg-surface p-5 ${
-                overdue ? "border-danger" : "border-line"
-              }`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <Link
-                    href={`/admin/providers/${provider.user_id}`}
-                    className="text-xl font-bold text-primary underline underline-offset-4"
-                  >
-                    {provider.display_name}
-                  </Link>
-                  <p className="mt-1 text-sm text-muted">
-                    {provider.profiles?.full_name ?? "No account name"} ·{" "}
-                    {provider.provider_type.replace("_", " ")}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge kind="provider" status={provider.status} />
-                  {provider.status === "pending" ? (
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        overdue
-                          ? "bg-danger-bg text-danger-fg"
-                          : "bg-slate-100 text-muted"
-                      }`}
-                    >
-                      {ageDays === 0
-                        ? "Submitted today"
-                        : `Submitted ${ageDays} day${ageDays === 1 ? "" : "s"} ago`}
-                      {overdue ? " · Overdue" : ""}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-              <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="font-bold">Pilot areas</dt>
-                  <dd className="text-muted">
-                    {provider.service_districts.join(", ") || "None selected"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-bold">Services</dt>
-                  <dd className="text-muted">
-                    {provider.provider_services
-                      .map((service) => service.service_categories?.name)
-                      .filter(Boolean)
-                      .join(", ") || "None selected"}
-                  </dd>
-                </div>
-              </dl>
-              <Link
-                href={`/admin/providers/${provider.user_id}`}
-                className="mt-4 inline-block text-sm font-bold text-primary underline underline-offset-4"
+              return (
+              <article
+                key={provider.user_id}
+                className={`rounded-surface border bg-surface p-5 ${
+                  overdue ? "border-danger" : "border-line"
+                }`}
               >
-                Open application
-              </Link>
-            </article>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="mt-8 rounded-surface border border-line bg-surface p-5 text-muted">
-          {query
-            ? `No providers match “${query}”.`
-            : status === "pending"
-              ? "No applications awaiting review."
-              : status
-                ? "No providers match this filter."
-                : "No providers yet."}
-        </p>
-      )}
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <Link
+                      href={`/admin/providers/${provider.user_id}`}
+                      className="text-xl font-bold text-primary underline underline-offset-4"
+                    >
+                      {provider.display_name}
+                    </Link>
+                    <p className="mt-1 text-sm text-muted">
+                      {provider.profiles?.full_name ?? "No account name"} ·{" "}
+                      {provider.provider_type.replace("_", " ")}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge kind="provider" status={provider.status} />
+                    {provider.status === "pending" ? (
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          overdue
+                            ? "bg-danger-bg text-danger-fg"
+                            : "bg-slate-100 text-muted"
+                        }`}
+                      >
+                        {ageDays === 0
+                          ? "Submitted today"
+                          : `Submitted ${ageDays} day${ageDays === 1 ? "" : "s"} ago`}
+                        {overdue ? " · Overdue" : ""}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="font-bold">Pilot areas</dt>
+                    <dd className="text-muted">
+                      {provider.service_districts.join(", ") || "None selected"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold">Services</dt>
+                    <dd className="text-muted">
+                      {provider.provider_services
+                        .map((service) => service.service_categories?.name)
+                        .filter(Boolean)
+                        .join(", ") || "None selected"}
+                    </dd>
+                  </div>
+                </dl>
+                <Link
+                  href={`/admin/providers/${provider.user_id}`}
+                  className="mt-4 inline-block text-sm font-bold text-primary underline underline-offset-4"
+                >
+                  Open application
+                </Link>
+              </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-8 rounded-surface border border-line bg-surface p-5 text-muted">
+            {query
+              ? `No providers match “${query}”.`
+              : status === "pending"
+                ? "No applications awaiting review."
+                : status
+                  ? "No providers match this filter."
+                  : "No providers yet."}
+          </p>
+        )}
+      </DataState>
 
       <section className="mt-8">
         <h2>Export providers</h2>

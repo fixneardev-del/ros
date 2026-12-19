@@ -103,5 +103,8 @@ export async function switchDashboard(formData: FormData) {
   revalidatePath("/post-job");
   revalidatePath("/provide");
 
-  redirect(target === "provider" ? "/provide" : "/search");
+  // The customer dashboard is "/jobs", the same place sign-in lands a
+  // customer. Switching used to land on "/search", which sent the account
+  // to a different page from the one it would come back to.
+  redirect(target === "provider" ? "/provide" : "/jobs");
 }

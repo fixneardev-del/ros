@@ -35,6 +35,8 @@ import { ReviewForm } from "@/components/forms/review-form";
 import { ButtonLink } from "@/components/ui/button";
 import { acceptOffer, declineOffer, withdrawOffer } from "@/lib/actions/offers";
 import { deleteJobPhoto, markJobComplete } from "@/lib/actions/jobs";
+import { DataState, ErrorState } from "@/components/dash/data-state";
+import { REVIEWED_PROVIDERS } from "@/lib/provider-approval";
 
 type Params = Promise<{ id: string }>;
 
@@ -68,7 +70,22 @@ function JobSkeleton() {
 async function JobDetailContent({ params }: { params: Params }) {
   const { id } = await params;
   const context = await requireUser(`/jobs/${id}`);
-  const job = await getJobWithOffers(id);
+  const jobResult = await getJobWithOffers(id);
+
+  // A failed read and a missing job are different facts. The old code
+  // turned a failed read into a 404, which sent people hunting for a job
+  // that was there all along.
+  if (jobResult.error) {
+    return (
+      <ErrorState
+        title="This job could not be loaded"
+        description="The job could not be read just now. Please try again."
+        retryHref={`/jobs/${id}`}
+      />
+    );
+  }
+
+  const job = jobResult.data;
 
   if (!job) notFound();
 
@@ -78,6 +95,7 @@ async function JobDetailContent({ params }: { params: Params }) {
   const myOffer = offers.find((offer) => offer.provider_id === context.user.id);
 
   let isMatchingProvider = false;
+  let servicesError: string | null = null;
   if (
     !isOwner &&
     !isAdmin &&
@@ -86,7 +104,11 @@ async function JobDetailContent({ params }: { params: Params }) {
     context.providerProfile.service_districts.includes(job.postcode_district)
   ) {
     const services = await getProviderServices(context.user.id);
-    isMatchingProvider = providerCoversCategory(services, job.service_categories);
+    servicesError = services.error;
+    isMatchingProvider = providerCoversCategory(
+      services.data,
+      job.service_categories,
+    );
   }
 
   const isAcceptedProvider = Boolean(myOffer && myOffer.status === "accepted");
@@ -95,6 +117,19 @@ async function JobDetailContent({ params }: { params: Params }) {
   // viewer has no claim on, so this only runs if a policy ever drifts. It
   // says what happened instead of rendering a page with someone else's job.
   if (!isOwner && !isAdmin && !isMatchingProvider && !isAcceptedProvider) {
+    // A provider whose services could not be read is not told that the job
+    // is unavailable. The read failed, so the answer is unknown, and an
+    // unknown answer must not be reported as a refusal.
+    if (servicesError) {
+      return (
+        <ErrorState
+          title="This job could not be checked"
+          description="Your services could not be read, so whether this job is one you can offer on is unknown. Please try again."
+          retryHref={`/jobs/${id}`}
+        />
+      );
+    }
+
     return (
       <div className="mx-auto max-w-2xl">
         <p className="dash-kicker">Job request</p>
@@ -119,10 +154,16 @@ async function JobDetailContent({ params }: { params: Params }) {
   const sortedPhotos = [...job.job_photos].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
-  const contactDetails =
+  // The contact details are released only to the pair that was accepted.
+  // A read that failed says nothing about whether they exist, so the error
+  // is kept: saying "there are no contact details" when the offer is
+  // accepted would be wrong in a way that matters to both sides.
+  const contactResult =
     job.accepted_offer_id && (isOwner || isAdmin || isAcceptedProvider)
       ? await getContactDetails(job.accepted_offer_id)
-      : [];
+      : null;
+  const contactDetails = contactResult?.data ?? [];
+  const contactError = contactResult?.error ?? null;
 
   const canOffer =
     isMatchingProvider &&
@@ -141,7 +182,8 @@ async function JobDetailContent({ params }: { params: Params }) {
     return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
   });
 
-  const reviews = await getReviewsForJob(job.id);
+  const reviewsResult = await getReviewsForJob(job.id);
+  const reviews = reviewsResult.data;
   const myReview = reviews.find((review) => review.reviewer_id === context.user.id);
   const acceptedOffer = job.accepted_offer_id
     ? offers.find((offer) => offer.id === job.accepted_offer_id)
@@ -254,7 +296,15 @@ async function JobDetailContent({ params }: { params: Params }) {
           </p>
         </section>
 
-        {contactDetails.length > 0 ? (
+        {contactError ? (
+          <div className="mt-6">
+            <ErrorState
+              title="The contact details could not be loaded"
+              description="The details for the accepted offer could not be read, so they are missing from this page. Nothing has been withheld from you — please try again."
+              retryHref={`/jobs/${id}`}
+            />
+          </div>
+        ) : contactDetails.length > 0 ? (
           <div className="mt-6">
             <ContactDetails details={contactDetails} />
           </div>
@@ -312,7 +362,7 @@ async function JobDetailContent({ params }: { params: Params }) {
               <div className={`${card} mt-5`}>
                 <EmptyState
                   title="No offers yet"
-                  description="Matching approved providers can see this job and send an offer. You can close the job if you no longer need help."
+                  description={`Matching ${REVIEWED_PROVIDERS} can see this job and send an offer. You can close the job if you no longer need help.`}
                 />
               </div>
             )}
@@ -496,33 +546,48 @@ async function JobDetailContent({ params }: { params: Params }) {
                 </p>
                 <p className="mt-2 text-sm text-foreground">{myReview.comment}</p>
               </div>
-            ) : (isOwner || isAcceptedProvider) ? (
+            ) : reviewsResult.error ? null : (isOwner || isAcceptedProvider) ? (
+              // The form is only offered when the reviews could be read. If
+              // they could not, "no review of mine" is an unknown rather than
+              // a fact, and offering the form again to someone who has
+              // already reviewed the job is a mistake.
               <div className="mt-4">
                 <ReviewForm jobId={job.id} revieweeName={revieweeName} />
               </div>
             ) : null}
 
-            {reviews.length > 0 ? (
-              <div className="mt-4">
-                <p className="font-bold text-foreground">
-                  Reviews for this job ({reviews.length})
+            <DataState
+              error={reviewsResult.error}
+              title="The reviews could not be loaded"
+              description="These reviews could not be read, so this list is empty for a reason other than there being no reviews."
+              retryHref={`/jobs/${id}`}
+            >
+              {reviews.length > 0 ? (
+                <div className="mt-4">
+                  <p className="font-bold text-foreground">
+                    Reviews for this job ({reviews.length})
+                  </p>
+                  <ul className="mt-2 space-y-2">
+                    {reviews.map((review) => (
+                      <li key={review.id} className="rounded-control border border-line bg-slate-100 p-3">
+                        <p className="font-bold text-foreground">
+                          {review.rating} out of 5
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          {review.reviewer?.full_name ?? "ROS member"}
+                        </p>
+                        <p className="mt-1 text-sm text-foreground">{review.comment}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-muted">
+                  No reviews on this job yet. The customer and the provider they
+                  hired can each leave one now that the work is complete.
                 </p>
-                <ul className="mt-2 space-y-2">
-                  {reviews.map((review) => (
-                    <li key={review.id} className="rounded-control border border-line bg-slate-100 p-3">
-                      <p className="font-bold text-foreground">
-                        {review.rating} out of 5
-                      </p>
-                      <p className="mt-1 text-sm text-foreground">{review.comment}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <p className="mt-3 text-xs text-muted">
-                Reviews help the community. If there are no reviews yet, profiles show “No reviews yet”.
-              </p>
-            )}
+              )}
+            </DataState>
           </div>
         ) : null}
 
@@ -542,16 +607,23 @@ async function JobDetailContent({ params }: { params: Params }) {
           </div>
         ) : null}
 
-        <div className={card}>
-          <p className="flex items-center gap-2 font-bold">
-            <ShieldCheck className="size-5 text-success" aria-hidden />
-            Contact stays private
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            Full postcode, email and phone are released only after an offer is
-            accepted.
-          </p>
-        </div>
+        {/*
+          The privacy note only belongs on a job where contact details have
+          not been released. On a job whose offer was accepted the details
+          are supposed to be here, so the note would contradict the page.
+        */}
+        {!job.accepted_offer_id ? (
+          <div className={card}>
+            <p className="flex items-center gap-2 font-bold">
+              <ShieldCheck className="size-5 text-success" aria-hidden />
+              Contact stays private
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              Full postcode, email and phone are released only after an offer is
+              accepted.
+            </p>
+          </div>
+        ) : null}
 
         {!isOwner && !isAdmin ? (
           <ReportForm targetType="job" targetId={job.id} />

@@ -178,7 +178,7 @@ export function AdminTable({
   minWidth?: number;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table
         className="w-full border-collapse text-sm"
         style={{ minWidth }}

@@ -11,6 +11,7 @@ import { providerPhotoUrl } from "@/lib/storage";
 import { formatDate } from "@/lib/format";
 import { StatusBadge } from "@/components/mend/status-badge";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { ErrorState } from "@/components/dash/data-state";
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   approveProvider,
@@ -29,10 +30,26 @@ async function ProviderContent({ params }: { params: Params }) {
   const { id } = await params;
   await requireAdmin();
 
-  const [provider, categories] = await Promise.all([
+  const [providerResult, categories] = await Promise.all([
     getProviderById(id),
     getCategories(true),
   ]);
+
+  const { data: provider, error: providerError } = providerResult;
+
+  // A failed read is not a missing provider. Saying "not found" when the
+  // database could not answer would send the admin looking for a profile
+  // that is there.
+  if (providerError) {
+    return (
+      <ErrorState
+        title="This application could not be loaded"
+        description={providerError}
+        retryHref={`/admin/providers/${id}`}
+        className="mt-6"
+      />
+    );
+  }
 
   if (!provider) notFound();
 

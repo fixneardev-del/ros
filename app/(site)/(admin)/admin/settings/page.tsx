@@ -7,6 +7,7 @@ import { isPlaceholderDomain } from "@/lib/emails/config";
 import { SETTING_DEFINITIONS, SETTINGS_SECTIONS } from "@/lib/settings/definitions";
 import { updateSiteSetting } from "@/lib/actions/admin";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { ErrorState } from "@/components/dash/data-state";
 
 export const metadata: Metadata = { title: "Admin settings" };
 
@@ -15,7 +16,8 @@ type SearchParams = Promise<{ ok?: string; error?: string }>;
 async function SettingsContent({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   await requireAdmin();
-  const settings = await getSiteSettings();
+  const settingsResult = await getSiteSettings();
+  const settings = settingsResult.data;
 
   return (
     <div>
@@ -36,6 +38,21 @@ async function SettingsContent({ searchParams }: { searchParams: SearchParams })
         <p className="mt-8 text-muted">No settings have been defined yet.</p>
       ) : null}
 
+      {/*
+        The form is only offered when the settings could be read. A read that
+        failed leaves every field showing its default, and saving that form
+        would replace the admin's own copy with the defaults.
+      */}
+      {settingsResult.error ? (
+        <div className="mt-8">
+          <ErrorState
+            title="The settings could not be loaded"
+            description="Your public copy and settings could not be read, so the form is not shown. Saving it now could replace your copy with the defaults. Please try again."
+            retryHref="/admin/settings"
+          />
+        </div>
+      ) : (
+        <>
       {SETTINGS_SECTIONS.map((section) => (
         <section key={section.title} className="mt-8">
           <h2>{section.title}</h2>
@@ -148,6 +165,8 @@ async function SettingsContent({ searchParams }: { searchParams: SearchParams })
           </div>
         </section>
       ))}
+        </>
+      )}
 
       <section className="mt-10 rounded-surface border border-line bg-surface p-5">
         <h2 className="font-bold">Pilot area rules</h2>

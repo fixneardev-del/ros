@@ -39,6 +39,31 @@ request**. There is no client-side-only guard anywhere in the admin area.
    and 3. Same result.
 5. Sign in as **WT Ada Admin**. Everything opens.
 
+### How it is checked automatically
+
+The five steps above are also an automated test, so the claim does not rest on
+one person remembering to try it. `tests/e2e/admin-access.spec.ts` asserts:
+
+- an anonymous visitor is sent to sign in and no admin content is served;
+- a signed-in customer gets a **403 status**, not a page with the buttons
+  hidden, on every admin page — all sixteen of them;
+- the export route refuses a customer and returns no rows;
+- the export route refuses an anonymous visitor too;
+- the admin account gets the admin area and a working export;
+- the audit trail can be exported, and the export carries who, when, what
+  changed, and the value before and after;
+- an admin session cannot be carried into a different account.
+
+Run it with:
+
+```
+npm run test:e2e -- admin-access
+```
+
+The row level security half of the backstop is covered separately by
+`tests/rls/`, which asserts that a signed-in customer querying the admin
+tables directly gets zero rows.
+
 ### Your own admin account
 
 You need a named account that you control, not a shared one.
@@ -74,6 +99,24 @@ You need a named account that you control, not a shared one.
 4. **Keep a second admin.** If you are the only admin and lose access, you
    need the database password to recover. A second named admin account means
    one of you can always restore the other's role.
+
+5. **If the app cannot reach the database as an admin**, the cause is
+   almost always the service key rather than the role. Several parts of the
+   admin area need the service-role key: reading the public settings,
+   writing the audit trail, recording an export download, and the
+   in-app notification outbox. Without it the app still runs, but those
+   parts quietly do nothing.
+
+   Check that `SUPABASE_SECRET_KEY` is set in Vercel and holds a real
+   `sb_secret_...` value. It must **not** be given a `NEXT_PUBLIC_` prefix:
+   Next.js inlines those into the browser bundle, and a service-role key in
+   the browser can read and change every row. The application only reads
+   `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`; a key stored under
+   any other name is ignored.
+
+   To confirm the service key is working, open `/admin/settings`. The
+   support email field shows the value that is currently in use. An empty
+   field means the settings table could not be read.
 
 ---
 
@@ -271,9 +314,11 @@ Exports live in the tab whose data they are, at the bottom of the list.
 | **All jobs** | Every job, including removed ones | id, title, customer, status, service, district, postcode, number of offers, date posted, removal reason |
 | **All offers** | Every offer, whatever status | id, job, provider, status, price in pence, timeframe, date sent |
 | **Waitlist** | Everyone on the waitlist | email, postcode, district, service wanted, date joined |
+| **This view as CSV** (audit page) | The audit trail, **as filtered on the page** | when, who, action, kind of record, record, details, old value, new value |
 
-**Every download contains the full list, not the filtered or searched view.**
-The screen says so above the button.
+**Every download contains the full list, not the filtered or searched view** —
+except the audit export, which follows the page, so what is downloaded is what
+is on screen. The screen says so above the button.
 
 **Who can download:** only an admin. The check runs on the server for each
 download.
@@ -294,6 +339,19 @@ settings changes, provider approvals, rejections, suspensions and
 reinstatements, profile edits, job removals, offer removals, report
 resolutions, category and pilot area changes, reviews, community moderation
 and every data download.
+
+**It can be searched, narrowed and exported.**
+
+- **Search** over the action, the record and the detail.
+- **Action** — the list is the actions actually present in the trail, each
+  with a written label.
+- **Who** — the person who did it.
+- **Since** — a date to count from.
+- **Paging** — 50 entries a page, with the total on screen.
+- **Export this view as CSV** — the filters carry over, so the download is
+  what is on screen.
+- Each row opens the record it describes, so a trail entry is a route into
+  the thing it is about rather than a description with no way to act.
 
 ---
 

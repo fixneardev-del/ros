@@ -80,7 +80,12 @@ Current state:
 
 - The site is still at the Vercel test address `https://ros-jet.vercel.app`.
   No branded ROS domain is attached.
-- `hello@example.com` and the placeholder sender domain are no longer shown.
+- The public support address is `support@hireros.com`. It is set in
+  `site_settings` (so an admin can change it from **Public copy and
+  settings**) and set again in `SUPPORT_EMAIL` on Vercel, so the address does
+  not depend on the database alone. `hello@example.com` is no longer stored
+  or shown anywhere, and the code refuses to show a placeholder domain even if
+  one is put back by mistake.
 - The footer currently says “Contact the administrator through the site”
   because no agreed `SUPPORT_EMAIL` or `ADMIN_NOTIFICATION_EMAIL` value is
   configured. The app does not create or own a mailbox.

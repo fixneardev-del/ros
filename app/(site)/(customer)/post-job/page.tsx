@@ -38,7 +38,7 @@ async function PostJobContent() {
         <div className={card}>
           <h2>What happens next</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted">
-            <li>Your job appears to matching approved providers.</li>
+            <li>Your job appears to matching providers whose application ROS has reviewed.</li>
             <li>They can send an offer with a message and indicative price.</li>
             <li>You accept one offer. Other offers are declined.</li>
             <li>Contact details are released and you arrange the work.</li>

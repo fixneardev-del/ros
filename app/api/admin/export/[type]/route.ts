@@ -6,18 +6,14 @@ import {
   getAdminProviders,
   getInterestSignups,
 } from "@/lib/data/admin";
-import { recordExportDownload } from "@/lib/data/audit";
+import {
+  auditEntriesToCsvRows,
+  getAuditEntries,
+  recordExportDownload,
+} from "@/lib/data/audit";
+import { toCsv } from "@/lib/csv";
 
 type Params = Promise<{ type: string }>;
-
-function csvCell(value: unknown) {
-  const text = value == null ? "" : String(value);
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
-function toCsv(rows: Array<Array<unknown>>) {
-  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
-}
 
 function csvResponse(filename: string, csv: string) {
   return new NextResponse(csv, {
@@ -29,7 +25,21 @@ function csvResponse(filename: string, csv: string) {
   });
 }
 
-export async function GET(_request: Request, { params }: { params: Params }) {
+/**
+ * A download that could not be read.
+ *
+ * The export used to write the header row and nothing else when a query
+ * failed, which is a file that looks like a complete answer to "there is
+ * nothing here". A failed read is reported as a failure instead.
+ */
+function exportFailed() {
+  return NextResponse.json(
+    { error: "The export could not be read" },
+    { status: 500 },
+  );
+}
+
+export async function GET(request: Request, { params }: { params: Params }) {
   const context = await getSessionContext();
 
   // The check runs on the server for every download, not just for the page
@@ -42,7 +52,8 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   const stamp = new Date().toISOString().slice(0, 10);
 
   if (type === "providers") {
-    const providers = await getAdminProviders();
+    const { data: providers, error } = await getAdminProviders();
+    if (error) return exportFailed();
     const rows: Array<Array<unknown>> = [
       [
         "user_id",
@@ -73,7 +84,8 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   }
 
   if (type === "jobs") {
-    const jobs = await getAdminJobs();
+    const { data: jobs, error } = await getAdminJobs();
+    if (error) return exportFailed();
     const rows: Array<Array<unknown>> = [
       [
         "id",
@@ -105,7 +117,8 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   }
 
   if (type === "offers") {
-    const offers = await getAdminOffers();
+    const { data: offers, error } = await getAdminOffers();
+    if (error) return exportFailed();
     const rows: Array<Array<unknown>> = [
       [
         "id",
@@ -131,7 +144,8 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   }
 
   if (type === "waitlist") {
-    const signups = await getInterestSignups();
+    const { data: signups, error } = await getInterestSignups();
+    if (error) return exportFailed();
     const rows: Array<Array<unknown>> = [
       ["email", "postcode", "district", "service_wanted", "created_at"],
       ...signups.map((signup) => [
@@ -144,6 +158,31 @@ export async function GET(_request: Request, { params }: { params: Params }) {
     ];
     await recordExportDownload(context.user.id, "waitlist", signups.length);
     return csvResponse(`waitlist-${stamp}.csv`, toCsv(rows));
+  }
+
+  // The audit trail itself. It is the export the admin is most likely to
+  // need, because it is the record of what happened and who did it. The
+  // filters on the page are carried over, so what is exported is what is
+  // on screen.
+  if (type === "audit") {
+    const url = new URL(request.url);
+    const search = url.searchParams.get("q") ?? undefined;
+    const action = url.searchParams.get("action") ?? undefined;
+    const actorId = url.searchParams.get("actor") ?? undefined;
+    const since = url.searchParams.get("since") ?? undefined;
+
+    const { data, error } = await getAuditEntries({
+      limit: 10000,
+      filters: { search, action, actorId, since },
+    });
+
+    if (error) {
+      return exportFailed();
+    }
+
+    const rows = auditEntriesToCsvRows(data.entries);
+    await recordExportDownload(context.user.id, "audit", data.entries.length);
+    return csvResponse(`audit-history-${stamp}.csv`, toCsv(rows));
   }
 
   return NextResponse.json({ error: "Unknown export type" }, { status: 404 });

@@ -101,6 +101,76 @@ Architecture decisions that should not be re-litigated without a reason. Product
 - **The provider dashboard shows provider functionality only, and only approved providers can switch.** The provider-side “Find help” switch was removed from the header and mobile menu, so an approved provider returns to the customer side from `/account`, where the switch is already limited to approved accounts. The customer dashboard keeps the “Provide services” switch for an approved provider, while a plain customer sees only the “Offer your services” application invitation and an applicant sees the status link. The applicant-only “My jobs” entry was removed from the provider navigation for the same reason: a pending, rejected or suspended applicant is a customer and reaches the customer dashboard from `/account`, not from the provider chrome.
 - **Sign-in lands on the role's dashboard, and honours a requested page only when the account can open it.** `landingPath` in `lib/next-path.ts` sends an admin to `/admin`, an approved provider to their saved dashboard (`/provide` by default) and everyone else to `/jobs`. `signInDestination` then applies the safe `next` value: an admin always returns to `/admin`, a customer without a provider application stays on `/jobs` except for `/provide/apply` (the intent step), and an applicant or approved provider may continue to `/provide`. This fixed the provider onboarding path: following "Offer your services" while signed out carried `next=/provide/apply` through registration, but sign-in dropped it and left the new applicant on the customer dashboard. The plain-customer dashboard entry is now labelled "Offer your services" as well; "Provide services" is only the switch an approved provider already has.
 
+## Client review round — December 2026
+
+Ten points came back from the client. These are the decisions taken to answer
+them, and they are recorded here so the reasoning is not lost.
+
+- **A failed read is not an empty result.** The data helpers used to return an
+  empty array or a zero count whenever a query failed, so a broken database
+  looked exactly like "there is nothing here". An admin was told "No users
+  yet" on a database that was down, and a customer was told "No reviews yet"
+  on a page whose reviews simply could not be read. Every read now returns a
+  `LoadResult` (`lib/data/load-state.ts`): the data it managed to read, and the
+  error that stopped it. Pages show a failed state instead of an empty one.
+  `data` stays non-null so callers that do not care about the difference are
+  unchanged.
+- **"Verified" was a claim ROS cannot make.** Nothing was verified: no
+  qualification checked, no insurance confirmed, no identity checked. The
+  landing page said "Verified local providers" while the FAQ on the same page
+  said "We do not guarantee qualifications, insurance, or checks". Every
+  "Verified" is now "Reviewed by ROS" or "Application reviewed", and
+  `lib/provider-approval.ts` holds the sentences that explain the difference
+  between what ROS did and what the provider declared.
+- **The customer dashboard holds customer actions only.** "Offer your services"
+  sat in the customer navigation beside "Jobs I've posted" and "Find help",
+  which made a call to action look like one of the customer's own jobs. It is
+  gone from the navigation and lives on `/account` as "Want to offer services?
+  Apply as a provider". The public site keeps it, because there it is what
+  the page is for.
+- **The header names the view.** An account that could use both dashboards
+  showed one set of links or the other with nothing saying which. The header
+  now carries a badge — Customer view, Provider view, Admin — and the switch
+  goes **both ways**: "Switch to Find help" from the provider view, "Switch to
+  Provide services" from the customer view, in the header, in the phone menu
+  and on `/account`. The switch used to land a customer on `/search` while
+  sign-in lands them on `/jobs`; it lands on `/jobs` now.
+- **A review prompt is answered by its author.** The dashboards decided "have
+  I reviewed this job?" from the reviews the account had *received*, so the
+  prompt stayed on screen forever after the review had been given.
+  `getReviewsByReviewer` asks the right question.
+- **The admin overview separates "open now" from a period.** "Open now" is
+  not a time window; it is the current state. It is a scope of its own beside
+  "Last 7 days", "Last 30 days" and "Since launch", and the page says which
+  it is showing. Counts carry their percentage, items carry their age, overdue
+  items carry a flag, and every row opens the record it is about.
+- **The audit trail is searchable, pageable and exportable.** It had a hard
+  limit of 200 rows with no indication that there was more, no filters, no
+  pagination, no export and no way to reach the record an entry described.
+  It now has all four, the action labels cover every action the application
+  writes, and the export carries the same words as the page.
+- **The support address is a real mailbox or it is not shown.** The stored
+  setting was `hello@example.com`. The code already refused to show a
+  placeholder, and now the environment fallback is filtered the same way, so
+  a placeholder cannot reappear through a platform setting. The stored value
+  is `support@hireros.com`, set by `npm run hosted:support-email`.
+- **A service-role key must never carry a `NEXT_PUBLIC_` prefix.** Next.js
+  inlines those into the browser bundle, and a service-role key in the browser
+  can read and change every row. The application reads `SUPABASE_SECRET_KEY`
+  or `SUPABASE_SERVICE_ROLE_KEY` only; a key under any other name is ignored,
+  and several parts of the app then quietly do nothing — the settings read,
+  the audit write, the export log, the notification outbox.
+- **The FAQ has a page of its own.** It existed as a section on the home page
+  that nothing on the site linked to, so the only way to read those questions
+  was to know they were there. `/faq` exists, the footer links it, and both
+  pages read the same list from `lib/faq.ts`. The client's own wording, when
+  it arrives, changes in that one file.
+- **Grid and flex children must be allowed to shrink.** A grid child defaults
+  to `min-width: auto`, so a wide table inside one pushed the whole page
+  sideways and the reader got a horizontal scrollbar on a phone that came and
+  went between pages. `.dash .grid > *` and friends now allow the shrink, so
+  the table's own scroll container does its job.
+
 ## Dependencies cut from the approved spec
 
 Three packages named in the approved spec are not installed. None of them is imported anywhere in the code, so each was dead weight and, in one case, carried advisories.

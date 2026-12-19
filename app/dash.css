@@ -618,6 +618,20 @@ a.dash-kpi:hover {
   height: 14px;
 }
 
+/* Grid and flex children must be allowed to shrink --------------------- */
+
+/* A grid or flex child defaults to `min-width: auto`, which refuses to
+   shrink below the width of what it holds. A wide table inside one of them
+   then pushes the whole page sideways, and the reader gets a horizontal
+   scrollbar on a phone that appears and disappears as they move between
+   pages. Letting the child shrink lets the table's own scroll container do
+   its job, which is where a wide table belongs. */
+.dash .grid > *,
+.dash .flex > *,
+.dash .flex-col > * {
+  min-width: 0;
+}
+
 /* Filter pills --------------------------------------------------------- */
 
 .dash-pills {
@@ -661,7 +675,11 @@ a.dash-kpi:hover {
   color: var(--color-primary);
 }
 
-.dash-pills a[aria-current="page"] {
+/* The active pill. `aria-current="page"` marks the current page in a nav;
+   `aria-current="true"` marks the current choice in a filter, and both mean
+   the same thing here: this is the one that is selected. */
+.dash-pills a[aria-current="page"],
+.dash-pills a[aria-current="true"] {
   background: var(--color-ink);
   color: #ffffff;
 }

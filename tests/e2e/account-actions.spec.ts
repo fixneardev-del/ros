@@ -165,8 +165,10 @@ test.describe("customer jobs", () => {
         })
         .toBe(editedTitle);
 
-      // Closing it asks for confirmation and records the close.
+      // Closing it asks for confirmation and records the close. The close
+      // form sits inside a disclosure, so it is opened first.
       page.once("dialog", (dialog) => dialog.accept());
+      await page.locator("summary").filter({ hasText: "Close job" }).click();
       await page.getByRole("button", { name: "Close job" }).click();
 
       await expect.poll(async () => {

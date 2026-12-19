@@ -59,7 +59,11 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
             <p>{context.user.email}</p>
           </div>
           <span className="dash-chip">
-            {role === "admin" ? "Admin" : role === "provider" ? "Provider" : "Customer"}
+            {role === "admin"
+              ? "Admin view"
+              : role === "provider"
+                ? "Provider view"
+                : "Customer view"}
           </span>
         </section>
 
@@ -150,7 +154,7 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
 
       <aside className="space-y-4">
         <div className="rounded-surface border border-line bg-surface p-5">
-          <h2>Your dashboard</h2>
+          <h2>Your dashboards</h2>
           <p className="mt-1 text-sm text-muted">
             {role === "admin"
               ? "You have full access to the administration area."
@@ -158,6 +162,22 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
                 ? "Manage your provider profile and offers from one place."
                 : "Post jobs, review offers and manage your account here."}
           </p>
+
+          {/* Which view this account is looking at, said plainly. An account
+              that can use both dashboards was showing one set of links or
+              the other, and the only way to tell which was to guess from
+              the links. */}
+          <p className="mt-4 rounded-control border border-line bg-slate-100 p-3 text-sm">
+            <span className="font-bold text-foreground">You are viewing: </span>
+            <span className="text-muted">
+              {role === "admin"
+                ? "the admin area"
+                : role === "provider"
+                  ? "the provider dashboard"
+                  : "the customer dashboard"}
+            </span>
+          </p>
+
           <div className="mt-4 flex flex-col gap-3 text-sm">
             {canUseCustomer ? (
               <Link
@@ -202,7 +222,7 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
                 href="/provide/apply"
                 className="font-bold text-primary underline underline-offset-4"
               >
-                Offer your services
+                Want to offer services? Apply as a provider
               </Link>
             ) : null}
             {hasApplication ? (
@@ -214,15 +234,16 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
             {canSwitch ? (
               <>
                 <p className="-mt-1 text-xs text-muted">
-                  Both dashboards are available. Use the switch below to change
-                  views.
+                  Both dashboards are available to this account. The switch
+                  changes which one you are looking at, and it stays that way
+                  when you sign back in.
                 </p>
                 <form action={switchDashboard}>
                   <input type="hidden" name="dashboard" value={switchTarget} />
                   <Button type="submit" variant="secondary">
                     {switchTarget === "provider"
-                      ? "Switch to Provide services"
-                      : "Switch to Find help"}
+                      ? "Switch to the provider dashboard"
+                      : "Switch to the customer dashboard"}
                   </Button>
                 </form>
               </>

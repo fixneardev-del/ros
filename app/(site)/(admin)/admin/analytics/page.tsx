@@ -7,6 +7,7 @@ import { getAnalyticsSummary } from "@/lib/data/admin";
 import { formatDate } from "@/lib/format";
 import { isAnalyticsEnabled } from "@/lib/analytics-server";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { DataState } from "@/components/dash/data-state";
 
 export const metadata: Metadata = { title: "Admin analytics" };
 
@@ -41,10 +42,14 @@ const events = Object.keys(eventConfig) as Array<keyof typeof eventConfig>;
 
 async function AnalyticsContent() {
   await requireAdmin();
-  const [summary, enabled] = await Promise.all([
+  const [analyticsResult, enabled] = await Promise.all([
     getAnalyticsSummary(30),
     isAnalyticsEnabled(),
   ]);
+
+  // A failed read is not the same as a window with no events. The error is
+  // carried through to the page so it can say which one it is.
+  const { data: summary, error: analyticsError } = analyticsResult;
 
   const max = Math.max(0, ...events.map((event) => summary.totals[event] ?? 0));
   const topEvent = events.reduce(
@@ -55,6 +60,12 @@ async function AnalyticsContent() {
   const topCount = summary.totals[topEvent] ?? 0;
 
   return (
+    <DataState
+      error={analyticsError}
+      title="Analytics could not be loaded"
+      description="The figures below are missing because the database could not be read. Nothing here has been counted as zero."
+      retryHref="/admin/analytics"
+    >
     <div>
       <div>
         <p className="dash-kicker">Admin</p>
@@ -250,6 +261,7 @@ async function AnalyticsContent() {
         )}
       </section>
     </div>
+    </DataState>
   );
 }
 

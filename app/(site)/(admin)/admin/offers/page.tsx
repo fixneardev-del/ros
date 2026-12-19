@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/mend/status-badge";
 import { Button } from "@/components/ui/button";
 import { removeOffer } from "@/lib/actions/admin";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { DataState } from "@/components/dash/data-state";
 import { ExportLink } from "@/components/dash/export-menu";
 import { SearchBox } from "@/components/dash/search-box";
 import { normaliseQuery } from "@/lib/search";
@@ -20,7 +21,7 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   await requireAdmin();
   const query = normaliseQuery(params.q);
-  const offers = await getAdminOffers(query);
+  const { data: offers, error: offersError } = await getAdminOffers(query);
 
   return (
     <div>
@@ -47,87 +48,94 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
       {params.ok ? <DashAlert tone="success">{params.ok}</DashAlert> : null}
       {params.error ? <DashAlert tone="danger">{params.error}</DashAlert> : null}
 
-      {offers.length > 0 ? (
-        <div className="mt-6 space-y-4">
-          {offers.map((offer) => (
-            <article
-              key={offer.id}
-              className="rounded-surface border border-line bg-surface p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2>
-                    {offer.provider_profiles?.display_name ?? "Unknown provider"}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    {offer.job_requests ? (
-                      <Link
-                        href={`/jobs/${offer.job_requests.id}`}
-                        className="font-bold text-primary underline underline-offset-4"
-                      >
-                        {offer.job_requests.title}
-                      </Link>
-                    ) : (
-                      "Job unavailable"
-                    )}{" "}
-                    · {formatDate(offer.created_at)}
-                  </p>
+      <DataState
+        error={offersError}
+        title="Offers could not be loaded"
+        description="The offer list could not be read from the database. Nothing here has been counted as empty."
+        retryHref="/admin/offers"
+      >
+        {offers.length > 0 ? (
+          <div className="mt-6 space-y-4">
+            {offers.map((offer) => (
+              <article
+                key={offer.id}
+                className="rounded-surface border border-line bg-surface p-5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2>
+                      {offer.provider_profiles?.display_name ?? "Unknown provider"}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted">
+                      {offer.job_requests ? (
+                        <Link
+                          href={`/jobs/${offer.job_requests.id}`}
+                          className="font-bold text-primary underline underline-offset-4"
+                        >
+                          {offer.job_requests.title}
+                        </Link>
+                      ) : (
+                        "Job unavailable"
+                      )}{" "}
+                      · {formatDate(offer.created_at)}
+                    </p>
+                  </div>
+                  <StatusBadge kind="offer" status={offer.status} />
                 </div>
-                <StatusBadge kind="offer" status={offer.status} />
-              </div>
 
-              <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                <span>
-                  <strong>Price:</strong>{" "}
-                  {formatPrice(offer.indicative_price_pence)}
-                </span>
-                <span>
-                  <strong>Timeframe:</strong>{" "}
-                  {offer.estimated_timeframe || "Not stated"}
-                </span>
-              </div>
-              <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted">
-                {offer.message}
-              </p>
+                <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                  <span>
+                    <strong>Price:</strong>{" "}
+                    {formatPrice(offer.indicative_price_pence)}
+                  </span>
+                  <span>
+                    <strong>Timeframe:</strong>{" "}
+                    {offer.estimated_timeframe || "Not stated"}
+                  </span>
+                </div>
+                <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted">
+                  {offer.message}
+                </p>
 
-              {offer.status !== "withdrawn" ? (
-                <details className="mt-4">
-                  <summary className="cursor-pointer text-sm font-bold text-danger-fg">
-                    Remove this offer
-                  </summary>
-                  <form action={removeOffer} className="mt-3 max-w-xl space-y-3">
-                    <input type="hidden" name="id" value={offer.id} />
-                    <label
-                      htmlFor={`remove-offer-${offer.id}`}
-                      className="block text-sm font-bold"
-                    >
-                      Reason
-                    </label>
-                    <textarea
-                      id={`remove-offer-${offer.id}`}
-                      name="reason"
-                      rows={2}
-                      minLength={10}
-                      maxLength={500}
-                      required
-                      className="block w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                    />
-                    <Button type="submit" variant="destructive">
-                      Withdraw offer
-                    </Button>
-                  </form>
-                </details>
-              ) : null}
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-8 rounded-surface border border-line bg-surface p-5 text-muted">
-          {query
-            ? `No offers match “${query}”.`
-            : "No offers have been sent yet."}
-        </p>
-      )}
+                {offer.status !== "withdrawn" ? (
+                  <details className="mt-4">
+                    <summary className="cursor-pointer text-sm font-bold text-danger-fg">
+                      Remove this offer
+                    </summary>
+                    <form action={removeOffer} className="mt-3 max-w-xl space-y-3">
+                      <input type="hidden" name="id" value={offer.id} />
+                      <label
+                        htmlFor={`remove-offer-${offer.id}`}
+                        className="block text-sm font-bold"
+                      >
+                        Reason
+                      </label>
+                      <textarea
+                        id={`remove-offer-${offer.id}`}
+                        name="reason"
+                        rows={2}
+                        minLength={10}
+                        maxLength={500}
+                        required
+                        className="block w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      />
+                      <Button type="submit" variant="destructive">
+                        Withdraw offer
+                      </Button>
+                    </form>
+                  </details>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-8 rounded-surface border border-line bg-surface p-5 text-muted">
+            {query
+              ? `No offers match “${query}”.`
+              : "No offers have been sent yet."}
+          </p>
+        )}
+      </DataState>
 
       <section className="mt-8">
         <h2>Export offers</h2>

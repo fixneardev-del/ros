@@ -10,6 +10,7 @@ import { EditOfferForm } from "@/components/forms/offer-forms";
 import { withdrawOffer } from "@/lib/actions/offers";
 import { ButtonLink } from "@/components/ui/button";
 import { SearchBox } from "@/components/dash/search-box";
+import { DataState } from "@/components/dash/data-state";
 import { matchesQuery, normaliseQuery } from "@/lib/search";
 
 export const metadata: Metadata = { title: "My offers" };
@@ -19,7 +20,9 @@ type SearchParams = Promise<{ q?: string }>;
 async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const context = await requireApprovedProvider();
-  const offers = await getProviderOffers(context.user.id);
+  const { data: offers, error: offersError } = await getProviderOffers(
+    context.user.id,
+  );
   const query = normaliseQuery(params.q);
 
   // The status counts describe every offer, so they are built from the full
@@ -69,95 +72,104 @@ async function OffersContent({ searchParams }: { searchParams: SearchParams }) {
         </div>
       </div>
 
-      <div className="dash-kpi-grid dash-kpi-grid-4 mt-6">
-        {[
-          { key: "submitted", label: "Submitted", tone: "orange" as const, meta: "Waiting for a reply" },
-          { key: "accepted", label: "Accepted", tone: "green" as const, meta: "Customer accepted" },
-          { key: "declined", label: "Declined", tone: "blue" as const, meta: "Not selected" },
-          { key: "withdrawn", label: "Withdrawn", tone: "blue" as const, meta: "You withdrew" },
-        ].map((item) => (
-          <div key={item.key} className={`dash-kpi dash-kpi-${item.tone}`}>
-            <div className="dash-kpi-top">
-              <span className="dash-kpi-label">{item.label}</span>
-            </div>
-            <p className="dash-kpi-value">{counts[item.key] ?? 0}</p>
-            <span className="dash-kpi-meta">{item.meta}</span>
-          </div>
-        ))}
-      </div>
-
-      {visible.length > 0 ? (
-        <div className="mt-6 space-y-6">
-          {visible.map((offer) => (
-            <div key={offer.id}>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <Link
-                  href={`/jobs/${offer.job_id}`}
-                  className="font-bold text-primary underline underline-offset-4"
-                >
-                  {offer.job_requests?.title ?? "Job"}
-                </Link>
-                {offer.job_requests ? (
-                  <span className="text-sm text-muted">
-                    {offer.job_requests.postcode_district}
-                    {offer.job_requests.service_categories
-                      ? ` · ${offer.job_requests.service_categories.name}`
-                      : ""}
-                  </span>
-                ) : null}
+      <DataState
+        error={offersError}
+        title="Your offers could not be loaded"
+        description="This page could not read the offers you have sent, so the counts and lists below are missing. Nothing here has been counted as zero."
+        retryHref="/provide/offers"
+      >
+        <div className="dash-kpi-grid dash-kpi-grid-4 mt-6">
+          {[
+            { key: "submitted", label: "Submitted", tone: "orange" as const, meta: "Waiting for a reply" },
+            { key: "accepted", label: "Accepted", tone: "green" as const, meta: "Customer accepted" },
+            { key: "declined", label: "Declined", tone: "blue" as const, meta: "Not selected" },
+            { key: "withdrawn", label: "Withdrawn", tone: "blue" as const, meta: "You withdrew" },
+          ].map((item) => (
+            <div key={item.key} className={`dash-kpi dash-kpi-${item.tone}`}>
+              <div className="dash-kpi-top">
+                <span className="dash-kpi-label">{item.label}</span>
               </div>
-              <OfferCard
-                offer={offer}
-                title="Your offer"
-                actions={
-                  offer.status === "submitted" ? (
-                    <ActionForm
-                      action={withdrawOffer}
-                      fields={{ id: offer.id }}
-                      label="Withdraw offer"
-                      variant="destructive"
-                      confirmMessage="Withdraw this offer? You cannot send another offer for this job."
-                      successMessage="Offer withdrawn."
-                    />
-                  ) : offer.status === "accepted" ? (
-                    <Link
-                      href={`/jobs/${offer.job_id}`}
-                      className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
-                    >
-                      Open job / leave review
-                    </Link>
-                  ) : null
-                }
-              />
-              {offer.status === "submitted" ? (
-                <details className="mt-2 rounded-surface border border-line bg-surface p-5">
-                  <summary className="cursor-pointer font-bold text-primary">
-                    Edit this offer
-                  </summary>
-                  <div className="mt-5">
-                    <EditOfferForm offer={offer} />
-                  </div>
-                </details>
-              ) : null}
+              <p className="dash-kpi-value">{counts[item.key] ?? 0}</p>
+              <span className="dash-kpi-meta">{item.meta}</span>
             </div>
           ))}
         </div>
-      ) : query ? (
-        <div className="mt-6 rounded-surface border border-line bg-surface p-5">
-          <EmptyState
-            title="No offers match your search"
-            description={`Nothing in your offers matches “${query}”. Try a different word, or clear the search.`}
-          />
-        </div>
-      ) : (
-        <div className="mt-6 rounded-surface border border-line bg-surface p-5">
-          <EmptyState
-            title="No offers sent yet"
-            description="When you send an offer for a matching job, it will appear here with its status."
-            action={<ButtonLink href="/provide/jobs">Find work</ButtonLink>}
-          />
-        </div>
-      )}
+
+        {visible.length > 0 ? (
+          <div className="mt-6 space-y-6">
+            {visible.map((offer) => (
+              <div key={offer.id}>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <Link
+                    href={`/jobs/${offer.job_id}`}
+                    className="font-bold text-primary underline underline-offset-4"
+                  >
+                    {offer.job_requests?.title ?? "Job"}
+                  </Link>
+                  {offer.job_requests ? (
+                    <span className="text-sm text-muted">
+                      {offer.job_requests.postcode_district}
+                      {offer.job_requests.service_categories
+                        ? ` · ${offer.job_requests.service_categories.name}`
+                        : ""}
+                    </span>
+                  ) : null}
+                </div>
+                <OfferCard
+                  offer={offer}
+                  title="Your offer"
+                  actions={
+                    offer.status === "submitted" ? (
+                      <ActionForm
+                        action={withdrawOffer}
+                        fields={{ id: offer.id }}
+                        label="Withdraw offer"
+                        variant="destructive"
+                        confirmMessage="Withdraw this offer? You cannot send another offer for this job."
+                        successMessage="Offer withdrawn."
+                      />
+                    ) : offer.status === "accepted" ? (
+                      <Link
+                        href={`/jobs/${offer.job_id}`}
+                        className="inline-flex min-h-10 items-center rounded-control border border-primary px-4 text-sm font-bold text-primary hover:bg-info-bg"
+                      >
+                        {offer.job_requests?.completed_at
+                          ? "Open job / leave review"
+                          : "Open job"}
+                      </Link>
+                    ) : null
+                  }
+                />
+                {offer.status === "submitted" ? (
+                  <details className="mt-2 rounded-surface border border-line bg-surface p-5">
+                    <summary className="cursor-pointer font-bold text-primary">
+                      Edit this offer
+                    </summary>
+                    <div className="mt-5">
+                      <EditOfferForm offer={offer} />
+                    </div>
+                  </details>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : query ? (
+          <div className="mt-6 rounded-surface border border-line bg-surface p-5">
+            <EmptyState
+              title="No offers match your search"
+              description={`Nothing in your offers matches “${query}”. Try a different word, or clear the search.`}
+            />
+          </div>
+        ) : (
+          <div className="mt-6 rounded-surface border border-line bg-surface p-5">
+            <EmptyState
+              title="No offers sent yet"
+              description="When you send an offer for a matching job, it will appear here with its status."
+              action={<ButtonLink href="/provide/jobs">Find work</ButtonLink>}
+            />
+          </div>
+        )}
+      </DataState>
     </div>
   );
 }

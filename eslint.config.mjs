@@ -18,6 +18,10 @@ const eslintConfig = defineConfig([
     "test-results/**",
     // Generated agent skill assets are not application source.
     ".agents/**",
+    // Agent scratch folders and the reference site kept for design
+    // comparison are not application source either.
+    "new layout/**",
+    ".*/**",
   ]),
 ]);
 

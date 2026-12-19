@@ -516,7 +516,7 @@ test.describe("admin overview and filters", () => {
         expect.arrayContaining([
           "Pending providers",
           "Approved providers",
-          "Open jobs",
+          "Jobs taking offers",
           "Closed jobs",
           "Offers",
           "Open reports",

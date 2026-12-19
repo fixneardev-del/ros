@@ -8,6 +8,7 @@ import { getCategories } from "@/lib/data/categories";
 import { getDistricts } from "@/lib/data/locations";
 import { getProviderById } from "@/lib/data/providers";
 import {
+  getReviewsByReviewer,
   getReviewsForUser,
   getReviewSummaryForUser,
 } from "@/lib/data/reviews";
@@ -25,6 +26,8 @@ import {
 } from "@/components/forms/provider-forms";
 import { deleteProviderPhoto } from "@/lib/actions/provider";
 import { ButtonLink } from "@/components/ui/button";
+import { DataState, ErrorState } from "@/components/dash/data-state";
+import { APPROVAL_MEANING } from "@/lib/provider-approval";
 
 export const metadata: Metadata = { title: "Provider dashboard" };
 
@@ -49,7 +52,19 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
   const params = await searchParams;
   const context = await requireProvider();
 
-  const provider = await getProviderById(context.user.id);
+  const providerResult = await getProviderById(context.user.id);
+
+  if (providerResult.error) {
+    return (
+      <ErrorState
+        title="Your provider profile could not be loaded"
+        description="This page could not read your provider profile. Nothing has been counted as missing — try again in a moment."
+        retryHref="/provide"
+      />
+    );
+  }
+
+  const provider = providerResult.data;
 
   if (!provider) {
     // The account exists but has never applied to offer services. This is a
@@ -68,26 +83,31 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
         <div className="mt-6 rounded-surface border border-line bg-surface p-5">
           <p className="font-bold">Why we ask you to apply</p>
           <p className="mt-1 text-sm text-muted">
-            A customer is trusting you with their home, so every provider is
-            checked before they can send an offer. It also keeps the
+            A customer is trusting you with their home, so every application is
+            reviewed before a provider can send an offer. It also keeps the
             marketplace honest for the people who are already approved.
           </p>
+          <p className="mt-3 text-sm text-muted">{APPROVAL_MEANING}</p>
         </div>
       </div>
     );
   }
 
-  const [categories, districts, currentCategoryIds, offers] = await Promise.all([
-    getCategories(),
-    getDistricts(),
-    getProviderServices(context.user.id),
-    getProviderOffers(context.user.id),
-  ]);
+  const [categories, districts, currentCategoryResult, offersResult, reviewsResult, summaryResult, myReviewsResult] =
+    await Promise.all([
+      getCategories(),
+      getDistricts(),
+      getProviderServices(context.user.id),
+      getProviderOffers(context.user.id),
+      getReviewsForUser(context.user.id),
+      getReviewSummaryForUser(context.user.id),
+      getReviewsByReviewer(context.user.id),
+    ]);
 
-  const [reviews, reviewSummary] = await Promise.all([
-    getReviewsForUser(context.user.id),
-    getReviewSummaryForUser(context.user.id),
-  ]);
+  const currentCategoryIds = currentCategoryResult.data;
+  const offers = offersResult.data;
+  const reviews = reviewsResult.data;
+  const reviewSummary = summaryResult.data;
 
   // The turnaround is public copy the admin controls, and it is the same
   // number the review queue uses to flag overdue applications.
@@ -106,12 +126,17 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
   const completed = offers.filter((o) => o.job_requests?.completed_at).length;
 
   // A provider can review the customer once the job they were accepted for is
-  // marked complete. The prompt only shows for jobs that have no review yet.
+  // marked complete. The prompt only shows for jobs that have no review from
+  // this provider yet — so it has to be the reviews this provider has
+  // written that are checked, not the reviews this provider has received.
+  const reviewedJobIds = new Set(
+    myReviewsResult.data.map((review) => review.job_id),
+  );
   const reviewableJobs = offers.filter(
     (offer) =>
       offer.status === "accepted" &&
       offer.job_requests?.completed_at &&
-      !reviews.some((review) => review.job_id === offer.job_requests?.id),
+      !reviewedJobIds.has(offer.job_requests?.id),
   );
 
   const stats = [
@@ -202,25 +227,32 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
 
       {provider.status === "approved" ? (
         <>
-      <div className="dash-kpi-grid dash-kpi-grid-3 mt-6">
-        {stats.map((stat) => (
-          <Link
-            key={stat.label}
-            href={stat.href}
-            className={`dash-kpi dash-kpi-${stat.tone}`}
-            style={{ textDecoration: "none" }}
-          >
-            <div className="dash-kpi-top">
-              <span className="dash-kpi-label">{stat.label}</span>
-              <span className="dash-kpi-icon">
-                <stat.Icon aria-hidden />
-              </span>
-            </div>
-            <p className="dash-kpi-value">{stat.value}</p>
-            <span className="dash-kpi-meta">{stat.meta}</span>
-          </Link>
-        ))}
-      </div>
+      <DataState
+        error={offersResult.error}
+        title="Your offers could not be loaded"
+        description="The counts below are missing because the offers could not be read. Nothing here has been counted as zero."
+        retryHref="/provide"
+      >
+        <div className="dash-kpi-grid dash-kpi-grid-3 mt-6">
+          {stats.map((stat) => (
+            <Link
+              key={stat.label}
+              href={stat.href}
+              className={`dash-kpi dash-kpi-${stat.tone}`}
+              style={{ textDecoration: "none" }}
+            >
+              <div className="dash-kpi-top">
+                <span className="dash-kpi-label">{stat.label}</span>
+                <span className="dash-kpi-icon">
+                  <stat.Icon aria-hidden />
+                </span>
+              </div>
+              <p className="dash-kpi-value">{stat.value}</p>
+              <span className="dash-kpi-meta">{stat.meta}</span>
+            </Link>
+          ))}
+        </div>
+      </DataState>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className={`${card}`}>
@@ -242,7 +274,9 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
             </Link>
           </div>
 
-          {reviewableJobs.length > 0 ? (
+          {reviewableJobs.length > 0 &&
+          !offersResult.error &&
+          !myReviewsResult.error ? (
             <div className="mt-5 border-t border-line pt-4">
               <p className="font-bold">Leave a review</p>
               <p className="mt-1 text-sm text-muted">
@@ -264,6 +298,13 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
                   </Link>
                 ))}
               </div>
+              {reviewableJobs.length > 3 ? (
+                <p className="mt-3 text-sm text-muted">
+                  {reviewableJobs.length - 3} more completed job
+                  {reviewableJobs.length - 3 === 1 ? "" : "s"} are waiting for a
+                  review from you.
+                </p>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -285,7 +326,9 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="text-muted">Completed jobs</span>
-              <span className="font-bold">{completed}</span>
+              <span className="font-bold">
+                {offersResult.error ? "—" : completed}
+              </span>
             </div>
           </div>
         </div>
@@ -302,12 +345,26 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
               or provider type may send your profile back for review.
             </p>
             <div className="mt-5">
-              <ProviderProfileForm
-                provider={provider}
-                categories={categories}
-                districts={districts}
-                currentCategoryIds={currentCategoryIds}
-              />
+              {/*
+                The form starts from the services the provider already has.
+                If that read failed, the form would start with nothing ticked,
+                and saving it would remove the services they had. The form is
+                withheld until the services can be read.
+              */}
+              {currentCategoryResult.error ? (
+                <ErrorState
+                  title="Your services could not be loaded"
+                  description="Your saved services could not be read, so the form is not shown. Saving it now could remove the services you already have."
+                  retryHref="/provide"
+                />
+              ) : (
+                <ProviderProfileForm
+                  provider={provider}
+                  categories={categories}
+                  districts={districts}
+                  currentCategoryIds={currentCategoryIds}
+                />
+              )}
             </div>
           </section>
 
@@ -399,12 +456,27 @@ async function ProvideContent({ searchParams }: { searchParams: SearchParams }) 
 
           <div className={card}>
             <h2>Your reviews</h2>
-            <div className="mt-3">
-              <ReviewScore summary={reviewSummary} subject="provider" />
-            </div>
-            <div className="mt-4">
-              <ReviewList reviews={reviews} />
-            </div>
+            <DataState
+              error={reviewsResult.error ?? summaryResult.error}
+              title="Your reviews could not be loaded"
+              description="The reviews on this profile could not be read, so this panel is empty for a reason other than there being no reviews."
+              retryHref="/provide"
+            >
+              <div className="mt-3">
+                <ReviewScore
+                  summary={reviewSummary}
+                  subject="provider"
+                  emptyText="No one has reviewed you yet. A customer and the provider they hired can each leave a review after a job is completed."
+                />
+              </div>
+              <div className="mt-4">
+                <ReviewList
+                  reviews={reviews}
+                  totalCount={reviewSummary.count}
+                  emptyText="You have not received any written reviews yet. A review appears here after a job is completed and the customer leaves one."
+                />
+              </div>
+            </DataState>
           </div>
 
           <div className={`${card} text-sm`}>

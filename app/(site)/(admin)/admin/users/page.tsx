@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { suspendUser, unsuspendUser } from "@/lib/actions/admin";
 import { DashAlert } from "@/components/dash/dash-alert";
+import { DataState } from "@/components/dash/data-state";
 import { SearchBox } from "@/components/dash/search-box";
 import { matchesQuery, normaliseQuery } from "@/lib/search";
 
@@ -18,7 +19,7 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   await requireAdmin();
   const query = normaliseQuery(params.q);
-  const users = await getAdminUsers();
+  const { data: users, error: usersError } = await getAdminUsers();
   const emails = await getUserEmails(users.map((user) => user.id));
 
   // The email lives in `auth.users`, which the browser client cannot read, so
@@ -56,64 +57,71 @@ async function UsersContent({ searchParams }: { searchParams: SearchParams }) {
       {params.ok ? <DashAlert tone="success">{params.ok}</DashAlert> : null}
       {params.error ? <DashAlert tone="danger">{params.error}</DashAlert> : null}
 
-      {visible.length > 0 ? (
-        <div className="mt-6 space-y-3">
-          {visible.map((user) => (
-          <article
-            key={user.id}
-            className="rounded-surface border border-line bg-surface p-5"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2>{user.full_name}</h2>
-                <p className="mt-1 text-sm text-muted">
-                  {emails.get(user.id) ?? "Email unavailable"} · joined{" "}
-                  {formatDate(user.created_at)}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                <span
-                  className={
-                    user.role === "admin"
-                      ? "rounded-full bg-info-bg px-3 py-1 text-info-fg"
-                      : "rounded-full bg-slate-100 px-3 py-1 text-slate-600"
-                  }
-                >
-                  {user.role === "admin" ? "Admin" : "Customer"}
-                </span>
-                <span
-                  className={
-                    user.is_suspended
-                      ? "rounded-full bg-danger-bg px-3 py-1 text-danger-fg"
-                      : "rounded-full bg-success-bg px-3 py-1 text-success-fg"
-                  }
-                >
-                  {user.is_suspended ? "Suspended" : "Active"}
-                </span>
-              </div>
-            </div>
-
-            <form
-              action={user.is_suspended ? unsuspendUser : suspendUser}
-              className="mt-4"
+      <DataState
+        error={usersError}
+        title="Users could not be loaded"
+        description="The user list could not be read from the database. Nothing here has been counted as empty."
+        retryHref="/admin/users"
+      >
+        {visible.length > 0 ? (
+          <div className="mt-6 space-y-3">
+            {visible.map((user) => (
+            <article
+              key={user.id}
+              className="rounded-surface border border-line bg-surface p-5"
             >
-              <input type="hidden" name="id" value={user.id} />
-              <Button
-                type="submit"
-                variant={user.is_suspended ? "secondary" : "destructive"}
-                className="min-h-10 px-4 text-sm"
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2>{user.full_name}</h2>
+                  <p className="mt-1 text-sm text-muted">
+                    {emails.get(user.id) ?? "Email unavailable"} · joined{" "}
+                    {formatDate(user.created_at)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                  <span
+                    className={
+                      user.role === "admin"
+                        ? "rounded-full bg-info-bg px-3 py-1 text-info-fg"
+                        : "rounded-full bg-slate-100 px-3 py-1 text-slate-600"
+                    }
+                  >
+                    {user.role === "admin" ? "Admin" : "Customer"}
+                  </span>
+                  <span
+                    className={
+                      user.is_suspended
+                        ? "rounded-full bg-danger-bg px-3 py-1 text-danger-fg"
+                        : "rounded-full bg-success-bg px-3 py-1 text-success-fg"
+                    }
+                  >
+                    {user.is_suspended ? "Suspended" : "Active"}
+                  </span>
+                </div>
+              </div>
+
+              <form
+                action={user.is_suspended ? unsuspendUser : suspendUser}
+                className="mt-4"
               >
-                {user.is_suspended ? "Reinstate account" : "Suspend account"}
-              </Button>
-            </form>
-          </article>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-8 rounded-surface border border-line bg-surface p-5 text-muted">
-          {query ? `No users match “${query}”.` : "No users yet."}
-        </p>
-      )}
+                <input type="hidden" name="id" value={user.id} />
+                <Button
+                  type="submit"
+                  variant={user.is_suspended ? "secondary" : "destructive"}
+                  className="min-h-10 px-4 text-sm"
+                >
+                  {user.is_suspended ? "Reinstate account" : "Suspend account"}
+                </Button>
+              </form>
+            </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-8 rounded-surface border border-line bg-surface p-5 text-muted">
+            {query ? `No users match “${query}”.` : "No users yet."}
+          </p>
+        )}
+      </DataState>
     </div>
   );
 }

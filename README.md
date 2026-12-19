@@ -90,6 +90,25 @@ ALLOW_DEMO_ACCOUNTS=1 npm run hosted:accounts -- --yes
 ALLOW_DEMO_ACCOUNTS=1 scripts/hosted-setup.sh <database-password> --with-demo-accounts
 ```
 
+### The public support address
+
+The address customers are told to write to is a `site_settings` value, and the
+admin area can change it — but only by an admin, and the change then has to be
+made in the browser. The script does the same thing from the command line, so
+the address can be set once during setup and changed again later:
+
+```bash
+npm run hosted:support-email -- support@hireros.com --yes
+```
+
+The script refuses a placeholder address, because `hello@example.com` is not a
+monitored inbox. It reads `.env.local` first and then `.env`, matching
+Next.js's precedence; when `.env.local` holds the local stack URL, set
+`ROS_ENV_FILE=.env` to use the hosted credentials instead.
+
+Set the same value as `SUPPORT_EMAIL` in Vercel, so the address does not
+depend on the database alone.
+
 ## RLS tests
 
 The access rules live in Postgres, so the suite is plain SQL in `tests/rls/`. It runs every file in one transaction and rolls back, so the database is left untouched.
@@ -116,6 +135,8 @@ The suite covers profile creation, role and suspension protection, provider appl
 | `npm run test:coverage` | Unit tests with branch coverage |
 | `npm run test:rls` | RLS suite in `tests/rls/` (needs a database) |
 | `npm run test:e2e` | Playwright tests |
+| `npm run hosted:accounts` | Create or refresh the demo accounts on the hosted project |
+| `npm run hosted:support-email` | Set the public support address on the hosted project |
 
 ## Architecture
 

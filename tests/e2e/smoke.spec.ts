@@ -84,12 +84,33 @@ test.describe("public pages", () => {
     ["Privacy notice", "/privacy"],
     ["Terms of use", "/terms"],
     ["Cookie notice", "/cookies"],
+    ["Frequently asked questions", "/faq"],
   ] as const) {
     test(`${heading} renders`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: heading })).toBeVisible();
     });
   }
+
+  test("the FAQ is reachable from the footer", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await footer
+      .getByRole("link", { name: "Frequently asked questions" })
+      .click();
+    await expect(page).toHaveURL(/\/faq$/);
+    await expect(
+      page.getByRole("heading", { name: "Frequently asked questions" }),
+    ).toBeVisible();
+  });
+
+  test("the FAQ answers what approval means", async ({ page }) => {
+    await page.goto("/faq");
+    await page.getByRole("button", { name: /What does .approved. mean\?/ }).click();
+    await expect(
+      page.getByText(/It is not a check on qualifications, insurance or identity/),
+    ).toBeVisible();
+  });
 
   test("legal pages are marked as pilot copy", async ({ page }) => {
     await page.goto("/privacy");

@@ -2,6 +2,7 @@ import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { failedWith, loaded, type LoadResult } from "@/lib/data/load-state";
 import type {
   NotificationPreference,
   NotificationRow,
@@ -97,8 +98,11 @@ export const getUnreadNotificationCount = cache(
   },
 );
 
-export async function getNotifications(userId: string, limit = 50) {
-  if (!isSupabaseConfigured()) return [];
+export async function getNotifications(
+  userId: string,
+  limit = 50,
+): Promise<LoadResult<NotificationRow[]>> {
+  if (!isSupabaseConfigured()) return loaded([]);
 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
@@ -108,8 +112,16 @@ export async function getNotifications(userId: string, limit = 50) {
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (error) return [];
-  return (data ?? []) as NotificationRow[];
+  if (error) {
+    return failedWith(
+      "notifications",
+      error,
+      "Your notifications could not be loaded. Please try again.",
+      [],
+    );
+  }
+
+  return loaded((data ?? []) as NotificationRow[]);
 }
 
 export async function getNotificationPreferences(userId: string) {

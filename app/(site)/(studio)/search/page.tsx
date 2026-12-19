@@ -19,6 +19,7 @@ import { ProviderCard } from "@/components/mend/provider-card";
 import { EmptyState, PilotNotice, StitchLine } from "@/components/mend/tag";
 import { WaitlistForm } from "@/components/forms/waitlist-form";
 import { ButtonLink } from "@/components/ui/button";
+import { DataState } from "@/components/dash/data-state";
 import { normaliseQuery } from "@/lib/search";
 
 export const metadata: Metadata = {
@@ -175,19 +176,30 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const children = await getCategoryAndChildren(category.id);
-  const matched = (await searchProviders(
+  const {
+    data: matchedData,
+    error: providersError,
+  } = await searchProviders(
     category.id,
     children?.ids.filter((id) => id !== category.id) ?? [],
     postcodeCheck.district ?? "",
     query,
-  )) as unknown as SearchProvider[];
+  );
+  const matched = matchedData as unknown as SearchProvider[];
 
   // The results are ordered by the review score, so the best reviewed
   // provider in the area is the first one a customer reads.
-  const ratings = await getProviderRatingSummaries(
+  const {
+    data: ratings,
+    error: ratingsError,
+  } = await getProviderRatingSummaries(
     matched.map((provider) => provider.user_id),
   );
   const providers = rankProviders(matched, ratings);
+
+  // A failed read is not an empty result, so the count is only shown when
+  // both the search and the ratings were read successfully.
+  const searchError = providersError ?? ratingsError;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
@@ -221,11 +233,15 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
             <h2 className="s-section-title">
               {category.name} in {postcodeCheck.district}
             </h2>
-            <p className="mt-1 text-muted" aria-live="polite">
-              {providers.length}{" "}
-              {providers.length === 1 ? "approved provider" : "approved providers"}
-              {query ? ` matching “${query}”` : ""}
-            </p>
+            {searchError ? null : (
+              <p className="mt-1 text-muted" aria-live="polite">
+                {providers.length}{" "}
+                {providers.length === 1
+                  ? "provider whose application ROS has reviewed"
+                  : "providers whose application ROS has reviewed"}
+                {query ? ` matching “${query}”` : ""}
+              </p>
+            )}
           </div>
           <ButtonLink href="/post-job" variant="secondary">
             Post a job instead
@@ -233,45 +249,52 @@ async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
         </div>
         <StitchLine className="mt-4 w-24" />
 
-        {providers.length > 0 ? (
-          <>
-            <p className="mt-4 flex items-start gap-2 text-sm text-muted">
-              <Star className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-              {RANKING_EXPLANATION}
-            </p>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              {providers.map((provider) => (
-                <ProviderCard
-                  key={provider.user_id}
-                  provider={provider}
-                  categoryName={category.name}
-                  rating={ratings.get(provider.user_id)}
-                />
-              ))}
-            </div>
-          </>
-        ) : (
-          <EmptyState
-            title={
-              query
-                ? "No providers match that keyword"
-                : "No approved providers here yet"
-            }
-            description={
-              query
-                ? `No approved ${category.name.toLowerCase()} providers in ${postcodeCheck.district} match “${query}”. Try a different word, or search again without a keyword.`
-                : `We are still growing in ${postcodeCheck.district}. Post a job so local providers can find you, or check another service.`
-            }
-            action={
-              <div className="flex flex-wrap justify-center gap-3">
-                <ButtonLink href="/post-job">Post a job</ButtonLink>
-                <ButtonLink href="/provide/apply" variant="secondary">
-                  Offer your services
-                </ButtonLink>
+        <DataState
+          error={searchError}
+          title="Providers could not be loaded"
+          description="The providers for this search could not be read, so nothing here has been counted as empty."
+          retryHref="/search"
+        >
+          {providers.length > 0 ? (
+            <>
+              <p className="mt-4 flex items-start gap-2 text-sm text-muted">
+                <Star className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                {RANKING_EXPLANATION}
+              </p>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                {providers.map((provider) => (
+                  <ProviderCard
+                    key={provider.user_id}
+                    provider={provider}
+                    categoryName={category.name}
+                    rating={ratings.get(provider.user_id)}
+                  />
+                ))}
               </div>
-            }
-          />
-        )}
+            </>
+          ) : (
+            <EmptyState
+              title={
+                query
+                  ? "No providers match that keyword"
+                  : "No approved providers here yet"
+              }
+              description={
+                query
+                  ? `No approved ${category.name.toLowerCase()} providers in ${postcodeCheck.district} match “${query}”. Try a different word, or search again without a keyword.`
+                  : `We are still growing in ${postcodeCheck.district}. Post a job so local providers can find you, or check another service.`
+              }
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  <ButtonLink href="/post-job">Post a job</ButtonLink>
+                  <ButtonLink href="/provide/apply" variant="secondary">
+                    Offer your services
+                  </ButtonLink>
+                </div>
+              }
+            />
+          )}
+        </DataState>
       </div>
     </div>
   );

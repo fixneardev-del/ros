@@ -20,6 +20,7 @@ import { HowItWorks } from "@/components/landing/how-it-works";
 import { RosFaq } from "@/components/landing/ros-faq";
 import { TrustpilotCard } from "@/components/landing/trustpilot";
 import MagicBento from "@/components/ui/magic-bento";
+import { faqs } from "@/lib/faq";
 
 const trustpilotUrl = process.env.NEXT_PUBLIC_TRUSTPILOT_URL ?? "https://uk.trustpilot.com/";
 const trustpilotScore = process.env.NEXT_PUBLIC_TRUSTPILOT_SCORE;
@@ -32,7 +33,7 @@ const trustPoints = [
   {
     Icon: BadgeCheck,
     title: "Providers are approved before they can send offers",
-    body: "Every provider applies with their details, services and areas. An admin reviews the application first.",
+    body: "Every provider applies with their details, services and areas. An admin reviews the application first. Qualifications, insurance and identity are the provider’s own declaration, and ROS does not verify them.",
   },
   {
     Icon: Star,
@@ -69,23 +70,12 @@ const problems = [
 
 
 const promises = [
-  { icon: ShieldCheck, label: "Providers checked before approval" },
+  { icon: ShieldCheck, label: "Applications reviewed before approval" },
   { icon: MapPin, label: "Local-first: Glasgow’s West End postcodes" },
   { icon: MessageSquare, label: "Clear offers in one dashboard" },
   { icon: BadgeCheck, label: "Reviews & complaints when needed" },
 ];
 
-
-const faqs = [
-  { q: "What is Repairs & Other Services (ROS)?", a: "ROS is a local service for Glasgow’s West End that helps residents post home jobs and receive offers from approved local providers. It’s built to make finding trusted help simpler and more transparent." },
-  { q: "Is it free to post a job?", a: "Yes. Customers can post jobs for free and compare offers from local providers before choosing who to hire." },
-  { q: "How are providers reviewed?", a: "Providers apply with their details, services, and areas. An admin reviews applications before a provider is approved to send offers on matching jobs. We do not guarantee qualifications, insurance, or checks unless a profile says so." },
-  { q: "Which areas do you cover?", a: "The pilot covers Glasgow’s West End and selected nearby areas. We work by postcode district and will expand after the pilot." },
-  { q: "What happens after I post a job?", a: "Your job appears to approved providers who match your category and area. They can send an offer. You review offers in your dashboard and choose the right provider." },
-  { q: "Can I leave a review or make a complaint?", a: "Yes. After a job is completed, you can leave a review from the job page. If something went wrong, you can make a complaint from your dashboard or the job page and our team will follow up." },
-  { q: "Do I need an account?", a: "You can browse the site as a guest. Find local help, read provider profiles and join the conversation in the community all work without an account. You’ll need one to post a job, send an offer, message through the platform, or manage your dashboard." },
-  { q: "How do I become a provider?", a: "Create an account and complete the provider application with your services, areas, and details. Once approved, you can browse matching jobs and send offers." },
-];
 
 function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -140,7 +130,7 @@ function JobCardMock() {
             {[
               { icon: MapPin, value: "G12 · West End" },
               { icon: Clock3, value: "This week" },
-              { icon: MessageSquare, value: "Clear offers from approved providers" },
+              { icon: MessageSquare, value: "Clear offers from providers ROS has reviewed" },
             ].map(({ icon: Icon, value }) => (
               <div key={value} className="flex items-center gap-1.5 text-[8px] text-[#565b58]">
                 <Icon className="h-2.5 w-2.5 text-[#22524c]" />
@@ -239,7 +229,7 @@ export default function LandingPage() {
                     </span>
                     <span className="min-w-0">
                       <b className="block text-[12px] leading-tight font-bold text-[#1c1e1d]">Offer received</b>
-                      <small className="block truncate text-[10px] leading-tight text-[#565b58]">Verified provider · West End postcodes</small>
+                      <small className="block truncate text-[10px] leading-tight text-[#565b58]">Application reviewed · West End postcodes</small>
                     </span>
                   </div>
                 </div>
@@ -280,7 +270,7 @@ export default function LandingPage() {
         <div className="wrap flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[12px] font-medium text-[#565b58]">
           <span className="inline-flex items-center gap-1.5">
             <span className="grid h-5 w-5 place-items-center rounded-md bg-[#22524c] text-[#fffcf7]"><ShieldCheck className="h-3 w-3" /></span>
-            <b className="font-extrabold text-[#1c1e1d]">ROS</b> <span>Verified local providers</span>
+            <b className="font-extrabold text-[#1c1e1d]">ROS</b> <span>Reviews every provider application</span>
           </span>
           <span className="text-[#cfcaba]" aria-hidden="true">|</span>
           <span className="inline-flex items-center gap-2">
@@ -331,7 +321,7 @@ export default function LandingPage() {
               One place to post, compare, and <span className="mark">choose with confidence</span>
             </h2>
             <p className="mx-auto mt-4 max-w-[620px] text-[15.5px] leading-relaxed text-[#565b58] md:text-[16.5px]">
-              ROS puts your job, local offers, and messages in one place. Post once, hear from approved providers, and pick the right person for the work.
+              ROS puts your job, local offers, and messages in one place. Post once, hear from providers ROS has reviewed, and pick the right person for the work.
             </p>
           </div>
 
@@ -399,7 +389,7 @@ export default function LandingPage() {
               </div>
               <div className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]"><BadgeCheck className="h-2.5 w-2.5" /> Approved</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#dcf4f1] px-2 py-1 text-[8px] font-bold text-[#22524c]"><BadgeCheck className="h-2.5 w-2.5" /> Application reviewed</span>
                   <span className="text-[9px] text-[#565b58]">West End postcodes</span>
                 </div>
                 <div className="mt-3 space-y-2 text-[10px] text-[#565b58]">
@@ -459,7 +449,7 @@ export default function LandingPage() {
                   <div key={o.name} className={`flex items-center justify-between rounded-xl border px-3 py-2.5 ${o.pick ? "border-[#8ddbd2] bg-[#f3fbfa]" : "border-[#e7e0d5] bg-white"}`}>
                     <div className="flex items-center gap-2.5">
                       <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4efe6] text-[9px] font-bold text-[#22524c]">{o.name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
-                      <div><p className="text-[10px] font-bold">{o.name}</p><p className="text-[8px] text-[#565b58]">{o.trade} · Verified</p></div>
+                      <div><p className="text-[10px] font-bold">{o.name}</p><p className="text-[8px] text-[#565b58]">{o.trade} · Application reviewed</p></div>
                     </div>
                     <div className="text-right">
                       <p className="text-[11px] font-extrabold text-[#1c1e1d]">{o.price}</p>
@@ -621,17 +611,17 @@ export default function LandingPage() {
                   rowSpan: 2,
                 },
                 {
-                  label: "Verified",
-                  title: "Verified local providers",
-                  description: "Providers apply and are reviewed before they can send offers, so customers start from a safer place.",
+                  label: "Reviewed",
+                  title: "Every application is reviewed",
+                  description: "ROS reads each application before a provider can send offers. Qualifications, insurance and identity are the provider’s own declaration, and ROS does not verify them.",
                   icon: <BadgeCheck className="h-4 w-4" />,
                   content: (
                     <div className="flex h-full flex-col justify-between">
                       <div className="flex items-center justify-between gap-4">
                         <div>
-                          <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><BadgeCheck className="h-4 w-4" /> Verified</div>
-                          <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Verified local providers</h3>
-                          <p className="mt-2 max-w-[320px] text-[14px] leading-relaxed text-[#565b58]">Providers apply and are reviewed before they can send offers, so customers start from a safer place.</p>
+                          <div className="flex items-center gap-2 text-[#22524c] text-[12px] font-semibold"><BadgeCheck className="h-4 w-4" /> Reviewed</div>
+                          <h3 className="mt-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-[#1c1e1d]">Every application is reviewed</h3>
+                          <p className="mt-2 max-w-[320px] text-[14px] leading-relaxed text-[#565b58]">ROS reads each application before a provider can send offers. Qualifications, insurance and identity are the provider’s own declaration, and ROS does not verify them.</p>
                         </div>
                         <svg viewBox="0 0 120 120" className="hidden sm:block h-28 w-28 shrink-0" aria-hidden="true">
                           <circle cx="60" cy="60" r="52" fill="#dcf4f1"/>
@@ -799,6 +789,7 @@ export default function LandingPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/post-job" className="btn btn-primary">Post a job</Link>
                 <Link href="/contact" className="btn btn-link">Contact us</Link>
+                <Link href="/faq" className="btn btn-link">Read all the questions</Link>
               </div>
             </div>
             <div>

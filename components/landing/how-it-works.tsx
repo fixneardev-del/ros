@@ -22,7 +22,7 @@ const customerSteps: Step[] = [
   },
   {
     pill: "Step 2",
-    title: "Get offers from approved providers",
+    title: "Get offers from providers ROS has reviewed",
     body: "Approved local providers see jobs that match their services and area. They send clear offers you can compare.",
     kind: "offers",
   },
@@ -89,7 +89,7 @@ function StepVisual({ kind }: { kind: Step["kind"] }) {
             <div key={name} className="flex items-center justify-between gap-3 rounded-xl border border-[#e7e0d5] bg-white px-3 py-2.5">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dcf4f1] text-[9px] font-bold text-[#22524c]">{name.split(" ").map(w=>w[0]).slice(0,2).join("")}</span>
-                <div><p className="text-[10px] font-bold">{name}</p><p className="text-[8px] text-[#565b58]">Verified · West End postcodes</p></div>
+                <div><p className="text-[10px] font-bold">{name}</p><p className="text-[8px] text-[#565b58]">Application reviewed · West End postcodes</p></div>
               </div>
               <span className="text-[10px] font-bold text-[#22524c]">{["£45","£50","£48"][i]}</span>
             </div>

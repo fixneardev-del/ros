@@ -18,6 +18,13 @@ import { PilotNotice, StitchLine } from "@/components/mend/tag";
 import { ReviewList, ReviewScore } from "@/components/mend/review-list";
 import { ReportForm } from "@/components/forms/report-form";
 import { ButtonLink } from "@/components/ui/button";
+import { DataState, ErrorState } from "@/components/dash/data-state";
+import { formatDate } from "@/lib/format";
+import {
+  APPROVAL_MEANING,
+  DECLARATION_MEANING,
+  REVIEWED_BADGE,
+} from "@/lib/provider-approval";
 
 type Params = Promise<{ id: string }>;
 
@@ -40,10 +47,25 @@ function ProfileSkeleton() {
 
 async function ProviderProfileContent({ params }: { params: Params }) {
   const { id } = await params;
-  const [provider, context] = await Promise.all([
+  const [providerResult, context] = await Promise.all([
     getProviderById(id),
     getSessionContext(),
   ]);
+
+  // A failed read is not a missing profile. Saying "not found" when the
+  // database was briefly unreachable sent people looking for a page that
+  // was there all along.
+  if (providerResult.error) {
+    return (
+      <ErrorState
+        title="This provider profile could not be loaded"
+        description="The profile could not be read just now. Please try again."
+        retryHref={`/providers/${id}`}
+      />
+    );
+  }
+
+  const provider = providerResult.data;
 
   if (!provider) notFound();
 
@@ -61,10 +83,13 @@ async function ProviderProfileContent({ params }: { params: Params }) {
     .map((service) => service.service_categories)
     .filter((service): service is NonNullable<typeof service> => Boolean(service));
 
-  const [reviews, reviewSummary] = await Promise.all([
+  const [reviewsResult, summaryResult] = await Promise.all([
     getReviewsForUser(provider.user_id),
     getReviewSummaryForUser(provider.user_id),
   ]);
+
+  const reviews = reviewsResult.data;
+  const reviewSummary = summaryResult.data;
 
   // The independence wording is public copy the admin controls.
   const independenceNotice =
@@ -100,7 +125,7 @@ async function ProviderProfileContent({ params }: { params: Params }) {
               {provider.status === "approved" ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1 text-sm font-bold text-success-fg">
                   <BadgeCheck className="size-4" aria-hidden />
-                  Profile reviewed by ROS
+                  {REVIEWED_BADGE}
                 </span>
               ) : (
                 <StatusBadge kind="provider" status={provider.status} />
@@ -190,10 +215,17 @@ async function ProviderProfileContent({ params }: { params: Params }) {
         <section className="mt-8">
           <h2 className="text-2xl font-bold">Reviews</h2>
           <div className="mt-3 panel">
-            <ReviewScore summary={reviewSummary} subject="provider" />
-            <div className="mt-4">
-              <ReviewList reviews={reviews} />
-            </div>
+            <DataState
+              error={reviewsResult.error ?? summaryResult.error}
+              title="The reviews could not be loaded"
+              description="These reviews could not be read, so this panel is empty for a reason other than there being no reviews."
+              retryHref={`/providers/${id}`}
+            >
+              <ReviewScore summary={reviewSummary} subject="provider" />
+              <div className="mt-4">
+                <ReviewList reviews={reviews} totalCount={reviewSummary.count} />
+              </div>
+            </DataState>
           </div>
         </section>
 
@@ -218,12 +250,7 @@ async function ProviderProfileContent({ params }: { params: Params }) {
 
         <div className="panel">
           <h2 className="text-lg font-bold">What ROS checked</h2>
-          <p className="mt-1 text-sm text-muted">
-            ROS reviews a provider&apos;s application before their profile goes
-            live. That review covers whether the profile is complete and
-            suitable to publish. It is not a check on qualifications,
-            insurance or references.
-          </p>
+          <p className="mt-1 text-sm text-muted">{APPROVAL_MEANING}</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li className="flex items-start gap-2">
               <Check
@@ -253,6 +280,30 @@ async function ProviderProfileContent({ params }: { params: Params }) {
               <span>Services and pilot areas listed</span>
             </li>
           </ul>
+
+          {/* Two different things, kept apart: what ROS did, and what the
+              provider said. The declaration is the provider's own word and
+              ROS does not check it, so it is labelled as a declaration. */}
+          <dl className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
+            <div>
+              <dt className="font-bold text-foreground">Reviewed by ROS</dt>
+              <dd className="text-muted">
+                {provider.reviewed_at
+                  ? `Application reviewed on ${formatDate(provider.reviewed_at)}.`
+                  : "Not reviewed yet."}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold text-foreground">Declared by the provider</dt>
+              <dd className="text-muted">
+                {provider.declaration_accepted_at
+                  ? `The provider confirmed these details on ${formatDate(provider.declaration_accepted_at)}.`
+                  : "No declaration has been recorded."}{" "}
+                {DECLARATION_MEANING}
+              </dd>
+            </div>
+          </dl>
+
           {services.some((service) => service.requires_extra_checks) ? (
             <p className="mt-3 text-xs text-muted">
               Extra evidence was requested for categories marked as needing
@@ -262,9 +313,8 @@ async function ProviderProfileContent({ params }: { params: Params }) {
         </div>
 
         <PilotNotice>
-          {independenceNotice} Everything a provider tells ROS about their
-          qualifications, insurance or checks is their own declaration. ROS
-          does not verify it. Agree the work, price and timing directly.
+          {independenceNotice} {DECLARATION_MEANING} Agree the work, price and
+          timing directly.
         </PilotNotice>
 
         <div className="panel">

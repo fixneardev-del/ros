@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "test:rls": "node tests/rls/run.mjs",
     "test:e2e": "playwright test",
-    "hosted:accounts": "node scripts/hosted-accounts.mjs"
+    "hosted:accounts": "node scripts/hosted-accounts.mjs",
+    "hosted:support-email": "node scripts/set-support-email.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

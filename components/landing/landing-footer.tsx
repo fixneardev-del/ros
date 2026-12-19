@@ -54,6 +54,9 @@ export function LandingFooter({ supportEmail }: { supportEmail: string }) {
               <li>
                 <Link href="/cookies">Cookie notice</Link>
               </li>
+              <li>
+                <Link href="/faq">Frequently asked questions</Link>
+              </li>
             </ul>
           </div>
 

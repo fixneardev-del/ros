@@ -76,7 +76,10 @@ test.describe("acceptance matrix", () => {
         name: "Furniture repair and refurbishment in G12",
       }),
     ).toBeVisible();
-    await expect(page.getByText(/^\d+ approved providers?/)).toBeVisible();
+    await expect(
+      page.getByText(/^\d+ providers? whose application ROS has reviewed/),
+    ).toBeVisible();
+
     await expect(page.getByRole("heading", { name: "Petra Mends" })).toBeVisible();
   });
 
@@ -197,11 +200,11 @@ test.describe("acceptance matrix", () => {
       page.getByText("Provider application: approved"),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Switch to Find help" }).click();
-    await expect(page).toHaveURL(/\/search$/);
+    await page.getByRole("button", { name: "Switch to the customer dashboard" }).click();
+    await expect(page).toHaveURL(/\/jobs$/);
 
     await page.goto("/account");
-    await page.getByRole("button", { name: "Switch to Provide services" }).click();
+    await page.getByRole("button", { name: "Switch to the provider dashboard" }).click();
     await expect(page).toHaveURL(/\/provide$/);
 
     const { data: profile, error } = await adminClient()
@@ -215,16 +218,23 @@ test.describe("acceptance matrix", () => {
     await context.close();
   });
 
-  test("T05c customer dashboard links to the provider application", async ({
+  test("T05c the account page links to the provider application", async ({
     browser,
   }) => {
     const context = await browser.newContext({ storageState: customerState });
     const page = await context.newPage();
 
+    // The customer navigation holds customer actions only, so the call to
+    // offer services lives on the account page rather than beside the
+    // customer's own jobs.
     await page.goto("/jobs");
-
     const nav = page.getByRole("navigation", { name: "Dashboard" });
-    const link = nav.getByRole("link", { name: "Offer your services" });
+    await expect(
+      nav.getByRole("link", { name: "Offer your services" }),
+    ).toHaveCount(0);
+
+    await page.goto("/account");
+    const link = page.getByRole("link", { name: /Want to offer services/i });
     await expect(link).toHaveAttribute("href", "/provide/apply");
 
     await link.click();
@@ -249,7 +259,7 @@ test.describe("acceptance matrix", () => {
       dashboardCard.getByRole("link", { name: "Provider dashboard" }),
     ).toBeVisible();
     await expect(
-      dashboardCard.getByRole("button", { name: /Switch to (Find help|Provide services)/ }),
+      dashboardCard.getByRole("button", { name: /Switch to the (customer|provider) dashboard/ }),
     ).toBeVisible();
 
     await context.close();

@@ -55,6 +55,14 @@ function resolveVariant(
 
 /**
  * The navigation for each dashboard, in the landing page's style.
+ *
+ * The customer navigation holds customer things only. A provider
+ * application is not one of them: an account that has never applied is
+ * invited to apply from the account page, an applicant sees where the
+ * application stands there, and an approved provider switches to the
+ * provider dashboard instead. Putting "Offer your services" in the middle
+ * of the customer navigation made a provider call to action look like
+ * one of the customer's own jobs.
  */
 function navFor(
   variant: "customer" | "provider" | "admin",
@@ -100,25 +108,6 @@ function navFor(
         label: "Find help",
         Icon: <Search className="h-4 w-4" />,
       },
-      // The provider entry depends on where the account is: an account that
-      // has never applied is invited to apply, an applicant can see where
-      // the application stands, and an approved provider has the switch to
-      // the provider dashboard instead.
-      ...(!options.canSwitch
-        ? [
-            options.hasProviderApplication
-              ? {
-                  href: "/provide",
-                  label: "Provider application",
-                  Icon: <Wrench className="h-4 w-4" />,
-                }
-              : {
-                  href: "/provide/apply",
-                  label: "Offer your services",
-                  Icon: <Wrench className="h-4 w-4" />,
-                },
-          ]
-        : []),
     ];
   }
 
@@ -170,14 +159,33 @@ async function Header({ variant }: { variant: DashVariant }) {
 
   const canSwitch = canSwitchDashboard(context);
   const canUseProvider = canUseProviderDashboard(context);
-  const hasApplication = hasProviderApplication(context);
   const nav = navFor(resolved, {
     canSwitch,
     canUseProviderDashboard: canUseProvider,
-    hasProviderApplication: hasApplication,
+    hasProviderApplication: hasProviderApplication(context),
   });
 
-  const showSwitchToProvider = canSwitch && resolved === "customer";
+  /**
+   * Which view is on screen, said out loud.
+   *
+   * An account that can use both dashboards was showing one set of links or
+   * the other with nothing on screen saying which. The badge beside the
+   * brand names the view, so "which am I looking at" is answered before
+   * the reader has to guess from the links.
+   */
+  const viewLabel =
+    resolved === "admin"
+      ? "Admin"
+      : resolved === "provider"
+        ? "Provider view"
+        : "Customer view";
+
+  // The switch goes both ways. It used to appear only in the customer view,
+  // so leaving the provider side meant finding the account page first.
+  const switchTarget = resolved === "provider" ? "customer" : "provider";
+  const switchLabel =
+    switchTarget === "provider" ? "Switch to Provide services" : "Switch to Find help";
+  const showSwitch = canSwitch && resolved !== "admin";
 
   const actions = (
     <>
@@ -188,23 +196,23 @@ async function Header({ variant }: { variant: DashVariant }) {
       ) : null}
 
       {resolved === "customer" ? (
-        <>
-          <Link href="/post-job" className="l-btn l-btn-sm">
-            <Plus className="h-4 w-4" aria-hidden />
-            Post a job
-          </Link>
-          {/* An approved provider is a customer too. The customer dashboard
-              is where they switch into the provider view; the provider
-              dashboard keeps provider links only. */}
-          {showSwitchToProvider ? (
-            <form action={switchDashboard}>
-              <input type="hidden" name="dashboard" value="provider" />
-              <button type="submit" className="l-btn l-btn-sm">
-                Provide services
-              </button>
-            </form>
-          ) : null}
-        </>
+        <Link href="/post-job" className="l-btn l-btn-sm">
+          <Plus className="h-4 w-4" aria-hidden />
+          Post a job
+        </Link>
+      ) : null}
+
+      {/* An approved provider is a customer too, so both sides can reach the
+          other. The button names the destination, because "Provide
+          services" on its own read like a call to action rather than a
+          switch. */}
+      {showSwitch ? (
+        <form action={switchDashboard}>
+          <input type="hidden" name="dashboard" value={switchTarget} />
+          <button type="submit" className="l-btn l-btn-sm">
+            {switchLabel}
+          </button>
+        </form>
       ) : null}
 
       {resolved === "admin" ? null : (
@@ -267,13 +275,13 @@ async function Header({ variant }: { variant: DashVariant }) {
         </Link>
       )}
 
-      {/* The provider dashboard keeps provider links only, so the mobile menu
-          offers the same switch as the header row. The way back to the
-          customer side is on /account. */}
-      {showSwitchToProvider ? (
+      {/* The phone menu carries the same switch as the header row, so the
+          way between the two views is always one tap away and never two
+          taps and a page. */}
+      {showSwitch ? (
         <form action={switchDashboard}>
-          <input type="hidden" name="dashboard" value="provider" />
-          <button type="submit">Provide services</button>
+          <input type="hidden" name="dashboard" value={switchTarget} />
+          <button type="submit">{switchLabel}</button>
         </form>
       ) : null}
     </>
@@ -283,7 +291,7 @@ async function Header({ variant }: { variant: DashVariant }) {
     <LandingHeader
       user={context.user}
       isProvider={Boolean(context.providerProfile)}
-      badge={resolved === "admin" ? "Admin" : undefined}
+      badge={viewLabel}
       nav={resolved === "admin" ? null : <DashNavLinks links={nav} />}
       navLabel="Dashboard"
       actions={actions}

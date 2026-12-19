@@ -209,7 +209,7 @@ test.describe("the customer dashboard", () => {
     // accepted, and the provider's email is now visible.
     await expect(
       page.getByRole("heading", {
-        name: "You can now contact each other directly",
+        name: "Accepted offer contact details",
       }),
     ).toBeVisible();
     await expect(
@@ -229,7 +229,7 @@ test.describe("the customer dashboard", () => {
     await providerPage.goto(`/jobs/${jobId}`);
     await expect(
       providerPage.getByRole("heading", {
-        name: "You can now contact each other directly",
+        name: "Accepted offer contact details",
       }),
     ).toBeVisible();
     await expect(
@@ -437,7 +437,10 @@ test.describe("search", () => {
     await page.goto("/search?service=furniture-repair&postcode=G12%208QQ");
 
     await expect(page.getByLabel("Provider name or keyword")).toBeVisible();
-    await expect(page.getByText(/^\d+ approved provider/)).toBeVisible();
+    await expect(
+      page.getByText(/^\d+ providers? whose application ROS has reviewed/),
+    ).toBeVisible();
+
 
     await page
       .getByLabel("Provider name or keyword")
@@ -554,15 +557,24 @@ test.describe("profiles and posting a job", () => {
       ).toBeVisible();
       // A plain customer is invited to apply, but cannot switch into the
       // provider dashboard until they have applied and the admin approves.
+      // The invitation is on the account page, not in the customer
+      // navigation: a call to offer services is not one of the customer's
+      // own actions, so it does not sit beside them as if it were.
       await expect(
         dashboardNav.getByRole("link", { name: "Offer your services" }),
-      ).toBeVisible();
+      ).toHaveCount(0);
       await expect(
-        dashboardNav.getByRole("button", { name: "Provide services" }),
+        dashboardNav.getByRole("button", { name: "Switch to Provide services" }),
       ).toHaveCount(0);
       await expect(
         dashboardNav.getByRole("link", { name: "Matching jobs" }),
       ).toHaveCount(0);
+
+      // The invitation is still there, on the account page.
+      await page.goto("/account");
+      await expect(
+        page.getByRole("link", { name: /Want to offer services/i }),
+      ).toBeVisible();
 
       await page.goto("/post-job");
 
@@ -691,7 +703,8 @@ test.describe("profiles and posting a job", () => {
       await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 
       // An applicant is a customer until they are approved. Their dashboard
-      // shows the customer navigation with the application, not a dead link.
+      // shows the customer navigation, and the account page shows where the
+      // application stands.
       await expect(page).toHaveURL(/\/jobs$/);
       const customerNav = page.getByRole("navigation", {
         name: "Dashboard",
@@ -699,13 +712,13 @@ test.describe("profiles and posting a job", () => {
       });
       await expect(
         customerNav.getByRole("link", { name: "Provider application" }),
-      ).toBeVisible();
+      ).toHaveCount(0);
       await expect(
         customerNav.getByRole("link", { name: "Matching jobs" }),
       ).toHaveCount(0);
 
       // The application page opens and shows where the application stands.
-      await customerNav.getByRole("link", { name: "Provider application" }).click();
+      await page.goto("/provide");
       await expect(page).toHaveURL(/\/provide$/);
       await expect(
         page.getByText("We have your application and an admin is checking it."),

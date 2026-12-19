@@ -21,6 +21,7 @@ import type { NotificationRow } from "@/lib/types";
 import { EmptyState } from "@/components/mend/tag";
 import { NotificationPreferencesForm } from "@/components/forms/notification-forms";
 import { markAllRead, markRead } from "@/lib/actions/notifications";
+import { DataState } from "@/components/dash/data-state";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -105,11 +106,12 @@ function NotificationItem({ notification }: { notification: NotificationRow }) {
 
 async function NotificationsContent() {
   const context = await requireUser("/account/notifications");
-  const [notifications, preferences, unread] = await Promise.all([
+  const [notificationsResult, preferences, unread] = await Promise.all([
     getNotifications(context.user.id),
     getNotificationPreferences(context.user.id),
     getUnreadNotificationCount(context.user.id),
   ]);
+  const notifications = notificationsResult.data;
 
   return (
     <div>
@@ -149,21 +151,28 @@ async function NotificationsContent() {
             Your notifications
           </h2>
 
-          {notifications.length === 0 ? (
-            <EmptyState
-              title="No notifications yet"
-              description="When a provider sends an offer, or a job changes, you will see it here."
-            />
-          ) : (
-            <ul className="space-y-3">
-              {notifications.map((notification) => (
-                <NotificationItem
-                  key={notification.id}
-                  notification={notification}
-                />
-              ))}
-            </ul>
-          )}
+          <DataState
+            error={notificationsResult.error}
+            title="Your notifications could not be loaded"
+            description="This page could not read your notifications, so the list below is missing. Nothing here has been counted as empty."
+            retryHref="/account/notifications"
+          >
+            {notifications.length === 0 ? (
+              <EmptyState
+                title="No notifications yet"
+                description="When a provider sends an offer, or a job changes, you will see it here."
+              />
+            ) : (
+              <ul className="space-y-3">
+                {notifications.map((notification) => (
+                  <NotificationItem
+                    key={notification.id}
+                    notification={notification}
+                  />
+                ))}
+              </ul>
+            )}
+          </DataState>
         </section>
 
         <aside className="space-y-4">

@@ -32,10 +32,14 @@ describe("environment contract", () => {
     vi.stubEnv("EMAIL_FROM", "");
     vi.stubEnv("ADMIN_NOTIFICATION_EMAIL", "");
 
+    // The sender is empty when it is not configured. The email layer used to
+    // fall back to a `hello@example.com` address, which is a placeholder
+    // domain: a send with it cannot work, and the outbox has to say so
+    // rather than look successful. An unset sender is now empty.
     expect(getServerEnv()).toEqual({
       serviceRoleKey: "",
       resendApiKey: "",
-      emailFrom: "Repairs and Other Services <hello@example.com>",
+      emailFrom: "",
       emailReplyTo: "",
       adminEmail: "",
       supportEmail: "",

@@ -122,11 +122,12 @@ account, not by the URL you type.
    matching jobs and offers — stay locked until the admin approves them.
 3. When an admin approves the application, the account becomes an **approved
    provider**. It can now hold both roles.
-4. An approved provider can be in either dashboard. The provider dashboard
-   shows provider links only; switch back to **Find help** from `/account`.
-   From the customer dashboard, **Provide services** switches to the provider
-   view. The saved choice decides where sign-in lands and which navigation a
-   shared page shows. Only an approved provider is offered either switch.
+4. An approved provider can be in either dashboard. The switch is in the
+   header of both, on the phone menu of both, and on `/account`: **Switch to
+   Find help** from the provider view, **Switch to Provide services** from the
+   customer view. The saved choice decides where sign-in lands and which
+   navigation a shared page shows. Only an approved provider is offered
+   either switch.
 5. One account is promoted to **admin** by the site owner. Admins have their own
    area and never see the customer/provider dashboard switcher.
 
@@ -393,7 +394,13 @@ press **Send report**. Success: "Thank you. An admin will review this."
 | `/privacy` | Who we are, what we collect, why, who can see what, processors (Supabase, Resend, Vercel), retention, your rights, cookies |
 | `/terms` | What the service is, accounts, posting jobs, offers and acceptance, provider obligations, prohibited content, payments, liability, Scottish law |
 | `/cookies` | Essential session cookies from Supabase, analytics, how to manage cookies |
+| `/faq` | The questions people ask before they start: what ROS is, whether posting is free, how providers are reviewed, which areas are covered, what happens after a job is posted, reviews and complaints, accounts, becoming a provider, what "approved" means, using both dashboards, and how to get in touch |
 | `/contact` | A message form (name, email, subject, message) and the support email address |
+
+The same questions appear in a section on the home page. Both read from
+`lib/faq.ts`, so the wording only has to be changed in one place. The FAQ is
+linked from the footer, so it is reachable without knowing the home page has
+it.
 
 All three legal pages carry a "Pilot copy" notice saying they are working
 drafts to be replaced with the approved text before public launch.
@@ -411,13 +418,20 @@ The provider entry depends on where you are:
 
 | You are | The entry shows | It leads to |
 |---|---|---|
-| A customer who has never applied | **Offer your services** | `/provide/apply`, the application wizard |
+| A customer who has never applied | nothing in the navigation; **Want to offer services? Apply as a provider** on `/account` | `/provide/apply`, the application wizard |
 | An applicant (pending, rejected or suspended) | **Provider application** | `/provide`, where the application and its status are |
-| An approved provider, in the customer view | **Provide services** (a switch) | `/provide`, the provider dashboard |
+| An approved provider, in the customer view | **Switch to Provide services** (a switch) | `/provide`, the provider dashboard |
 
-The provider dashboard's own navigation — Matching jobs, My offers, My profile
-— is never shown on a customer page, and never shown to an account that has
-not been approved.
+The customer navigation holds customer things only — **Jobs I've posted** and
+**Find help**. A call to offer services is not one of the customer's own
+actions, so it is not in the navigation with them; it is on the account page,
+where the customer's own settings live. The provider dashboard's navigation —
+Matching jobs, My offers, My profile — is never shown on a customer page, and
+never shown to an account that has not been approved.
+
+Beside the logo, the header names the view you are looking at: **Customer
+view**, **Provider view** or **Admin**. `/account` says the same thing in
+words, so "which am I looking at" is answered without reading the links.
 
 ### 5.1 Post a job (`/post-job`)
 
@@ -596,13 +610,15 @@ There is **no current-password field** — you are already signed in. Button:
 **Sign out** section — "Sign out on this device. You can log back in at any
 time."
 
-**Sidebar — Your dashboard:** links to **Customer dashboard** (`/jobs`),
-**Post a job**, and **Notifications and email settings**. If you have applied
-as a provider, the sidebar also shows **Provider dashboard** or **Provider
-application** (a link to `/provide`) and the line **Provider application:
-{pending / approved / rejected / suspended}**. If you have never applied, it
-shows **Offer your services** instead, which is the way in. If both dashboards
-are available you get the switch button.
+**Sidebar — Your dashboards:** says "You are viewing: the customer dashboard"
+(or the provider dashboard, or the admin area) and links to **Customer
+dashboard** (`/jobs`), **Post a job**, and **Notifications and email
+settings**. If you have applied as a provider, the sidebar also shows
+**Provider dashboard** or **Provider application** (a link to `/provide`) and
+the line **Provider application: {pending / approved / rejected / suspended}**.
+If you have never applied, it shows **Want to offer services? Apply as a
+provider**, which is the way in. If both dashboards are available you get the
+switch button.
 
 Every one of those links lands on a page you can open. Nothing here bounces
 you back to the dashboard you came from.
@@ -658,8 +674,10 @@ items. Open a notification to see the job or account page it refers to."
 ### 6.1 Applying (`/provide/apply`)
 
 This page is in the **public site shell**, not the provider dashboard — it is
-reachable from the header ("Offer your services") and from the customer
-dashboard ("Offer your services").
+reachable from the header ("Offer your services") on the public site, from the
+landing page, and from **Want to offer services? Apply as a provider** on
+`/account`. It is not in the customer dashboard navigation: a customer
+dashboard holds customer actions only.
 
 You must be signed in. If you are not, you are sent to
 `/login?next=%2Fprovide%2Fapply`. If you already have a provider profile you
@@ -920,13 +938,25 @@ was not chosen"** — "The customer chose another offer for '{title}'." with a
 
 ### 6.7 Switching dashboards
 
-Once approved, `/account` shows **Switch to Find help**, and the customer
-dashboard shows **Provide services**. The provider dashboard keeps provider
-links only, with no customer switch in its header. The switch is remembered.
-It decides where sign-in lands you and which navigation the shared pages show —
-a job page or your account page. It is not a permission: approval is what opens
-the provider dashboard in the first place, and only an approved provider is
-offered either switch.
+Once approved, both dashboards offer a switch, and it goes both ways:
+
+| Where you are | The switch says | It takes you to |
+|---|---|---|
+| Customer view | **Switch to Provide services** | the provider dashboard, `/provide` |
+| Provider view | **Switch to Find help** | the customer dashboard, `/jobs` |
+
+The switch is in the header of both dashboards, in the phone menu of both, and
+on `/account`, where it reads **Switch to the provider dashboard** or **Switch
+to the customer dashboard**. The switch is remembered. It decides where
+sign-in lands you and which navigation the shared pages show — a job page or
+your account page. It is not a permission: approval is what opens the provider
+dashboard in the first place, and only an approved provider is offered either
+switch.
+
+Beside the ROS logo, the header names the view you are looking at: **Customer
+view**, **Provider view** or **Admin**. `/account` says the same thing in
+words — "You are viewing: the customer dashboard" — so the question is
+answered without reading the links.
 
 If you try to switch before approval you get: "That switch is not available" —
 "You can switch once your provider application is approved."
@@ -960,22 +990,47 @@ content, manage the pilot area and change public copy."
 
 **Export buttons:** **Export providers**, **Export jobs**, **Export waitlist**.
 
-**Six KPI tiles**, each a link into the matching list:
+**The scope switch** — **Open now**, **Last 7 days**, **Last 30 days**,
+**Since launch**. "Open now" is not a time window: it is the current state of
+the marketplace. A line under the switch says which is showing, and the live
+queues below are always live.
 
-| Tile | Links to |
-|---|---|
-| Pending providers | `/admin/providers?status=pending` |
-| Approved providers | `/admin/providers?status=approved` |
-| Open jobs | `/admin/jobs?status=open` |
-| Closed jobs | `/admin/jobs?status=closed` |
-| Offers | `/admin/offers` |
-| Open reports | `/admin/reports` |
+**Six KPI tiles**, each a link into the matching list. The count is the
+number, and the line under it says the share and, where it matters, how many
+are overdue:
+
+| Tile | Links to | The line under it |
+|---|---|---|
+| Pending providers | `/admin/providers?status=pending` | "1 overdue — 25% of providers" |
+| Approved providers | `/admin/providers?status=approved` | "75% of provider applications" |
+| Jobs taking offers | `/admin/jobs?status=taking_offers` | "1 with no offer after 7 days" |
+| Closed jobs | `/admin/jobs?status=closed` | "33% of all jobs" |
+| Offers | `/admin/offers` | "Sent by providers" |
+| Open reports | `/admin/reports` | "50% of all reports" |
+
+**"What needs my attention today"** — two live queues, counted right now.
+Each row shows how long the item has been waiting ("4d waiting"), flags the
+ones that are past the target (**Overdue**, **Waiting a while**), and opens
+the record itself: a job opens the job, a report opens the record it is
+about, an application opens the review page. Empty states: "No applications
+awaiting review." and "Nothing waiting. Every open job has an offer."
+
+**"Open right now"** (shown under the **Open now** scope) — four figures
+counted at this moment: jobs open, open jobs with no offer, applications
+awaiting review, reports awaiting a reply. Each says the percentage it is of
+the whole.
+
+**"Pilot performance"** (shown under a period scope) — jobs posted in the
+period, how many got an offer and how many did not, the median time to the
+first offer, and what happened to the jobs that closed.
 
 **"Providers waiting for review"** — the first five pending providers, each
-linking to their application. Empty state: "Nothing waiting. Good work."
+linking to their application, with how long the application has been waiting
+and an **Overdue** flag. Empty state: "No applications awaiting review."
 
-**"Open reports"** — the first five open reports with the type and the reason.
-Empty state: "No open reports."
+**"Open reports"** — the first five open reports with the type, the reason,
+how long ago it was raised and a link to the record it is about. Empty
+state: "No open reports."
 
 **"Public copy and settings"** — one form per setting, each with its own
 **Save** button. The keys rendered come from the database:
@@ -1257,9 +1312,36 @@ a "{total} total" chip.
 | **Export jobs** / `/api/admin/export/jobs` | `jobs-{date}.csv` | id, title, customer, status, category, district, postcode, offers, created_at, removed_reason |
 | **Export offers** / `/api/admin/export/offers` | `offers-{date}.csv` | id, job, provider, status, price_pence, timeframe, created_at |
 | **Export waitlist** / `/api/admin/export/waitlist` | `waitlist-{date}.csv` | email, postcode, created_at |
+| **Export this view as CSV** / `/api/admin/export/audit` | `audit-history-{date}.csv` | when, who, action, entity_type, entity_id, details, was, now |
 
-The exports are **unfiltered** — they include everything. Non-admins get a
-403 JSON response.
+The first four exports are **unfiltered** — they include everything. The
+audit export carries the filters from the page, so what is downloaded is what
+is on screen. Non-admins get a 403 JSON response and no data from any of
+them.
+
+### 7.11a Audit history (`/admin/audit`)
+
+**Actions** — the trail of everything an admin has done, newest first.
+
+- **When** is relative and absolute together: "2 days ago" over "17 Dec 2026,
+  12:45".
+- **Who** is the person who did it, or **System**.
+- **What changed** is the action in words — "Approved a provider" — the kind
+  of record it was about, and a link that opens that record.
+- **Before and after** shows the old value and the new value for a setting or
+  a status change.
+
+**Filters** — search over the action, the record and the detail; the action
+itself; the person; and a date to count from. **Apply filters** runs them and
+**Clear filters** removes them. The filters carry across the page links and
+the export.
+
+**Paging** — 50 entries a page, with "Showing 1–50 of 234 entries" and
+**Previous** / **Next**.
+
+**Data downloads** — every export that has been downloaded, and who downloaded
+it. A download of a list of people is an action worth recording, so it is
+kept here.
 
 ### 7.12 Going live — the checklist
 
